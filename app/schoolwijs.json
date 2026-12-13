@@ -42,6 +42,11 @@
       "summary": "Oefen je maaltafels in korte reeksen, met uitleg bij elke fout.",
       "description": "Korte oefenreeksen op de maaltafels van 1 tot 10, zonder tijdsdruk. De leerling typt het antwoord op een eigen toetsenbord. Na elke fout krijgt ze meteen vriendelijke uitleg: had je de buurtafel, telde je op in plaats van te vermenigvuldigen, of wisselde je de cijfers om? Een som die fout ging, komt later in de reeks terug. De leerkracht kiest bij het toewijzen welke tafels en hoeveel vragen. Op het digibord toont de app de sommen groot, om klassikaal te oefenen.",
       "cover": "cover.svg",
+      "modes": [
+        "learner",
+        "classroom",
+        "print"
+      ],
       "grades": [
         "2",
         "3",
@@ -194,6 +199,11 @@
       "summary": "Oefen de deeltafels van 1 tot 10 in korte reeksen, met altijd een geheel getal als uitkomst.",
       "description": "Korte oefenreeksen op de deeltafels van 1 tot 10, zonder tijdsdruk. Elke deling gaat precies op, zodat de uitkomst altijd een geheel getal is. Na elke fout krijgt de leerling meteen rustige uitleg met de bijhorende maaltafel. Een som die fout ging, komt later in de reeks terug. De leerkracht kiest bij het toewijzen welke deeltafels en hoeveel vragen. Op het digibord toont de app de sommen groot om klassikaal te oefenen.",
       "cover": "cover-deeltafels.svg",
+      "modes": [
+        "learner",
+        "classroom",
+        "print"
+      ],
       "grades": [
         "2",
         "3",
@@ -346,6 +356,11 @@
       "summary": "Oefen optellen en aftrekken tot 20, van tot 5 tot over de brug, met uitleg bij elke fout.",
       "description": "Korte oefenreeksen voor optellen en aftrekken tot en met 20, afgestemd op het eerste leerjaar. De leerling kiest uit tot 5, tot 10, tot 20 zonder brug en tot 20 met brug, en oefent alleen plus, alleen min of allebei door elkaar. Na elke fout volgt meteen duidelijke uitleg, met de tussenstap via 10 bij brugoefeningen. Op het digibord verschijnen de sommen groot om klassikaal te rekenen.",
       "cover": "cover-plus-min-20.svg",
+      "modes": [
+        "learner",
+        "classroom",
+        "print"
+      ],
       "grades": [
         "1",
         "2"
@@ -455,6 +470,11 @@
       "summary": "Oefen rekenen met tientallen en optellen en aftrekken tot 100, zonder en met brug.",
       "description": "Korte oefenreeksen voor hoofdrekenen tot 100, afgestemd op het tweede leerjaar. Oefen eerst tientallen zoals 30 + 40 naar analogie met tot 20, daarna tot 100 zonder brug, met brug op eenheden en met brug op tientallen en eenheden. Na elke fout legt de app de som uit door het tweede getal te splitsen. Op het digibord verschijnen de sommen groot om klassikaal te oefenen.",
       "cover": "cover-plus-min-100.svg",
+      "modes": [
+        "learner",
+        "classroom",
+        "print"
+      ],
       "grades": [
         "2",
         "3"

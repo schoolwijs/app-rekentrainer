@@ -63,3 +63,7 @@ Add a row for each new term. An app that starts from this template can keep this
 | sleutels | `sw-keys` | The list of keys that the code uses. It must be equal to the keys in `schoolwijs.json`. |
 | sjabloon | `template-app` | This repository. Most apps start from it. |
 | bibliotheek (map) | `libraries/` | The folder with the JavaScript files of other makers, such as three.js. It is not the bibliotheek of the platform. |
+| drilkaartjes | `cards` | Double-sided printable A4 drill cards with the question on the front and the mirrored answer on the back. |
+| invulblad | `worksheet` | Printable A4 exercise sheet with name/date lines and writing spaces. |
+| verbetersleutel | `includeKey` | Optional second page of a worksheet with filled-in answers in the same order. |
+| dubbelzijdig | `back` | Duplex printing flipped along the long edge (*omslaan langs lange zijde*) so front and back cards align. |

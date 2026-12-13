@@ -33,6 +33,21 @@ test('the bundle declares the 5 expected variants with tafeltrainer first', () =
   assert.equal(manifestIds[0], 'tafeltrainer');
 });
 
+test('the 4 primary-school variants enable print mode and tafels-tot-100 does not', () => {
+  const printable = new Set(['tafeltrainer', 'deeltafels', 'plus-en-min-tot-20', 'plus-en-min-tot-100']);
+  for (const mv of manifest.variants) {
+    const cv = variant(mv.id);
+    const effectiveModes = mv.modes ?? manifest.modes;
+    if (printable.has(mv.id)) {
+      assert.ok(effectiveModes.includes('print'), `${mv.id} should include print mode in manifest`);
+      assert.equal(typeof cv.print?.makeItems, 'function', `${mv.id} should define print.makeItems`);
+    } else {
+      assert.ok(!effectiveModes.includes('print'), `${mv.id} should not include print mode in manifest`);
+      assert.ok(!cv.print, `${mv.id} should not define print config`);
+    }
+  }
+});
+
 test('the skills of each variant match the manifest, each with its curriculum goal', () => {
   for (const mv of manifest.variants) {
     const cv = variant(mv.id);
