@@ -1,34 +1,85 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { EXERCISE, manifest, keys } from './exercise.mjs';
+import { EXERCISE, variant, manifest, keys } from './exercise.mjs';
 
-test('the skills of the code are the skills of the manifest, each with a goal', () => {
-  assert.deepEqual(EXERCISE.skills, Object.keys(manifest.skills));
-  for (const skill of EXERCISE.skills) assert.deepEqual(manifest.skills[skill].goals, ['lo:l4-2-2-17'], skill);
+const EXPECTED_GOALS = {
+  tafeltrainer: Object.fromEntries(Array.from({ length: 10 }, (_, i) => [`tafel-${i + 1}`, ['lo:l4-2-2-17']])),
+  deeltafels: Object.fromEntries(Array.from({ length: 10 }, (_, i) => [`deeltafel-${i + 1}`, ['lo:l4-2-2-17']])),
+  'plus-en-min-tot-20': {
+    'tot-5': ['lo:l4-2-2-16'],
+    'tot-10': ['lo:l4-2-2-16'],
+    'tot-20-zonder-brug': ['lo:l4-2-2-16'],
+    'tot-20-met-brug': ['lo:l4-2-2-16'],
+  },
+  'plus-en-min-tot-100': {
+    tientallen: ['lo:l4-2-2-22'],
+    'tot-100-zonder-brug': ['lo:l4-2-2-18'],
+    'tot-100-brug-e': ['lo:l4-2-2-18'],
+    'tot-100-brug-te': ['lo:l4-2-2-18'],
+  },
+};
+
+test('the bundle declares the 4 expected variants with tafeltrainer first', () => {
+  assert.equal(manifest.schemaVersion, 2);
+  const manifestIds = manifest.variants.map((v) => v.id);
+  const codeIds = Object.keys(EXERCISE.variants);
+  assert.deepEqual(codeIds, manifestIds);
+  assert.equal(manifestIds[0], 'tafeltrainer');
 });
 
-test('the keys block of the code is the manifest', () => {
-  assert.deepEqual(keys.skills, Object.keys(manifest.skills));
-  assert.deepEqual(keys.errorTypes, Object.keys(manifest.errorTypes));
-  assert.deepEqual(keys.milestones, Object.keys(manifest.milestones));
-  assert.deepEqual(keys.settings, Object.keys(manifest.settings));
+test('the skills of each variant match the manifest, each with its curriculum goal', () => {
+  for (const mv of manifest.variants) {
+    const cv = variant(mv.id);
+    assert.deepEqual(cv.skills, Object.keys(mv.skills), mv.id);
+    for (const skill of cv.skills) {
+      assert.deepEqual(mv.skills[skill].goals, EXPECTED_GOALS[mv.id][skill], `${mv.id}:${skill}`);
+    }
+  }
 });
 
-test('the milestones of the code are the milestones of the manifest', () => {
-  assert.deepEqual(EXERCISE.milestones.map((m) => m.id), Object.keys(manifest.milestones));
+test('the keys block of the code is the exact union of all variants in the manifest', () => {
+  const union = (field) => [...new Set(manifest.variants.flatMap((v) => Object.keys(v[field] ?? {})))];
+  assert.deepEqual(keys.skills, union('skills'));
+  assert.deepEqual(keys.errorTypes, union('errorTypes'));
+  assert.deepEqual(keys.milestones, union('milestones'));
+  assert.deepEqual(keys.settings, union('settings'));
 });
 
-test('the tables on the start screen and in the manifest are the same, with the same default', () => {
-  const [choice] = EXERCISE.choices;
-  assert.deepEqual(choice.options.map((o) => o.value), manifest.settings.skills.options.map((o) => o.value));
-  assert.deepEqual(EXERCISE.defaults.skills, manifest.settings.skills.default);
-  assert.equal(EXERCISE.defaults.aantal, manifest.settings.aantal.default);
+test('the milestones, choices and defaults of each variant match the manifest', () => {
+  for (const mv of manifest.variants) {
+    const cv = variant(mv.id);
+    assert.deepEqual(cv.milestones.map((m) => m.id), Object.keys(mv.milestones), mv.id);
+    for (const choice of cv.choices) {
+      assert.deepEqual(
+        choice.options.map((o) => o.value),
+        mv.settings[choice.setting].options.map((o) => o.value),
+        `${mv.id}:${choice.setting}`,
+      );
+      assert.deepEqual(cv.defaults[choice.setting], mv.settings[choice.setting].default, `${mv.id}:default:${choice.setting}`);
+    }
+    assert.equal(cv.defaults.aantal, mv.settings.aantal.default, mv.id);
+  }
 });
 
-test('every error type that a wrong answer can give is declared', () => {
-  for (let a = 1; a <= 10; a++) for (let b = 1; b <= 10; b++) for (let response = 0; response <= 120; response++) {
-    if (response === a * b) continue;
-    const verdict = EXERCISE.assess({ a, b }, String(response));
-    assert.ok(keys.errorTypes.includes(verdict.errorType), `${a} × ${b}, answer ${response}`);
+test('every error type that a wrong answer can give is declared for its variant', () => {
+  const seeded = (seed) => { let s = seed; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 2 ** 32; }; };
+  for (const mv of manifest.variants) {
+    const cv = variant(mv.id);
+    const allowed = Object.keys(mv.errorTypes);
+    const rnd = seeded(42);
+    for (const skill of cv.skills) {
+      for (let i = 0; i < 20; i++) {
+        const item = cv.makeItem(skill, 1, rnd, cv.defaults);
+        const expected = Number(item.correct);
+        const probes = [0, expected - 10, expected - 1, expected + 1, expected + 10, item.a + item.b, Math.abs(item.a - item.b), Number([...String(expected)].reverse().join('')), 999];
+        for (const r of probes) {
+          if (r < 0 || r === expected || !Number.isFinite(r)) continue;
+          const verdict = cv.assess(item, String(r));
+          assert.equal(verdict.correct, false, `${mv.id}:${item.id}:${r}`);
+          assert.ok(allowed.includes(verdict.errorType), `${mv.id}:${item.id}:${r} -> ${verdict.errorType}`);
+          assert.ok(keys.errorTypes.includes(verdict.errorType), `${mv.id}:${item.id}:${r} -> ${verdict.errorType}`);
+        }
+      }
+    }
   }
 });

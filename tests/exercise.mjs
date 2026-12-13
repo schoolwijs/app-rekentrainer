@@ -6,9 +6,20 @@ const start = html.indexOf('3. APP-SPECIFIC');
 const end = html.indexOf('4. ENGINE');
 const code = html.slice(html.indexOf('*/', start) + 2, html.lastIndexOf('/*', end));
 
-export const { EXERCISE, classifyError, explainMistake, tablesLabel } = new Function(
-  `${code}\nreturn { EXERCISE, classifyError, explainMistake, tablesLabel };`,
+export const {
+  EXERCISE,
+  classifyError,
+  explainMistake,
+  classifyDivisionError,
+  explainDivisionMistake,
+  classifyPlusMinError,
+  explainPlusMinMistake,
+  tablesLabel,
+} = new Function(
+  `${code}\nreturn { EXERCISE, classifyError, explainMistake, classifyDivisionError, explainDivisionMistake, classifyPlusMinError, explainPlusMinMistake, tablesLabel };`,
 )();
 
+export const variant = (id) => ({ ...EXERCISE, ...EXERCISE.variants[id] });
 export const manifest = JSON.parse(readFileSync(new URL('../app/schoolwijs.json', import.meta.url), 'utf8'));
+export const manifestVariant = (id) => manifest.variants.find((v) => v.id === id);
 export const keys = JSON.parse(/<script type="application\/json" id="sw-keys">([\s\S]*?)<\/script>/.exec(html)[1]);

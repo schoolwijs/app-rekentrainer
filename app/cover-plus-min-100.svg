@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540">
+  <rect width="960" height="540" fill="#ece8f7"/>
+  <g fill="#dad3ee"><circle cx="90" cy="110" r="150"/><circle cx="890" cy="470" r="170"/></g>
+  <!-- a pile of cards with tens and addition/subtraction up to 100 -->
+  <g stroke="#28543e" stroke-width="8">
+    <rect x="256" y="72" width="448" height="344" rx="44" fill="#f3c566" transform="rotate(-8 480 244)"/>
+    <rect x="256" y="72" width="448" height="344" rx="44" fill="#9fd3ee" transform="rotate(6 480 244)"/>
+    <rect x="256" y="72" width="448" height="344" rx="44" fill="#fff"/>
+  </g>
+  <!-- tens bars on left and right, + and − in the middle -->
+  <g fill="#eaf0df" stroke="#366b52" stroke-width="4">
+    <rect x="292" y="122" width="22" height="112" rx="8"/>
+    <rect x="322" y="122" width="22" height="112" rx="8"/>
+    <rect x="616" y="122" width="22" height="112" rx="8"/>
+    <rect x="646" y="122" width="22" height="112" rx="8"/>
+  </g>
+  <g fill="#df9e31">
+    <rect x="374" y="166" width="96" height="24" rx="12"/>
+    <rect x="410" y="130" width="24" height="96" rx="12"/>
+  </g>
+  <rect x="492" y="166" width="96" height="24" rx="12" fill="#28543e"/>
+  <g fill="#28543e"><circle cx="436" cy="310" r="10"/><circle cx="524" cy="310" r="10"/></g>
+  <g fill="#f5a9a0"><circle cx="406" cy="330" r="13"/><circle cx="554" cy="330" r="13"/></g>
+  <path d="M454 330q26 24 52 0" fill="none" stroke="#28543e" stroke-width="8" stroke-linecap="round"/>
+  <!-- 100 -->
+  <rect x="356" y="380" width="248" height="112" rx="56" fill="#366b52" stroke="#28543e" stroke-width="8"/>
+  <g fill="#fff" transform="translate(-76 5)">
+    <path d="M480 463Q477 463 475 461Q473 459 473 456Q473 453 475 451Q477 449 480 449H488V416L483 420Q480 421 478 421Q476 421 475 419Q473 418 473 416Q472 414 473 411Q474 409 476 408L489 400Q491 399 493 398Q495 397 498 397Q501 397 503 399Q505 401 505 404V449H512Q516 449 518 451Q519 453 519 456Q519 459 518 461Q516 463 512 463Z"/>
+  </g>
+  <rect x="458" y="408" width="38" height="54" rx="19" fill="none" stroke="#fff" stroke-width="14"/>
+  <rect x="518" y="408" width="38" height="54" rx="19" fill="none" stroke="#fff" stroke-width="14"/>
+</svg>
