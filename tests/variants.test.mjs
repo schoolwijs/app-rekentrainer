@@ -6,6 +6,9 @@ import {
   explainDivisionMistake,
   classifyPlusMinError,
   explainPlusMinMistake,
+  bigMulStrategy,
+  classifyBigMulError,
+  explainBigMulMistake,
 } from './exercise.mjs';
 
 const seeded = (seed) => {
@@ -162,4 +165,61 @@ test('plus-en-min-tot-100 classifies tientalfout and brugfout and explains by an
   const brugErr = classifyPlusMinError(brugTe, 46, true);
   assert.equal(brugErr.type, 'brugfout');
   assert.match(explainPlusMinMistake(brugTe, 46, brugErr), /Splits 28 in 20 en 8: 62 − 20 = 42, en 42 − 8 = 34\./);
+});
+
+// --- Tafels tot 100 (2de/3de graad SO) ---
+test('tafels-tot-100 generates valid products up to 99 × 99 across all 4 strategy skills', () => {
+  const big = variant('tafels-tot-100');
+  const rnd = seeded(4);
+  for (const skill of big.skills) {
+    for (let i = 0; i < 40; i++) {
+      const item = big.makeItem(skill, 1, rnd, big.defaults);
+      assert.ok(item && item.id.length <= 64);
+      assert.deepEqual(big.itemFromId(item.id), item);
+      assert.ok(item.a >= 11 && item.a <= 99, item.id);
+      assert.ok(item.b >= 11 && item.b <= 99, item.id);
+      assert.equal(Number(item.correct), item.a * item.b);
+      assert.ok(item.correct.length <= 4, item.id);
+      assert.ok(item.strategy?.hint && item.strategy?.full, item.id);
+      assert.equal(big.assess(item, big.correctAnswer(item)).correct, true);
+      assert.equal(big.assess(item, big.wrongAnswer(item)).correct, false);
+    }
+  }
+});
+
+test('tafels-tot-100 supports 99 × 53, difference of squares, and squares with clear strategies', () => {
+  const big = variant('tafels-tot-100');
+  const item99 = big.itemFromId('handige-factoren_99x53');
+  assert.ok(item99);
+  assert.equal(item99.correct, '5247');
+  assert.match(item99.strategy.hint, /100 − 1/);
+  assert.match(item99.strategy.full, /5300 − 53 = 5247/);
+
+  const diffSq = big.itemFromId('kwadraten-en-verschil_48x52');
+  assert.ok(diffSq);
+  assert.equal(diffSq.correct, '2496');
+  assert.match(diffSq.strategy.hint, /50² − 2²/);
+
+  const sq = big.itemFromId('kwadraten-en-verschil_45x45');
+  assert.ok(sq);
+  assert.equal(sq.correct, '2025');
+
+  assert.equal(bigMulStrategy(25, 48).full, '25 × 48 = 100 × 12 = 1200');
+  assert.equal(big.itemFromId('handige-factoren_3x4'), null);
+  assert.equal(big.itemFromId('onbekend_99x53'), null);
+});
+
+test('tafels-tot-100 classifies tekenfout, grootteorde, eenhedenfout and overdrachtsfout', () => {
+  const big = variant('tafels-tot-100');
+  const item99 = big.itemFromId('handige-factoren_99x53'); // 5247, wrongSign 5353
+  assert.equal(classifyBigMulError(item99, 5247), null);
+  assert.equal(classifyBigMulError(item99, 5353).type, 'tekenfout');
+  assert.equal(classifyBigMulError(item99, 524).type, 'grootteorde');
+  assert.equal(classifyBigMulError(item99, 5248).type, 'eenhedenfout');
+  assert.equal(classifyBigMulError(item99, 5147).type, 'overdrachtsfout');
+
+  const signText = explainBigMulMistake(item99, 5353, classifyBigMulError(item99, 5353));
+  assert.match(signText, /5300 − 53 = 5247/);
+  const unitText = explainBigMulMistake(item99, 5248, classifyBigMulError(item99, 5248));
+  assert.match(unitText, /9 × 3 eindigt op 7/);
 });

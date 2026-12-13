@@ -526,6 +526,14 @@ main.app:has(#start:not([hidden]), #end:not([hidden])) { max-width: 45rem; }
 #start:has(.tt-mode-plusmin) .choice-group:has([data-setting='skills']) .sw-tile { display: flex; align-items: center; justify-content: center; min-height: 3.6rem; padding: .55rem .75rem; font: 700 1.05rem/1.2 var(--app-font-header); text-align: center; }
 #start:has(.tt-mode-plusmin) .choice-group:has([data-setting='bewerking']) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .55rem; }
 #start:has(.tt-mode-plusmin) .choice-group:has([data-setting='bewerking']) .sw-tile { display: flex; align-items: center; justify-content: center; min-height: 2.9rem; padding: .4rem .6rem; font: 700 1rem/1.2 var(--app-font-header); }
+main.app:has(.tt-mode-groot) { --app-accent: var(--sw-deep); }
+#start:has(.tt-mode-groot) .choice-group { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem; }
+#start:has(.tt-mode-groot) .choice-group .sw-tile { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: .25rem; min-height: 4.8rem; padding: .75rem .95rem; border-radius: 14px; font: 700 1.05rem/1.2 var(--app-font-header); text-align: left; }
+#start:has(.tt-mode-groot) .choice-group .sw-tile::after { color: var(--app-muted); font: 600 .88rem/1.2 var(--app-font); font-variant-numeric: tabular-nums; }
+#start:has(.tt-mode-groot) .choice-group .sw-tile:nth-child(1)::after { content: 'bv. 99 × 53 of 25 × 48'; }
+#start:has(.tt-mode-groot) .choice-group .sw-tile:nth-child(2)::after { content: 'bv. 48 × 52 of 45 × 45'; }
+#start:has(.tt-mode-groot) .choice-group .sw-tile:nth-child(3)::after { content: 'bv. 34 × 27'; }
+#start:has(.tt-mode-groot) .choice-group .sw-tile:nth-child(4)::after { content: 'bv. 87 × 64'; }
 #start .actions .sw-button { width: 100%; min-height: 3.4rem; font-size: 1.1rem; }
 #start .actions { margin-top: .4rem; }
 
@@ -543,6 +551,20 @@ main.app:has(#start:not([hidden]), #end:not([hidden])) { max-width: 45rem; }
 .tt-unknown { color: var(--sw-gold); }
 .tt-unknown.tt-right { color: var(--sw-green); }
 .tt-unknown.tt-shown { color: var(--sw-deep); }
+
+/* tailored secondary layout for tafels-tot-100: stacked equation card + strategy split strip */
+.tt-big-stage { width: 100%; max-width: 28rem; display: flex; flex-direction: column; align-items: center; gap: .65rem; }
+.tt-strategy-tag { display: inline-flex; align-items: center; padding: .22rem .75rem; border-radius: 999px; background: var(--app-soft); color: var(--app-muted); font: 700 .78rem/1.3 var(--app-font); letter-spacing: .04em; text-transform: uppercase; }
+.tt-equation-card { width: 100%; padding: 1rem 1.2rem; border: 1px solid var(--app-border); border-radius: 18px; background: var(--app-soft); display: flex; flex-direction: column; align-items: center; gap: .45rem; }
+.tt-big-expr { margin: 0; font: 800 min(3.9rem, 13cqw)/1.05 var(--app-font-header); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tt-big-rule { width: 100%; max-width: 15rem; height: 2px; border-radius: 999px; background: var(--app-border); }
+.tt-big-result { margin: 0; font: 800 min(2.9rem, 10.5cqw)/1.1 var(--app-font-header); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tt-step-box { width: 100%; display: flex; flex-direction: column; align-items: center; gap: .35rem; min-height: 2.75rem; }
+.tt-step-toggle { appearance: none; min-height: 2.75rem; padding: .45rem 1rem; border: 1.5px dashed var(--app-border); border-radius: 999px; background: transparent; color: var(--app-muted); font: 700 .88rem/1.2 var(--app-font); cursor: pointer; }
+.tt-step-toggle:hover { border-color: var(--app-accent); color: var(--app-accent); }
+.tt-step-hint { margin: 0; padding: .4rem .85rem; border-radius: 12px; background: var(--app-soft); color: var(--app-ink); font: 600 .92rem/1.35 var(--app-font); font-variant-numeric: tabular-nums; text-align: center; }
+#practice:has(.tt-mode-groot) .tt-key { border-radius: 12px; font-size: 1.45rem; }
+#practice:has(.tt-mode-groot) .tt-answer-input { font-size: 2rem; letter-spacing: .04em; }
 
 /* the question is for screen readers, and for the read aloud button when it is on */
 #panel > .question:not(:has(.read-aloud)) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -571,16 +593,19 @@ main.app:has(#start:not([hidden]), #end:not([hidden])) { max-width: 45rem; }
 #panel .feedback .text p { margin: 0; }
 #panel .feedback .next { align-self: stretch; margin-top: .4rem; min-height: 3.4rem; font-size: 1.15rem; }
 
-/* a phone: the title stays, next to the pill with the active selection */
+/* a phone: the title stays, next to the pill with the active selection, without pushing wider than the viewport */
 @media (max-width: 599px) {
-  .header .sw-eyebrow { display: block; }
-  .header .right { flex: 0 1 auto; }
+  .header .sw-eyebrow { display: block; flex: 0 0 auto; max-width: 54%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .header .right { flex: 1 1 auto; justify-content: flex-end; min-width: 0; }
+  .header .sw-pill { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 }
 
 /* a screen wide enough: the sum left, the keypad right, both filling the full height */
 @media (min-width: 800px) {
   main.app:has(#practice:not([hidden])) { max-width: 58rem; }
+  main.app:has(#practice:not([hidden]):has(.tt-mode-groot)) { max-width: 64rem; }
   #practice[data-layout='eigen'] { grid-template-columns: minmax(0, 1fr) minmax(0, 22rem); grid-template-rows: auto minmax(0, 1fr); }
+  #practice[data-layout='eigen']:has(.tt-mode-groot) { grid-template-columns: minmax(0, 1.35fr) minmax(0, 19.5rem); }
   #practice[data-layout='eigen'] > .stage { align-self: stretch; }
 }
 
@@ -589,6 +614,11 @@ main.app:has(#start:not([hidden]), #end:not([hidden])) { max-width: 45rem; }
 .is-classroom #panel .feedback :is(.title, .text) { display: none; }
 .is-classroom .tt-sum { font-size: min(9rem, 11.5cqw); }
 .is-classroom #practice[data-layout='eigen'] { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; }
+.is-classroom .tt-big-stage { max-width: 46rem; gap: 1rem; }
+.is-classroom .tt-equation-card { padding: 1.75rem 2.2rem; gap: .7rem; }
+.is-classroom .tt-big-expr { font-size: min(7rem, 12cqw); }
+.is-classroom .tt-big-result { font-size: min(5.4rem, 10cqw); }
+.is-classroom .tt-step-hint { font-size: 1.35rem; padding: .6rem 1.2rem; }
 .is-classroom #panel { display: flex; flex-direction: column; align-items: center; justify-content: center; }
 .is-classroom #panel :is(.tt-big, .feedback .next) { width: auto; min-width: 15rem; min-height: 4rem; font-size: 1.4rem; align-self: center; }
 
@@ -598,8 +628,15 @@ main.app:has(#start:not([hidden]), #end:not([hidden])) { max-width: 45rem; }
   #start:has(.tt-mode-tafels, .tt-mode-deeltafels) .choice-group .sw-tile { min-height: 3.4rem; font-size: 1.55rem; }
   #start:has(.tt-mode-plusmin) .choice-group:has([data-setting='skills']) .sw-tile { min-height: 2.8rem; padding: .4rem .6rem; font-size: .98rem; }
   #start:has(.tt-mode-plusmin) .choice-group:has([data-setting='bewerking']) .sw-tile { min-height: 2.5rem; font-size: .95rem; }
+  #start:has(.tt-mode-groot) .choice-group .sw-tile { min-height: 3.7rem; padding: .5rem .75rem; font-size: .98rem; }
   #start .actions .sw-button { min-height: 2.9rem; }
   #practice[data-layout='eigen'] { padding: .7rem 1rem; gap: .4rem 1.25rem; }
+  .tt-big-stage { gap: .4rem; }
+  .tt-equation-card { padding: .85rem 1.25rem; gap: .35rem; }
+  .tt-big-expr { font-size: min(3.4rem, 12cqw); }
+  .tt-big-result { font-size: min(2.55rem, 10cqw); }
+  .tt-step-box { min-height: 2.75rem; gap: .25rem; }
+  .tt-step-hint { font-size: .85rem; padding: .3rem .65rem; }
   .tt-key, .tt-big, #panel .feedback .next { min-height: 2.8rem; }
   .tt-keypad, #panel .answer { gap: .4rem; }
   .tt-answer-input { font-size: 1.7rem; }
@@ -649,17 +686,20 @@ main.app:has(#start:not([hidden]), #end:not([hidden])) { max-width: 45rem; }
     "tafel-1", "tafel-2", "tafel-3", "tafel-4", "tafel-5", "tafel-6", "tafel-7", "tafel-8", "tafel-9", "tafel-10",
     "deeltafel-1", "deeltafel-2", "deeltafel-3", "deeltafel-4", "deeltafel-5", "deeltafel-6", "deeltafel-7", "deeltafel-8", "deeltafel-9", "deeltafel-10",
     "tot-5", "tot-10", "tot-20-zonder-brug", "tot-20-met-brug",
-    "tientallen", "tot-100-zonder-brug", "tot-100-brug-e", "tot-100-brug-te"
+    "tientallen", "tot-100-zonder-brug", "tot-100-brug-e", "tot-100-brug-te",
+    "handige-factoren", "kwadraten-en-verschil", "producten-tot-50", "producten-tot-100"
   ],
   "errorTypes": [
     "buurtafel", "optelling", "omgewisseld", "andere",
-    "aftrekking", "verkeerd-teken", "een-ernaast", "brugfout", "tientalfout"
+    "aftrekking", "verkeerd-teken", "een-ernaast", "brugfout", "tientalfout",
+    "grootteorde", "tekenfout", "eenhedenfout", "overdrachtsfout"
   ],
   "milestones": [
     "eerste-tafel-beheerst", "drie-tafels-beheerst", "foutloze-vijf",
     "eerste-deeltafel-beheerst", "drie-deeltafels-beheerst",
     "eerste-reeks-tot-20", "tot-20-beheerst",
-    "tientallen-beheerst", "tot-100-beheerst"
+    "tientallen-beheerst", "tot-100-beheerst",
+    "handig-rekenen-beheerst", "tafels-tot-100-beheerst"
   ],
   "settings": ["skills", "aantal", "voorlezen", "bewerking"]
 }
@@ -667,11 +707,12 @@ main.app:has(#start:not([hidden]), #end:not([hidden])) { max-width: 45rem; }
 
 <script type="module">
 /* ============================================================================
-   3. APP-SPECIFIC: Rekentrainer with 4 variants:
+   3. APP-SPECIFIC: Rekentrainer with 5 variants:
    - tafeltrainer: maaltafels 1..10 (lo:l4-2-2-17)
    - deeltafels: deeltafels 1..10 met altijd gehele uitkomst (lo:l4-2-2-17)
    - plus-en-min-tot-20: optellen en aftrekken voor het 1ste leerjaar (lo:l4-2-2-16)
    - plus-en-min-tot-100: tientallen en optellen/aftrekken tot 100 (lo:l4-2-2-22, lo:l4-2-2-18)
+   - tafels-tot-100: grote vermenigvuldigingen tot 100 × 100 voor 2de/3de graad SO (so2:doorstroom-sc6-06-03, so2:dubbele-sc6-06-03)
    One calm card, a big sum, a keypad (block 2b), immediate explanation after a mistake.
    The engine handles adaptivity, repetition, evidence (leerbewijs), milestones (mijlpalen), classroom mode and test modes.
    ============================================================================ */
@@ -703,6 +744,15 @@ const PM100_LABELS = {
   'tot-100-brug-te': 'Brug met T en E',
 };
 const DEFAULT_PM100_SKILLS = ['tientallen', 'tot-100-zonder-brug'];
+
+const BIGMUL_SKILLS = ['handige-factoren', 'kwadraten-en-verschil', 'producten-tot-50', 'producten-tot-100'];
+const BIGMUL_LABELS = {
+  'handige-factoren': 'Handige factoren',
+  'kwadraten-en-verschil': 'Kwadraten en verschil',
+  'producten-tot-50': 'Tot 50 × 50',
+  'producten-tot-100': 'Tot 100 × 100',
+};
+const DEFAULT_BIGMUL_SKILLS = ['handige-factoren', 'producten-tot-50'];
 
 const BEWERKING_OPTIONS = [
   { value: 'beide', label: '+ en −' },
@@ -986,7 +1036,7 @@ let seriesProgress = [1, 10];
 const sumHtml = (a, op, b) => `<p class="tt-sum" aria-hidden="true"><span>${a}</span> <span class="tt-op">${op}</span> <span>${b}</span> <span class="tt-op">=</span> <span class="tt-unknown">?</span></p>`;
 
 // The keypad: it types into the answer field. A physical keyboard works too.
-function keypad(input, check) {
+function keypad(input, check, maxDigits = 3) {
   const pad = document.createElement('div'); pad.className = 'tt-keypad';
   pad.innerHTML = [1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `<button class="tt-key" type="button" data-key="${n}">${n}</button>`).join('')
     + '<button class="tt-key tt-key-wide" type="button" data-key="0">0</button>'
@@ -995,7 +1045,7 @@ function keypad(input, check) {
     const key = e.target.closest('[data-key]')?.dataset.key;
     if (!key) return;
     if (key === 'erase') input.value = input.value.slice(0, -1);
-    else if (input.value.length < 3) input.value += key;
+    else if (input.value.length < maxDigits) input.value += key;
     check();
     input.focus({ preventScroll: true });
   });
@@ -1031,11 +1081,21 @@ function showSum(item, { stage, panel, ui, answer, classroom, settings }, { opSy
   form.append(button);
 }
 
-const afterSumAnswer = (item, response, verdict, { stage, correct }) => {
+const afterSumAnswer = (item, response, verdict, { stage, correct, classroom }) => {
   const unknown = stage.querySelector('.tt-unknown');
   if (unknown) { unknown.textContent = item.correct; unknown.classList.add(correct ? 'tt-right' : 'tt-shown'); }
   const bar = stage.parentElement.querySelector('.tt-bar');
   if (bar) bar.style.width = `${(seriesProgress[0] / seriesProgress[1]) * 100}%`;
+  const bigStage = stage.querySelector('.tt-big-stage');
+  if (bigStage) {
+    const toggle = bigStage.querySelector('.tt-step-toggle');
+    const hint = bigStage.querySelector('.tt-step-hint');
+    if (toggle) toggle.hidden = true;
+    if (classroom && hint && item.strategy) {
+      hint.textContent = item.strategy.full;
+      hint.hidden = false;
+    }
+  }
 };
 
 const parseResponse = (response) => {
@@ -1225,6 +1285,257 @@ const VARIANT_PLUS_MIN_100 = {
   ],
 };
 
+// --- Variant 5: Tafels tot 100 (2de/3de graad SO: handig rekenen en producten tot 100 × 100) ---
+function buildBigMulPools() {
+  const nonTens = (from, to) => range(from, to).filter((n) => n % 10 !== 0);
+  const bPool = nonTens(12, 99);
+  const handy = [
+    ...nonTens(12, 98).map((b) => [99, b]),
+    ...nonTens(12, 97).map((b) => [98, b]),
+    ...nonTens(12, 99).filter((b) => b !== 95 && b % 2 === 0).map((b) => [95, b]),
+    ...nonTens(12, 99).filter((b) => b !== 51).map((b) => [51, b]),
+    ...nonTens(12, 99).filter((b) => b !== 49).map((b) => [49, b]),
+    ...range(12, 96, 4).filter((b) => b % 10 !== 0).map((b) => [25, b]),
+    ...nonTens(12, 99).filter((b) => b !== 21).map((b) => [21, b]),
+    ...nonTens(12, 99).filter((b) => b !== 19).map((b) => [19, b]),
+    ...nonTens(12, 99).filter((b) => b !== 11).map((b) => [11, b]),
+  ];
+  const squares = nonTens(12, 99).map((n) => [n, n]);
+  const diffSquares = range(20, 90, 10).flatMap((m) => range(1, 5).map((d) => [m - d, m + d]));
+  const upTo50 = nonTens(12, 49).flatMap((a) => nonTens(12, 49).filter((b) => b !== a).map((b) => [a, b]));
+  const upTo100 = nonTens(51, 99).flatMap((a) => bPool.filter((b) => b !== a).map((b) => [a, b]));
+  return {
+    'handige-factoren': handy,
+    'kwadraten-en-verschil': [squares, diffSquares],
+    'producten-tot-50': upTo50,
+    'producten-tot-100': upTo100,
+  };
+}
+const BIGMUL_POOLS = buildBigMulPools();
+const BIGMUL_POOL_SETS = Object.fromEntries(
+  Object.entries(BIGMUL_POOLS).map(([k, list]) => {
+    const flat = Array.isArray(list[0]?.[0]) ? list.flat() : list;
+    return [k, new Set(flat.map(([a, b]) => `${a},${b}`))];
+  }),
+);
+
+function bigMulStrategy(a, b) {
+  const expected = a * b;
+  // Near 100 (99, 98, 95)
+  for (const near of [99, 98, 95]) {
+    if (a === near || b === near) {
+      const other = a === near ? b : a, d = 100 - near;
+      const subTerm = d === 1 ? `${other}` : `${d} × ${other}`;
+      return {
+        hint: `(100 − ${d}) × ${other} = 100 × ${other} − ${subTerm}`,
+        full: `100 × ${other} − ${subTerm} = ${100 * other} − ${d * other} = ${expected}`,
+        wrongSign: 100 * other + d * other,
+      };
+    }
+  }
+  // Factor 25 with multiple of 4
+  if ((a === 25 && b % 4 === 0) || (b === 25 && a % 4 === 0)) {
+    const other = a === 25 ? b : a;
+    return {
+      hint: `25 × ${other} = 100 × (${other} : 4)`,
+      full: `25 × ${other} = 100 × ${other / 4} = ${expected}`,
+      wrongSign: null,
+    };
+  }
+  // Difference of squares: (m - d)(m + d) = m² - d²
+  if (a !== b && (a + b) % 2 === 0) {
+    const m = (a + b) / 2, d = Math.abs(a - m);
+    if (m % 10 === 0 && d >= 1 && d <= 5) {
+      return {
+        hint: `(${m} − ${d})(${m} + ${d}) = ${m}² − ${d}²`,
+        full: `${m}² − ${d}² = ${m * m} − ${d * d} = ${expected}`,
+        wrongSign: m * m + d * d,
+      };
+    }
+  }
+  // Near 50, 20 or 10 (51, 49, 21, 19, 11)
+  for (const [near, base, sign] of [[51, 50, '+'], [49, 50, '−'], [21, 20, '+'], [19, 20, '−'], [11, 10, '+']]) {
+    if (a === near || b === near) {
+      const other = a === near ? b : a;
+      const part = base * other;
+      return {
+        hint: `(${base} ${sign} 1) × ${other} = ${base} × ${other} ${sign} ${other}`,
+        full: `${base} × ${other} ${sign} ${other} = ${part} ${sign} ${other} = ${expected}`,
+        wrongSign: sign === '+' ? part - other : part + other,
+      };
+    }
+  }
+  // Squares: (r ± d)² = r² ± 2rd + d²
+  if (a === b) {
+    const rem = a % 10;
+    const r = rem <= 5 ? a - rem : a + (10 - rem);
+    const d = Math.abs(a - r), sign = a > r ? '+' : '−';
+    return {
+      hint: `(${r} ${sign} ${d})² = ${r}² ${sign} 2 × ${r} × ${d} + ${d}²`,
+      full: `${r * r} ${sign} ${2 * r * d} + ${d * d} = ${expected}`,
+      wrongSign: sign === '+' ? r * r - 2 * r * d + d * d : r * r + 2 * r * d + d * d,
+    };
+  }
+  // General distributivity: round up if last digit is 8 or 9, else split tens + units
+  if (b % 10 >= 8) {
+    const nextT = Math.ceil(b / 10) * 10, d = nextT - b;
+    const subTerm = d === 1 ? `${a}` : `${a} × ${d}`;
+    return {
+      hint: `${a} × (${nextT} − ${d}) = ${a} × ${nextT} − ${subTerm}`,
+      full: `${a} × ${nextT} − ${subTerm} = ${a * nextT} − ${a * d} = ${expected}`,
+      wrongSign: a * nextT + a * d,
+    };
+  }
+  const t = Math.floor(b / 10) * 10, e = b % 10;
+  return {
+    hint: `${a} × (${t} + ${e}) = ${a} × ${t} + ${a} × ${e}`,
+    full: `${a} × ${t} + ${a} × ${e} = ${a * t} + ${a * e} = ${expected}`,
+    wrongSign: a * t - a * e,
+  };
+}
+
+function classifyBigMulError(item, response) {
+  const { a, b, strategy } = item, expected = a * b;
+  if (response === expected) return null;
+  if (strategy?.wrongSign != null && response === strategy.wrongSign) return { type: 'tekenfout' };
+  const wrongOrder = !Number.isFinite(response) || response <= 0
+    || response >= expected * 2 || response <= expected * 0.5
+    || (String(response).length !== String(expected).length && Math.abs(response - expected) >= expected * 0.25);
+  if (wrongOrder) return { type: 'grootteorde' };
+  if (response % 10 !== expected % 10) return { type: 'eenhedenfout' };
+  if (Math.abs(response - expected) % 10 === 0) return { type: 'overdrachtsfout' };
+  return { type: 'andere' };
+}
+
+function explainBigMulMistake(item, response, error) {
+  const { a, b, strategy } = item, expected = a * b;
+  switch (error?.type) {
+    case 'tekenfout':
+      return `Let op het teken na het afronden! ${a} × ${b} = ${expected}. Handige rekenstap: ${strategy.full}.`;
+    case 'grootteorde':
+      return `Check eerst de grootteorde: ${a} × ${b} ligt rond ${Math.round(a / 10) * 10} × ${Math.round(b / 10) * 10} = ${Math.round(a / 10) * 10 * Math.round(b / 10) * 10}. Exact: ${strategy.full}.`;
+    case 'eenhedenfout':
+      return `Kijk naar het laatste cijfer: ${a % 10} × ${b % 10} eindigt op ${expected % 10}, niet op ${Math.abs(response) % 10}. Strategie: ${strategy.full}.`;
+    case 'overdrachtsfout':
+      return `Het laatste cijfer klopt, maar er sloop een fout in de tientallen of honderdtallen. Strategie: ${strategy.full}.`;
+    default:
+      return `Nog niet. ${a} × ${b} = ${expected}. Strategie: ${strategy.full}.`;
+  }
+}
+
+function showBigMul(item, { stage, panel, ui, answer, classroom, settings }) {
+  const [n, max] = seriesProgress;
+  const practice = stage.parentElement;
+  practice.querySelector('.tt-progress')?.remove();
+  practice.insertAdjacentHTML('afterbegin', `<div class="tt-progress"><p class="tt-progress-label">Vraag ${n} van ${max}</p><div class="tt-track" aria-hidden="true"><div class="tt-bar" style="width:${((n - 1) / max) * 100}%"></div></div></div>`);
+  const pill = document.getElementById('progress');
+  pill.replaceChildren(skillsPillLabel(settings.skills, BIGMUL_SKILLS, BIGMUL_LABELS)); pill.hidden = false;
+
+  stage.innerHTML = `<div class="tt-big-stage tt-mode-groot">`
+    + `<span class="tt-strategy-tag">${BIGMUL_LABELS[item.skill]}</span>`
+    + `<div class="tt-equation-card" aria-hidden="true">`
+    + `<p class="tt-big-expr"><span>${item.a}</span> <span class="tt-op">×</span> <span>${item.b}</span></p>`
+    + `<div class="tt-big-rule"></div>`
+    + `<p class="tt-big-result"><span class="tt-op">=</span> <span class="tt-unknown">?</span></p>`
+    + `</div>`
+    + `<div class="tt-step-box">`
+    + (classroom ? '' : `<button type="button" class="tt-step-toggle" aria-expanded="false">Toon splitsing</button>`)
+    + `<p class="tt-step-hint" hidden>${item.strategy.hint}</p>`
+    + `</div>`
+    + `</div>`;
+
+  const toggle = stage.querySelector('.tt-step-toggle');
+  const hint = stage.querySelector('.tt-step-hint');
+  if (toggle && hint) {
+    toggle.addEventListener('click', () => {
+      const open = hint.hidden;
+      hint.hidden = !open;
+      toggle.setAttribute('aria-expanded', String(open));
+      toggle.textContent = open ? 'Verberg splitsing' : 'Toon splitsing';
+    });
+  }
+
+  ui.question(panel, `Hoeveel is ${item.a} maal ${item.b}?`);
+  if (classroom) {
+    const reveal = document.createElement('button'); reveal.type = 'button'; reveal.className = 'sw-button tt-big';
+    reveal.textContent = 'Toon antwoord';
+    reveal.addEventListener('click', () => answer(item.correct, reveal));
+    panel.append(reveal);
+    return;
+  }
+  const form = ui.input(panel, { label: 'Jouw antwoord', inputmode: 'none' }, answer);
+  const input = form.querySelector('input'), button = form.querySelector('button');
+  const unknown = stage.querySelector('.tt-unknown');
+  input.maxLength = 4; input.classList.add('tt-answer-input'); input.removeAttribute('placeholder');
+  button.classList.add('tt-big'); button.disabled = true;
+  const check = () => {
+    input.value = input.value.replace(/\D/g, '').slice(0, 4);
+    button.disabled = input.value === '';
+    if (unknown && !unknown.classList.contains('tt-right') && !unknown.classList.contains('tt-shown')) {
+      unknown.textContent = input.value || '?';
+    }
+  };
+  input.addEventListener('input', check);
+  form.querySelector('.row').after(keypad(input, check, 4));
+  form.append(button);
+}
+
+const VARIANT_TAFELS_TOT_100 = {
+  title: 'Tafels tot 100',
+  eyebrow: 'Tafels tot 100',
+  intro: '<p class="tt-hint tt-mode-groot">Kies één of meer strategieën om uit het hoofd te vermenigvuldigen tot 100 × 100.</p>',
+  choices: [
+    { setting: 'skills', multiple: true, options: BIGMUL_SKILLS.map((s) => ({ value: s, label: BIGMUL_LABELS[s] })) },
+  ],
+  defaults: { skills: DEFAULT_BIGMUL_SKILLS, aantal: 8 },
+  skills: BIGMUL_SKILLS,
+  skillLabel: (s) => BIGMUL_LABELS[s],
+  makeItem(skill, level, rnd) {
+    const pool = BIGMUL_POOLS[skill];
+    const [a, b] = Array.isArray(pool[0]?.[0]) ? pick(pick(pool, rnd), rnd) : pick(pool, rnd);
+    return this.itemFromId(`${skill}_${a}x${b}`);
+  },
+  itemFromId(id) {
+    const m = /^([a-z0-9-]+)_(\d+)x(\d+)$/.exec(id);
+    if (!m) return null;
+    const [, skill, aStr, bStr] = m;
+    if (!BIGMUL_SKILLS.includes(skill)) return null;
+    const a = Number(aStr), b = Number(bStr);
+    if (!BIGMUL_POOL_SETS[skill]?.has(`${a},${b}`)) return null;
+    return { id, skill, a, b, correct: String(a * b), strategy: bigMulStrategy(a, b) };
+  },
+  show: showBigMul,
+  assess(item, response) {
+    const expected = item.a * item.b, given = parseResponse(response);
+    if (given === expected) return { correct: true, title: 'Helemaal goed!', explanation: '', read: true };
+    const error = classifyBigMulError(item, given);
+    return { correct: false, errorType: error.type, title: '', explanation: `<p>${explainBigMulMistake(item, given, error)}</p>` };
+  },
+  correctAnswer: (item) => item.correct,
+  wrongAnswer: (item) => String(item.a * item.b + 1),
+  endText(s) {
+    const ids = [...new Set(s.wrongIds)];
+    if (!ids.length) return '<p>Elke vermenigvuldiging in één keer raak!</p>';
+    if (ids.length <= 4) {
+      const sums = ids.map((id) => id.slice(id.indexOf('_') + 1).replace('x', ' × '));
+      return `<p>Oefen deze nog eens: ${sums.join(', ')}.</p>`;
+    }
+    const count = {};
+    for (const id of ids) {
+      const skill = id.slice(0, id.indexOf('_'));
+      count[skill] = (count[skill] ?? 0) + 1;
+    }
+    const top = Object.keys(count).sort((x, y) => count[y] - count[x]).slice(0, 2).map((k) => BIGMUL_LABELS[k] ?? k);
+    const list = top.length === 1 ? top[0] : `${top[0]} en ${top[1]}`;
+    return `<p>Oefen vooral ${list}. Gebruik de splitsingshulp om de rekenstap sneller te zien.</p>`;
+  },
+  milestones: [
+    { id: 'handig-rekenen-beheerst', check: (s) => Boolean(s.model['handige-factoren']?.mastered) },
+    { id: 'tafels-tot-100-beheerst', check: (s) => BIGMUL_SKILLS.every((k) => s.model[k]?.mastered) },
+    { id: 'foutloze-vijf', check: (s) => s.correctStreak >= 5 },
+  ],
+};
+
 const EXERCISE = {
   ...VARIANT_TAFELTRAINER,
   layout: 'eigen',
@@ -1237,6 +1548,7 @@ const EXERCISE = {
     deeltafels: VARIANT_DEELTAFELS,
     'plus-en-min-tot-20': VARIANT_PLUS_MIN_20,
     'plus-en-min-tot-100': VARIANT_PLUS_MIN_100,
+    'tafels-tot-100': VARIANT_TAFELS_TOT_100,
   },
 };
 

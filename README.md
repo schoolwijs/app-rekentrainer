@@ -1,11 +1,12 @@
 # Rekentrainer
 
-Hoofdrekenen in korte reeksen, zonder tijdsdruk, voor het 1ste tot 4de leerjaar. De bundel bevat vier varianten:
+Hoofdrekenen in korte reeksen, zonder tijdsdruk, van het 1ste leerjaar tot de 3de graad secundair. De bundel bevat vijf varianten:
 
 1. **Tafeltrainer** (`tafeltrainer`) — maaltafels van 1 tot 10 (2de–4de leerjaar, `lo:l4-2-2-17`)
 2. **Deeltafels** (`deeltafels`) — deeltafels van 1 tot 10 met altijd een geheel getal als uitkomst (2de–4de leerjaar, `lo:l4-2-2-17`)
 3. **Plus en min tot 20** (`plus-en-min-tot-20`) — optellen en aftrekken tot 5, tot 10 en tot 20 zonder en met brug (1ste–2de leerjaar, `lo:l4-2-2-16`)
 4. **Plus en min tot 100** (`plus-en-min-tot-100`) — tientallen naar analogie met tot 20 (`lo:l4-2-2-22`) en optellen/aftrekken tot 100 zonder brug, brug met eenheden en brug met T en E (2de–3de leerjaar, `lo:l4-2-2-18`)
+5. **Tafels tot 100** (`tafels-tot-100`) — uit het hoofd vermenigvuldigen tot 100 × 100 (bv. `99 × 53`, `48 × 52`, `87 × 64`) met een aangepaste secundaire lay-out, splitsingshulp en 4-cijferig klavier (3de–6de middelbaar, `so2:doorstroom-sc6-06-03`, `so2:dubbele-sc6-06-03`)
 
 ![De Tafeltrainer op een Chromebook](screenshot.png)
 
@@ -36,6 +37,7 @@ Het bundelmanifest (`schemaVersion: 2`, id `rekentrainer`) staat in [`app/school
 | `deeltafels` | `deeltafel-1` t.e.m. `deeltafel-10` (`lo:l4-2-2-17`) | `skills`, `aantal` (5–30), `voorlezen` | `eerste-deeltafel-beheerst`, `drie-deeltafels-beheerst`, `foutloze-vijf` |
 | `plus-en-min-tot-20` | `tot-5`, `tot-10`, `tot-20-zonder-brug`, `tot-20-met-brug` (`lo:l4-2-2-16`) | `skills`, `bewerking` (`beide`/`plus`/`min`), `aantal` (5–30), `voorlezen` | `eerste-reeks-tot-20`, `tot-20-beheerst`, `foutloze-vijf` |
 | `plus-en-min-tot-100` | `tientallen` (`lo:l4-2-2-22`), `tot-100-zonder-brug`, `tot-100-brug-e`, `tot-100-brug-te` (`lo:l4-2-2-18`) | `skills`, `bewerking` (`beide`/`plus`/`min`), `aantal` (5–30), `voorlezen` | `tientallen-beheerst`, `tot-100-beheerst`, `foutloze-vijf` |
+| `tafels-tot-100` | `handige-factoren`, `kwadraten-en-verschil`, `producten-tot-50`, `producten-tot-100` (`so2:doorstroom-sc6-06-03`, `so2:dubbele-sc6-06-03`) | `skills`, `aantal` (5–30), `voorlezen` | `handig-rekenen-beheerst`, `tafels-tot-100-beheerst`, `foutloze-vijf` |
 
 **Fouttypes** (`errorTypes` in het manifest en `sw-keys` in `app/index.html`):
 
@@ -48,7 +50,11 @@ Het bundelmanifest (`schemaVersion: 2`, id `rekentrainer`) staat in [`app/school
 | `een-ernaast` | precies één meer of minder dan de uitkomst | `plus-en-min-tot-20`, `plus-en-min-tot-100` |
 | `tientalfout` | precies tien te veel of te weinig | `plus-en-min-tot-100` |
 | `brugfout` | fout bij de overgang over het tiental | `plus-en-min-tot-20`, `plus-en-min-tot-100` |
-| `omgewisseld` | de cijfers van het juiste antwoord omgewisseld | alle varianten |
+| `grootteorde` | een factor of orde van grootte ernaast | `tafels-tot-100` |
+| `tekenfout` | opgeteld in plaats van afgetrokken na het afronden (of omgekeerd) | `tafels-tot-100` |
+| `eenhedenfout` | het laatste cijfer klopt niet | `tafels-tot-100` |
+| `overdrachtsfout` | laatste cijfer klopt, maar fout in tiental of honderdtal | `tafels-tot-100` |
+| `omgewisseld` | de cijfers van het juiste antwoord omgewisseld | lagere-schoolvarianten |
 | `andere` | geen gekend patroon | alle varianten |
 
 Past een antwoord bij meer dan één patroon, dan wint het eerste uit de lijst van de variant.
@@ -56,12 +62,13 @@ Past een antwoord bij meer dan één patroon, dan wint het eerste uit de lijst v
 ## Code
 
 ```
-app/index.html                de app: deel 3 bevat de 4 varianten, de rest is de motor van het sjabloon
+app/index.html                de app: deel 3 bevat de 5 varianten, de rest is de motor van het sjabloon
 app/schoolwijs.json           het bundelmanifest (schemaVersion 2)
 app/cover.svg                 cover voor Tafeltrainer
 app/cover-deeltafels.svg      cover voor Deeltafels
 app/cover-plus-min-20.svg     cover voor Plus en min tot 20
 app/cover-plus-min-100.svg    cover voor Plus en min tot 100
+app/cover-tafels-100.svg      cover voor Tafels tot 100
 tests/                        node --test, op de code van deel 3
 tools/                        de controles en de upgrade van de motor, van het sjabloon
 docs/glossary.md              de Nederlandse woorden met hun namen in de code

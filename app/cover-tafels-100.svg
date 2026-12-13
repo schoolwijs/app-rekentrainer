@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540">
+  <rect width="960" height="540" fill="#F4F6F9"/>
+  <!-- subtle secondary-school grid lines -->
+  <g stroke="#E2E8F0" stroke-width="2">
+    <line x1="0" y1="108" x2="960" y2="108"/>
+    <line x1="0" y1="216" x2="960" y2="216"/>
+    <line x1="0" y1="324" x2="960" y2="324"/>
+    <line x1="0" y1="432" x2="960" y2="432"/>
+    <line x1="160" y1="0" x2="160" y2="540"/>
+    <line x1="320" y1="0" x2="320" y2="540"/>
+    <line x1="480" y1="0" x2="480" y2="540"/>
+    <line x1="640" y1="0" x2="640" y2="540"/>
+    <line x1="800" y1="0" x2="800" y2="540"/>
+  </g>
+  <!-- main card -->
+  <rect x="88" y="64" width="784" height="412" rx="34" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="4"/>
+  <!-- left area-model rectangle: (100 - 1) x 53 visualised as large deep-blue block minus narrow gold strip -->
+  <rect x="136" y="122" width="330" height="296" rx="22" fill="#1E3A5F"/>
+  <!-- internal 10x5 grid hint inside the main block -->
+  <g stroke="#2F527F" stroke-width="2.5" opacity="0.65">
+    <line x1="202" y1="122" x2="202" y2="418"/>
+    <line x1="268" y1="122" x2="268" y2="418"/>
+    <line x1="334" y1="122" x2="334" y2="418"/>
+    <line x1="400" y1="122" x2="400" y2="418"/>
+    <line x1="136" y1="196" x2="466" y2="196"/>
+    <line x1="136" y1="270" x2="466" y2="270"/>
+    <line x1="136" y1="344" x2="466" y2="344"/>
+  </g>
+  <!-- subtracted strip (the "- 1" part of 99 = 100 - 1) -->
+  <rect x="480" y="122" width="44" height="296" rx="14" fill="#FEF3C7" stroke="#D97706" stroke-width="4" stroke-dasharray="12 8"/>
+  <!-- multiplication cross mark on left block -->
+  <g stroke="#FFFFFF" stroke-width="14" stroke-linecap="round">
+    <line x1="276" y1="245" x2="326" y2="295"/>
+    <line x1="326" y1="245" x2="276" y2="295"/>
+  </g>
+  <!-- right side: sleek stacked calculation & keypad hint -->
+  <rect x="568" y="122" width="256" height="128" rx="22" fill="#EEF2F7" stroke="#CBD5E1" stroke-width="3"/>
+  <!-- top bars representing two-digit x two-digit -->
+  <rect x="600" y="152" width="68" height="18" rx="9" fill="#1E3A5F"/>
+  <g stroke="#64748B" stroke-width="6" stroke-linecap="round">
+    <line x1="686" y1="154" x2="700" y2="168"/>
+    <line x1="700" y1="154" x2="686" y2="168"/>
+  </g>
+  <rect x="718" y="152" width="68" height="18" rx="9" fill="#1E3A5F"/>
+  <!-- horizontal rule -->
+  <line x1="600" y1="192" x2="792" y2="192" stroke="#CBD5E1" stroke-width="3" stroke-linecap="round"/>
+  <!-- equals + 4-digit answer bar -->
+  <rect x="600" y="208" width="22" height="5" rx="2.5" fill="#64748B"/>
+  <rect x="600" y="219" width="22" height="5" rx="2.5" fill="#64748B"/>
+  <rect x="640" y="207" width="152" height="18" rx="9" fill="#D97706"/>
+  <!-- bottom right: 3x2 subtle keypad buttons -->
+  <g fill="#FFFFFF" stroke="#CBD5E1" stroke-width="3">
+    <rect x="568" y="274" width="76" height="62" rx="14"/>
+    <rect x="658" y="274" width="76" height="62" rx="14"/>
+    <rect x="748" y="274" width="76" height="62" rx="14"/>
+    <rect x="568" y="352" width="76" height="62" rx="14"/>
+    <rect x="658" y="352" width="76" height="62" rx="14"/>
+  </g>
+  <rect x="748" y="352" width="76" height="62" rx="14" fill="#1E3A5F"/>
+  <circle cx="606" cy="305" r="7" fill="#64748B"/>
+  <circle cx="696" cy="305" r="7" fill="#64748B"/>
+  <circle cx="786" cy="305" r="7" fill="#64748B"/>
+  <circle cx="606" cy="383" r="7" fill="#64748B"/>
+  <circle cx="696" cy="383" r="7" fill="#64748B"/>
+  <path d="M774 383 l8 8 l16 -18" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

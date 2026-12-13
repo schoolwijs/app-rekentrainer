@@ -17,9 +17,15 @@ const EXPECTED_GOALS = {
     'tot-100-brug-e': ['lo:l4-2-2-18'],
     'tot-100-brug-te': ['lo:l4-2-2-18'],
   },
+  'tafels-tot-100': {
+    'handige-factoren': ['so2:doorstroom-sc6-06-03', 'so2:dubbele-sc6-06-03'],
+    'kwadraten-en-verschil': ['so2:doorstroom-sc6-06-03', 'so2:dubbele-sc6-06-03'],
+    'producten-tot-50': ['so2:doorstroom-sc6-06-03', 'so2:dubbele-sc6-06-03'],
+    'producten-tot-100': ['so2:doorstroom-sc6-06-03', 'so2:dubbele-sc6-06-03'],
+  },
 };
 
-test('the bundle declares the 4 expected variants with tafeltrainer first', () => {
+test('the bundle declares the 5 expected variants with tafeltrainer first', () => {
   assert.equal(manifest.schemaVersion, 2);
   const manifestIds = manifest.variants.map((v) => v.id);
   const codeIds = Object.keys(EXERCISE.variants);

@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "id": "rekentrainer",
   "title": "Rekentrainer",
-  "summary": "Oefen maaltafels, deeltafels en optellen en aftrekken in korte reeksen, met uitleg bij elke fout.",
+  "summary": "Oefen maaltafels, deeltafels, optellen en aftrekken en grote producten tot 100 × 100, met uitleg bij elke fout.",
   "cover": "cover.svg",
   "languages": [
     "nl"
@@ -11,7 +11,11 @@
     "1",
     "2",
     "3",
-    "4"
+    "4",
+    "s3",
+    "s4",
+    "s5",
+    "s6"
   ],
   "subjects": [
     "wiskunde"
@@ -547,6 +551,102 @@
           "min": 5,
           "max": 30,
           "default": 10
+        },
+        "voorlezen": {
+          "type": "boolean",
+          "label": "Vragen voorlezen",
+          "default": false
+        }
+      }
+    },
+    {
+      "id": "tafels-tot-100",
+      "title": "Tafels tot 100",
+      "summary": "Oefen grote vermenigvuldigingen tot 100 × 100 (zoals 99 × 53) met slimme rekenstrategieën en een eigen lay-out.",
+      "description": "Hoofdrekenen en handig vermenigvuldigen met tweecijferige getallen tot 100 × 100, afgestemd op de 2de en 3de graad secundair onderwijs. Oefen vier reeksen: handige factoren (zoals 99 × 53 of 25 × 48), kwadraten en verschil van kwadraten (zoals 48 × 52), producten tot 50 × 50 en grote producten tot 100 × 100. De app biedt een strakke lay-out op maat met een splitsingshulp op aanvraag en legt bij elke fout de kortste strategie uit via distributiviteit of merkwaardige producten.",
+      "cover": "cover-tafels-100.svg",
+      "grades": [
+        "s3",
+        "s4",
+        "s5",
+        "s6"
+      ],
+      "skills": {
+        "handige-factoren": {
+          "label": "Handige factoren",
+          "goals": [
+            "so2:doorstroom-sc6-06-03",
+            "so2:dubbele-sc6-06-03"
+          ]
+        },
+        "kwadraten-en-verschil": {
+          "label": "Kwadraten en verschil",
+          "goals": [
+            "so2:doorstroom-sc6-06-03",
+            "so2:dubbele-sc6-06-03"
+          ]
+        },
+        "producten-tot-50": {
+          "label": "Tot 50 × 50",
+          "goals": [
+            "so2:doorstroom-sc6-06-03",
+            "so2:dubbele-sc6-06-03"
+          ]
+        },
+        "producten-tot-100": {
+          "label": "Tot 100 × 100",
+          "goals": [
+            "so2:doorstroom-sc6-06-03",
+            "so2:dubbele-sc6-06-03"
+          ]
+        }
+      },
+      "errorTypes": {
+        "grootteorde": "Verkeerde grootteorde (een nul te veel of te weinig, bv. 524 i.p.v. 5247)",
+        "tekenfout": "Opgeteld in plaats van afgetrokken bij afronden (bv. 100 × 53 + 53)",
+        "eenhedenfout": "Fout in het laatste cijfer (eenheden van het product kloppen niet)",
+        "overdrachtsfout": "Tiental- of honderdtalfout (overdracht bij de tussenstappen)",
+        "andere": "Andere fout"
+      },
+      "milestones": {
+        "handig-rekenen-beheerst": "Beheerst handig vermenigvuldigen tot 100",
+        "tafels-tot-100-beheerst": "Beheerst alle reeksen van tafels tot 100",
+        "foutloze-vijf": "Vijf keer na elkaar juist"
+      },
+      "settings": {
+        "skills": {
+          "type": "multi",
+          "label": "Welke reeksen?",
+          "options": [
+            {
+              "value": "handige-factoren",
+              "label": "Handige factoren"
+            },
+            {
+              "value": "kwadraten-en-verschil",
+              "label": "Kwadraten en verschil"
+            },
+            {
+              "value": "producten-tot-50",
+              "label": "Tot 50 × 50"
+            },
+            {
+              "value": "producten-tot-100",
+              "label": "Tot 100 × 100"
+            }
+          ],
+          "default": [
+            "handige-factoren",
+            "producten-tot-50"
+          ],
+          "minItems": 1
+        },
+        "aantal": {
+          "type": "integer",
+          "label": "Aantal nieuwe vragen",
+          "min": 5,
+          "max": 30,
+          "default": 8
         },
         "voorlezen": {
           "type": "boolean",
