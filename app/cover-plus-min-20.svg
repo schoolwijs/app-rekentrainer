@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540">
+  <rect width="960" height="540" fill="#f4efe0"/>
+  <g fill="#e6dcc0"><circle cx="90" cy="110" r="150"/><circle cx="890" cy="470" r="170"/></g>
+  <!-- a pile of cards with addition and subtraction up to 20 -->
+  <g stroke="#28543e" stroke-width="8">
+    <rect x="256" y="72" width="448" height="344" rx="44" fill="#9fd3ee" transform="rotate(-8 480 244)"/>
+    <rect x="256" y="72" width="448" height="344" rx="44" fill="#f5a9a0" transform="rotate(6 480 244)"/>
+    <rect x="256" y="72" width="448" height="344" rx="44" fill="#fff"/>
+  </g>
+  <!-- + and − -->
+  <g fill="#df9e31">
+    <rect x="320" y="164" width="124" height="28" rx="14"/>
+    <rect x="368" y="116" width="28" height="124" rx="14"/>
+  </g>
+  <circle cx="480" cy="178" r="10" fill="#d5e3c6"/>
+  <rect x="516" y="164" width="124" height="28" rx="14" fill="#366b52"/>
+  <g fill="#28543e"><circle cx="436" cy="310" r="10"/><circle cx="524" cy="310" r="10"/></g>
+  <g fill="#f5a9a0"><circle cx="406" cy="330" r="13"/><circle cx="554" cy="330" r="13"/></g>
+  <path d="M454 330q26 24 52 0" fill="none" stroke="#28543e" stroke-width="8" stroke-linecap="round"/>
+  <!-- 20 -->
+  <rect x="356" y="380" width="248" height="112" rx="56" fill="#366b52" stroke="#28543e" stroke-width="8"/>
+  <g fill="#fff" transform="translate(-102 5)">
+    <path d="M534 463Q530 463 528 461Q526 459 526 456Q526 453 528 451Q529 449 531 447L547 430Q550 426 552 424Q553 421 553 418Q553 415 551 413Q549 411 544 411Q542 411 540 412Q537 412 534 414Q532 415 530 414Q528 414 527 412Q525 411 525 409Q525 407 525 405Q526 403 529 401Q533 399 538 398Q542 397 547 397Q554 397 559 399Q564 402 567 406Q570 410 570 416Q570 420 569 424Q567 427 565 431Q562 435 558 439L548 449H566Q569 449 571 451Q573 453 573 456Q573 459 571 461Q569 463 566 463Z"/>
+  </g>
+  <rect x="490" y="408" width="40" height="54" rx="20" fill="none" stroke="#fff" stroke-width="14"/>
+</svg>

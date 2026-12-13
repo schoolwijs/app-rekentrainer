@@ -1,17 +1,21 @@
 {
-  "schemaVersion": 1,
-  "id": "tafeltrainer",
-  "title": "Tafeltrainer",
-  "summary": "Oefen je maaltafels in korte reeksen, met uitleg bij elke fout.",
-  "description": "Korte oefenreeksen op de maaltafels van 1 tot 10, zonder tijdsdruk. De leerling typt het antwoord op een eigen toetsenbord. Na elke fout krijgt ze meteen vriendelijke uitleg: had je de buurtafel, telde je op in plaats van te vermenigvuldigen, of wisselde je de cijfers om? Een som die fout ging, komt later in de reeks terug. De leerkracht kiest bij het toewijzen welke tafels en hoeveel vragen. Op het digibord toont de app de sommen groot, om klassikaal te oefenen.",
+  "schemaVersion": 2,
+  "id": "rekentrainer",
+  "title": "Rekentrainer",
+  "summary": "Oefen maaltafels, deeltafels, optellen en aftrekken en grote producten tot 100 × 100, met uitleg bij elke fout.",
   "cover": "cover.svg",
   "languages": [
     "nl"
   ],
   "grades": [
+    "1",
     "2",
     "3",
-    "4"
+    "4",
+    "s3",
+    "s4",
+    "s5",
+    "s6"
   ],
   "subjects": [
     "wiskunde"
@@ -24,151 +28,632 @@
   "uses": [
     "storage"
   ],
-  "skills": {
-    "tafel-1": {
-      "label": "Tafel van 1",
-      "goals": [
-        "lo:l4-2-2-17"
-      ]
-    },
-    "tafel-2": {
-      "label": "Tafel van 2",
-      "goals": [
-        "lo:l4-2-2-17"
-      ]
-    },
-    "tafel-3": {
-      "label": "Tafel van 3",
-      "goals": [
-        "lo:l4-2-2-17"
-      ]
-    },
-    "tafel-4": {
-      "label": "Tafel van 4",
-      "goals": [
-        "lo:l4-2-2-17"
-      ]
-    },
-    "tafel-5": {
-      "label": "Tafel van 5",
-      "goals": [
-        "lo:l4-2-2-17"
-      ]
-    },
-    "tafel-6": {
-      "label": "Tafel van 6",
-      "goals": [
-        "lo:l4-2-2-17"
-      ]
-    },
-    "tafel-7": {
-      "label": "Tafel van 7",
-      "goals": [
-        "lo:l4-2-2-17"
-      ]
-    },
-    "tafel-8": {
-      "label": "Tafel van 8",
-      "goals": [
-        "lo:l4-2-2-17"
-      ]
-    },
-    "tafel-9": {
-      "label": "Tafel van 9",
-      "goals": [
-        "lo:l4-2-2-17"
-      ]
-    },
-    "tafel-10": {
-      "label": "Tafel van 10",
-      "goals": [
-        "lo:l4-2-2-17"
-      ]
-    }
-  },
-  "errorTypes": {
-    "buurtafel": "Buurtafel: het product ernaast (bv. 8 × 3 i.p.v. 7 × 3)",
-    "optelling": "Opgeteld in plaats van vermenigvuldigd (bv. 10 i.p.v. 7 × 3)",
-    "omgewisseld": "Cijfers omgewisseld (bv. 12 i.p.v. 21)",
-    "andere": "Andere fout"
-  },
-  "milestones": {
-    "eerste-tafel-beheerst": "Beheerst een hele tafel",
-    "drie-tafels-beheerst": "Beheerst drie tafels",
-    "foutloze-vijf": "Vijf keer na elkaar juist"
-  },
-  "settings": {
-    "skills": {
-      "type": "multi",
-      "label": "Welke tafels?",
-      "options": [
-        {
-          "value": "tafel-1",
-          "label": "1"
-        },
-        {
-          "value": "tafel-2",
-          "label": "2"
-        },
-        {
-          "value": "tafel-3",
-          "label": "3"
-        },
-        {
-          "value": "tafel-4",
-          "label": "4"
-        },
-        {
-          "value": "tafel-5",
-          "label": "5"
-        },
-        {
-          "value": "tafel-6",
-          "label": "6"
-        },
-        {
-          "value": "tafel-7",
-          "label": "7"
-        },
-        {
-          "value": "tafel-8",
-          "label": "8"
-        },
-        {
-          "value": "tafel-9",
-          "label": "9"
-        },
-        {
-          "value": "tafel-10",
-          "label": "10"
-        }
-      ],
-      "default": [
-        "tafel-2",
-        "tafel-3",
-        "tafel-4",
-        "tafel-5"
-      ],
-      "minItems": 1
-    },
-    "aantal": {
-      "type": "integer",
-      "label": "Aantal nieuwe vragen",
-      "min": 5,
-      "max": 30,
-      "default": 10
-    },
-    "voorlezen": {
-      "type": "boolean",
-      "label": "Vragen voorlezen",
-      "default": false
-    }
-  },
   "authors": [
     "Schoolwijs"
   ],
   "license": "CC-BY-NC-4.0",
   "source": {
     "repo": "https://github.com/schoolwijs/app-rekentrainer"
-  }
+  },
+  "variants": [
+    {
+      "id": "tafeltrainer",
+      "title": "Tafeltrainer",
+      "summary": "Oefen je maaltafels in korte reeksen, met uitleg bij elke fout.",
+      "description": "Korte oefenreeksen op de maaltafels van 1 tot 10, zonder tijdsdruk. De leerling typt het antwoord op een eigen toetsenbord. Na elke fout krijgt ze meteen vriendelijke uitleg: had je de buurtafel, telde je op in plaats van te vermenigvuldigen, of wisselde je de cijfers om? Een som die fout ging, komt later in de reeks terug. De leerkracht kiest bij het toewijzen welke tafels en hoeveel vragen. Op het digibord toont de app de sommen groot, om klassikaal te oefenen.",
+      "cover": "cover.svg",
+      "grades": [
+        "2",
+        "3",
+        "4"
+      ],
+      "skills": {
+        "tafel-1": {
+          "label": "Tafel van 1",
+          "goals": [
+            "lo:l4-2-2-17"
+          ]
+        },
+        "tafel-2": {
+          "label": "Tafel van 2",
+          "goals": [
+            "lo:l4-2-2-17"
+          ]
+        },
+        "tafel-3": {
+          "label": "Tafel van 3",
+          "goals": [
+            "lo:l4-2-2-17"
+          ]
+        },
+        "tafel-4": {
+          "label": "Tafel van 4",
+          "goals": [
+            "lo:l4-2-2-17"
+          ]
+        },
+        "tafel-5": {
+          "label": "Tafel van 5",
+          "goals": [
+            "lo:l4-2-2-17"
+          ]
+        },
+        "tafel-6": {
+          "label": "Tafel van 6",
+          "goals": [
+            "lo:l4-2-2-17"
+          ]
+        },
+        "tafel-7": {
+          "label": "Tafel van 7",
+          "goals": [
+            "lo:l4-2-2-17"
+          ]
+        },
+        "tafel-8": {
+          "label": "Tafel van 8",
+          "goals": [
+            "lo:l4-2-2-17"
+          ]
+        },
+        "tafel-9": {
+          "label": "Tafel van 9",
+          "goals": [
+            "lo:l4-2-2-17"
+          ]
+        },
+        "tafel-10": {
+          "label": "Tafel van 10",
+          "goals": [
+            "lo:l4-2-2-17"
+          ]
+        }
+      },
+      "errorTypes": {
+        "buurtafel": "Buurtafel: het product ernaast (bv. 8 × 3 i.p.v. 7 × 3)",
+        "optelling": "Opgeteld in plaats van vermenigvuldigd (bv. 10 i.p.v. 7 × 3)",
+        "omgewisseld": "Cijfers omgewisseld (bv. 12 i.p.v. 21)",
+        "andere": "Andere fout"
+      },
+      "milestones": {
+        "eerste-tafel-beheerst": "Beheerst een hele tafel",
+        "drie-tafels-beheerst": "Beheerst drie tafels",
+        "foutloze-vijf": "Vijf keer na elkaar juist"
+      },
+      "settings": {
+        "skills": {
+          "type": "multi",
+          "label": "Welke tafels?",
+          "options": [
+            {
+              "value": "tafel-1",
+              "label": "1"
+            },
+            {
+              "value": "tafel-2",
+              "label": "2"
+            },
+            {
+              "value": "tafel-3",
+              "label": "3"
+            },
+            {
+              "value": "tafel-4",
+              "label": "4"
+            },
+            {
+              "value": "tafel-5",
+              "label": "5"
+            },
+            {
+              "value": "tafel-6",
+              "label": "6"
+            },
+            {
+              "value": "tafel-7",
+              "label": "7"
+            },
+            {
+              "value": "tafel-8",
+              "label": "8"
+            },
+            {
+              "value": "tafel-9",
+              "label": "9"
+            },
+            {
+              "value": "tafel-10",
+              "label": "10"
+            }
+          ],
+          "default": [
+            "tafel-2",
+            "tafel-3",
+            "tafel-4",
+            "tafel-5"
+          ],
+          "minItems": 1
+        },
+        "aantal": {
+          "type": "integer",
+          "label": "Aantal nieuwe vragen",
+          "min": 5,
+          "max": 30,
+          "default": 10
+        },
+        "voorlezen": {
+          "type": "boolean",
+          "label": "Vragen voorlezen",
+          "default": false
+        }
+      }
+    },
+    {
+      "id": "deeltafels",
+      "title": "Deeltafels",
+      "summary": "Oefen de deeltafels van 1 tot 10 in korte reeksen, met altijd een geheel getal als uitkomst.",
+      "description": "Korte oefenreeksen op de deeltafels van 1 tot 10, zonder tijdsdruk. Elke deling gaat precies op, zodat de uitkomst altijd een geheel getal is. Na elke fout krijgt de leerling meteen rustige uitleg met de bijhorende maaltafel. Een som die fout ging, komt later in de reeks terug. De leerkracht kiest bij het toewijzen welke deeltafels en hoeveel vragen. Op het digibord toont de app de sommen groot om klassikaal te oefenen.",
+      "cover": "cover-deeltafels.svg",
+      "grades": [
+        "2",
+        "3",
+        "4"
+      ],
+      "skills": {
+        "deeltafel-1": {
+          "label": "Deeltafel van 1",
+          "goals": [
+            "lo:l4-2-2-17"
+          ]
+        },
+        "deeltafel-2": {
+          "label": "Deeltafel van 2",
+          "goals": [
+            "lo:l4-2-2-17"
+          ]
+        },
+        "deeltafel-3": {
+          "label": "Deeltafel van 3",
+          "goals": [
+            "lo:l4-2-2-17"
+          ]
+        },
+        "deeltafel-4": {
+          "label": "Deeltafel van 4",
+          "goals": [
+            "lo:l4-2-2-17"
+          ]
+        },
+        "deeltafel-5": {
+          "label": "Deeltafel van 5",
+          "goals": [
+            "lo:l4-2-2-17"
+          ]
+        },
+        "deeltafel-6": {
+          "label": "Deeltafel van 6",
+          "goals": [
+            "lo:l4-2-2-17"
+          ]
+        },
+        "deeltafel-7": {
+          "label": "Deeltafel van 7",
+          "goals": [
+            "lo:l4-2-2-17"
+          ]
+        },
+        "deeltafel-8": {
+          "label": "Deeltafel van 8",
+          "goals": [
+            "lo:l4-2-2-17"
+          ]
+        },
+        "deeltafel-9": {
+          "label": "Deeltafel van 9",
+          "goals": [
+            "lo:l4-2-2-17"
+          ]
+        },
+        "deeltafel-10": {
+          "label": "Deeltafel van 10",
+          "goals": [
+            "lo:l4-2-2-17"
+          ]
+        }
+      },
+      "errorTypes": {
+        "buurtafel": "Buurtafel: één stapje ernaast in de deeltafel (bv. 7 i.p.v. 24 : 4)",
+        "aftrekking": "Afgetrokken in plaats van gedeeld (bv. 20 i.p.v. 24 : 4)",
+        "omgewisseld": "Cijfers omgewisseld",
+        "andere": "Andere fout"
+      },
+      "milestones": {
+        "eerste-deeltafel-beheerst": "Beheerst een hele deeltafel",
+        "drie-deeltafels-beheerst": "Beheerst drie deeltafels",
+        "foutloze-vijf": "Vijf keer na elkaar juist"
+      },
+      "settings": {
+        "skills": {
+          "type": "multi",
+          "label": "Welke deeltafels?",
+          "options": [
+            {
+              "value": "deeltafel-1",
+              "label": "1"
+            },
+            {
+              "value": "deeltafel-2",
+              "label": "2"
+            },
+            {
+              "value": "deeltafel-3",
+              "label": "3"
+            },
+            {
+              "value": "deeltafel-4",
+              "label": "4"
+            },
+            {
+              "value": "deeltafel-5",
+              "label": "5"
+            },
+            {
+              "value": "deeltafel-6",
+              "label": "6"
+            },
+            {
+              "value": "deeltafel-7",
+              "label": "7"
+            },
+            {
+              "value": "deeltafel-8",
+              "label": "8"
+            },
+            {
+              "value": "deeltafel-9",
+              "label": "9"
+            },
+            {
+              "value": "deeltafel-10",
+              "label": "10"
+            }
+          ],
+          "default": [
+            "deeltafel-2",
+            "deeltafel-3",
+            "deeltafel-4",
+            "deeltafel-5"
+          ],
+          "minItems": 1
+        },
+        "aantal": {
+          "type": "integer",
+          "label": "Aantal nieuwe vragen",
+          "min": 5,
+          "max": 30,
+          "default": 10
+        },
+        "voorlezen": {
+          "type": "boolean",
+          "label": "Vragen voorlezen",
+          "default": false
+        }
+      }
+    },
+    {
+      "id": "plus-en-min-tot-20",
+      "title": "Plus en min tot 20",
+      "summary": "Oefen optellen en aftrekken tot 20, van tot 5 tot over de brug, met uitleg bij elke fout.",
+      "description": "Korte oefenreeksen voor optellen en aftrekken tot en met 20, afgestemd op het eerste leerjaar. De leerling kiest uit tot 5, tot 10, tot 20 zonder brug en tot 20 met brug, en oefent alleen plus, alleen min of allebei door elkaar. Na elke fout volgt meteen duidelijke uitleg, met de tussenstap via 10 bij brugoefeningen. Op het digibord verschijnen de sommen groot om klassikaal te rekenen.",
+      "cover": "cover-plus-min-20.svg",
+      "grades": [
+        "1",
+        "2"
+      ],
+      "skills": {
+        "tot-5": {
+          "label": "Tot 5",
+          "goals": [
+            "lo:l4-2-2-16"
+          ]
+        },
+        "tot-10": {
+          "label": "Tot 10",
+          "goals": [
+            "lo:l4-2-2-16"
+          ]
+        },
+        "tot-20-zonder-brug": {
+          "label": "Tot 20 zonder brug",
+          "goals": [
+            "lo:l4-2-2-16"
+          ]
+        },
+        "tot-20-met-brug": {
+          "label": "Tot 20 met brug",
+          "goals": [
+            "lo:l4-2-2-16"
+          ]
+        }
+      },
+      "errorTypes": {
+        "verkeerd-teken": "Verkeerd teken: opgeteld i.p.v. afgetrokken of omgekeerd",
+        "een-ernaast": "Eén ernaast: één te veel of één te weinig",
+        "brugfout": "Brugfout: fout bij het oversteken van het tiental",
+        "omgewisseld": "Cijfers omgewisseld (bv. 31 i.p.v. 13)",
+        "andere": "Andere fout"
+      },
+      "milestones": {
+        "eerste-reeks-tot-20": "Beheerst een eerste reeks tot 20",
+        "tot-20-beheerst": "Beheerst alle reeksen tot 20",
+        "foutloze-vijf": "Vijf keer na elkaar juist"
+      },
+      "settings": {
+        "skills": {
+          "type": "multi",
+          "label": "Welke reeksen?",
+          "options": [
+            {
+              "value": "tot-5",
+              "label": "Tot 5"
+            },
+            {
+              "value": "tot-10",
+              "label": "Tot 10"
+            },
+            {
+              "value": "tot-20-zonder-brug",
+              "label": "Tot 20 zonder brug"
+            },
+            {
+              "value": "tot-20-met-brug",
+              "label": "Tot 20 met brug"
+            }
+          ],
+          "default": [
+            "tot-5",
+            "tot-10"
+          ],
+          "minItems": 1
+        },
+        "bewerking": {
+          "type": "choice",
+          "label": "Welke bewerking?",
+          "options": [
+            {
+              "value": "beide",
+              "label": "+ en −"
+            },
+            {
+              "value": "plus",
+              "label": "Alleen +"
+            },
+            {
+              "value": "min",
+              "label": "Alleen −"
+            }
+          ],
+          "default": "beide"
+        },
+        "aantal": {
+          "type": "integer",
+          "label": "Aantal nieuwe vragen",
+          "min": 5,
+          "max": 30,
+          "default": 10
+        },
+        "voorlezen": {
+          "type": "boolean",
+          "label": "Vragen voorlezen",
+          "default": false
+        }
+      }
+    },
+    {
+      "id": "plus-en-min-tot-100",
+      "title": "Plus en min tot 100",
+      "summary": "Oefen rekenen met tientallen en optellen en aftrekken tot 100, zonder en met brug.",
+      "description": "Korte oefenreeksen voor hoofdrekenen tot 100, afgestemd op het tweede leerjaar. Oefen eerst tientallen zoals 30 + 40 naar analogie met tot 20, daarna tot 100 zonder brug, met brug op eenheden en met brug op tientallen en eenheden. Na elke fout legt de app de som uit door het tweede getal te splitsen. Op het digibord verschijnen de sommen groot om klassikaal te oefenen.",
+      "cover": "cover-plus-min-100.svg",
+      "grades": [
+        "2",
+        "3"
+      ],
+      "skills": {
+        "tientallen": {
+          "label": "Tientallen",
+          "goals": [
+            "lo:l4-2-2-22"
+          ]
+        },
+        "tot-100-zonder-brug": {
+          "label": "Tot 100 zonder brug",
+          "goals": [
+            "lo:l4-2-2-18"
+          ]
+        },
+        "tot-100-brug-e": {
+          "label": "Brug met eenheden",
+          "goals": [
+            "lo:l4-2-2-18"
+          ]
+        },
+        "tot-100-brug-te": {
+          "label": "Brug met TE",
+          "goals": [
+            "lo:l4-2-2-18"
+          ]
+        }
+      },
+      "errorTypes": {
+        "verkeerd-teken": "Verkeerd teken: opgeteld i.p.v. afgetrokken of omgekeerd",
+        "een-ernaast": "Eén ernaast: één te veel of één te weinig",
+        "tientalfout": "Tientalfout: precies 10 te veel of 10 te weinig",
+        "brugfout": "Brugfout: fout bij het oversteken van het tiental",
+        "omgewisseld": "Cijfers omgewisseld (bv. 26 i.p.v. 62)",
+        "andere": "Andere fout"
+      },
+      "milestones": {
+        "tientallen-beheerst": "Beheerst rekenen met tientallen",
+        "tot-100-beheerst": "Beheerst alle reeksen tot 100",
+        "foutloze-vijf": "Vijf keer na elkaar juist"
+      },
+      "settings": {
+        "skills": {
+          "type": "multi",
+          "label": "Welke reeksen?",
+          "options": [
+            {
+              "value": "tientallen",
+              "label": "Tientallen"
+            },
+            {
+              "value": "tot-100-zonder-brug",
+              "label": "Tot 100 zonder brug"
+            },
+            {
+              "value": "tot-100-brug-e",
+              "label": "Brug met eenheden"
+            },
+            {
+              "value": "tot-100-brug-te",
+              "label": "Brug met TE"
+            }
+          ],
+          "default": [
+            "tientallen",
+            "tot-100-zonder-brug"
+          ],
+          "minItems": 1
+        },
+        "bewerking": {
+          "type": "choice",
+          "label": "Welke bewerking?",
+          "options": [
+            {
+              "value": "beide",
+              "label": "+ en −"
+            },
+            {
+              "value": "plus",
+              "label": "Alleen +"
+            },
+            {
+              "value": "min",
+              "label": "Alleen −"
+            }
+          ],
+          "default": "beide"
+        },
+        "aantal": {
+          "type": "integer",
+          "label": "Aantal nieuwe vragen",
+          "min": 5,
+          "max": 30,
+          "default": 10
+        },
+        "voorlezen": {
+          "type": "boolean",
+          "label": "Vragen voorlezen",
+          "default": false
+        }
+      }
+    },
+    {
+      "id": "tafels-tot-100",
+      "title": "Tafels tot 100",
+      "summary": "Oefen grote vermenigvuldigingen tot 100 × 100 (zoals 99 × 53) met slimme rekenstrategieën en een eigen lay-out.",
+      "description": "Hoofdrekenen en handig vermenigvuldigen met tweecijferige getallen tot 100 × 100, afgestemd op de 2de en 3de graad secundair onderwijs. Oefen vier reeksen: handige factoren (zoals 99 × 53 of 25 × 48), kwadraten en verschil van kwadraten (zoals 48 × 52), producten tot 50 × 50 en grote producten tot 100 × 100. De app biedt een strakke lay-out op maat met een splitsingshulp op aanvraag en legt bij elke fout de kortste strategie uit via distributiviteit of merkwaardige producten.",
+      "cover": "cover-tafels-100.svg",
+      "grades": [
+        "s3",
+        "s4",
+        "s5",
+        "s6"
+      ],
+      "skills": {
+        "handige-factoren": {
+          "label": "Handige factoren",
+          "goals": [
+            "so2:doorstroom-sc6-06-03",
+            "so2:dubbele-sc6-06-03"
+          ]
+        },
+        "kwadraten-en-verschil": {
+          "label": "Kwadraten en verschil",
+          "goals": [
+            "so2:doorstroom-sc6-06-03",
+            "so2:dubbele-sc6-06-03"
+          ]
+        },
+        "producten-tot-50": {
+          "label": "Tot 50 × 50",
+          "goals": [
+            "so2:doorstroom-sc6-06-03",
+            "so2:dubbele-sc6-06-03"
+          ]
+        },
+        "producten-tot-100": {
+          "label": "Tot 100 × 100",
+          "goals": [
+            "so2:doorstroom-sc6-06-03",
+            "so2:dubbele-sc6-06-03"
+          ]
+        }
+      },
+      "errorTypes": {
+        "grootteorde": "Verkeerde grootteorde (een nul te veel of te weinig, bv. 524 i.p.v. 5247)",
+        "tekenfout": "Opgeteld in plaats van afgetrokken bij afronden (bv. 100 × 53 + 53)",
+        "eenhedenfout": "Fout in het laatste cijfer (eenheden van het product kloppen niet)",
+        "overdrachtsfout": "Tiental- of honderdtalfout (overdracht bij de tussenstappen)",
+        "andere": "Andere fout"
+      },
+      "milestones": {
+        "handig-rekenen-beheerst": "Beheerst handig vermenigvuldigen tot 100",
+        "tafels-tot-100-beheerst": "Beheerst alle reeksen van tafels tot 100",
+        "foutloze-vijf": "Vijf keer na elkaar juist"
+      },
+      "settings": {
+        "skills": {
+          "type": "multi",
+          "label": "Welke reeksen?",
+          "options": [
+            {
+              "value": "handige-factoren",
+              "label": "Handige factoren"
+            },
+            {
+              "value": "kwadraten-en-verschil",
+              "label": "Kwadraten en verschil"
+            },
+            {
+              "value": "producten-tot-50",
+              "label": "Tot 50 × 50"
+            },
+            {
+              "value": "producten-tot-100",
+              "label": "Tot 100 × 100"
+            }
+          ],
+          "default": [
+            "handige-factoren",
+            "producten-tot-50"
+          ],
+          "minItems": 1
+        },
+        "aantal": {
+          "type": "integer",
+          "label": "Aantal nieuwe vragen",
+          "min": 5,
+          "max": 30,
+          "default": 8
+        },
+        "voorlezen": {
+          "type": "boolean",
+          "label": "Vragen voorlezen",
+          "default": false
+        }
+      }
+    }
+  ]
 }
