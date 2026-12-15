@@ -10,7 +10,7 @@ Hoofdrekenen in korte reeksen, zonder tijdsdruk, van het 1ste leerjaar tot de 3d
 
 ![De Tafeltrainer op een Chromebook](screenshot.png)
 
-Dit is een uitgewerkte app van [Schoolwijs](https://www.schoolwijs.be), gebouwd op het hero-sjabloon
+Dit is de uitgewerkte Hero App van [Schoolwijs](https://www.schoolwijs.be), gebouwd op het hero-sjabloon
 [`template-app`](https://github.com/schoolwijs/template-app). De motor van het sjabloon regelt de reeks, het terugbrengen van foute sommen en het leerbewijs. Deze repo
 levert de leerstof, de uitleg bij fouten en het uiterlijk: een rustige kaart over de volledige hoogte, met een grote som en een toetsenbord.
 
