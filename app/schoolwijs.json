@@ -181,7 +181,7 @@
         },
         "aantal": {
           "type": "integer",
-          "label": "Aantal nieuwe vragen",
+          "label": "Aantal vragen",
           "min": 5,
           "max": 30,
           "default": 10
@@ -338,7 +338,7 @@
         },
         "aantal": {
           "type": "integer",
-          "label": "Aantal nieuwe vragen",
+          "label": "Aantal vragen",
           "min": 5,
           "max": 30,
           "default": 10
@@ -452,7 +452,7 @@
         },
         "aantal": {
           "type": "integer",
-          "label": "Aantal nieuwe vragen",
+          "label": "Aantal vragen",
           "min": 5,
           "max": 30,
           "default": 10
@@ -567,7 +567,7 @@
         },
         "aantal": {
           "type": "integer",
-          "label": "Aantal nieuwe vragen",
+          "label": "Aantal vragen",
           "min": 5,
           "max": 30,
           "default": 10
@@ -663,7 +663,7 @@
         },
         "aantal": {
           "type": "integer",
-          "label": "Aantal nieuwe vragen",
+          "label": "Aantal vragen",
           "min": 5,
           "max": 30,
           "default": 8

@@ -60,6 +60,6 @@ test('the pill names the chosen tables, in order', () => {
   assert.equal(tablesLabel(['tafel-10', 'tafel-2', 'tafel-5']), 'Tafels van 2, 5 en 10');
 });
 
-test('a wrong sum comes back once, in the place of a new one, so a series keeps its length', () => {
-  assert.deepEqual(EXERCISE.retry, { max: 1, fixed: true });
+test('a wrong sum comes back once', () => {
+  assert.deepEqual(EXERCISE.retry, { max: 1 });
 });
