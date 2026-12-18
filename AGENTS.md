@@ -8,6 +8,8 @@ This repository is one bundle, `rekentrainer`, with five variants. The first one
 
 This repository is the worked-out Hero App, next to the template. It keeps its own repository: do not move it to `schoolwijs/apps`, where the other Hero Apps are. It is built on the hero template [`schoolwijs/template-app`](https://github.com/schoolwijs/template-app): it has the layout, the tools and the motor of the template. Makers read it to see how a finished app looks. The org profile of [`schoolwijs/.github`](https://github.com/schoolwijs/.github/blob/main/profile/README.md) says where to start.
 
+`docs/ARCHITECTURE.html` of `schoolwijs/platform` shows how this repository, the template, the SDK and the server work together. Only the team can open it. Does this repository get another task or another way to release? Then also update that page. The section "Architecture page" in `AGENTS.md` of `platform` has the rules.
+
 `app/index.html` has the four parts of the template. Part 3 (`EXERCISE`) is the Tafeltrainer and its variants. The rest is the motor.
 
 When you change the app:
