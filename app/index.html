@@ -725,6 +725,9 @@ main.app:has(.tt-mode-groot) { --app-accent: var(--sw-deep); }
 .is-classroom .tt-step-hint { font-size: 1.35rem; padding: .6rem 1.2rem; }
 .is-classroom #panel { display: flex; flex-direction: column; align-items: center; justify-content: center; }
 .is-classroom #panel :is(.tt-big, .feedback .next) { width: auto; min-width: 15rem; min-height: 4rem; font-size: 1.4rem; align-self: center; }
+/* Next (Volgende) comes in the place of the button that shows the answer (Toon antwoord), with the same height. */
+.is-classroom #panel .feedback .next { margin-top: 0; }
+.is-classroom #practice:is([data-phase='juist'], [data-phase='feedback']) #panel > .tt-big { visibility: hidden; }
 
 @media (max-height: 700px) {
   #start .explanation { padding: .8rem 1rem; gap: .45rem; }
