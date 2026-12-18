@@ -718,10 +718,12 @@ main.app:has(.tt-mode-groot) { --app-accent: var(--sw-deep); }
 .is-classroom #panel .feedback :is(.title, .text) { display: none; }
 .is-classroom .tt-sum { font-size: min(9rem, 11.5cqw); }
 .is-classroom #practice[data-layout='eigen'] { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; }
-.is-classroom .tt-big-stage { max-width: 46rem; gap: 1rem; }
-.is-classroom .tt-equation-card { padding: 1.75rem 2.2rem; gap: .7rem; }
+.is-classroom .tt-big-stage { max-width: 46rem; gap: .6rem; }
+.is-classroom .tt-equation-card { padding: 1.25rem 2.2rem; gap: .7rem; }
 .is-classroom .tt-big-expr { font-size: min(7rem, 12cqw); }
 .is-classroom .tt-big-result { font-size: min(5.4rem, 10cqw); }
+/* The place of the worked-out sum is there from the start: so nothing moves when the teacher shows the answer. */
+.is-classroom .tt-step-box { min-height: 3.1rem; }
 .is-classroom .tt-step-hint { font-size: 1.35rem; padding: .6rem 1.2rem; }
 .is-classroom #panel { display: flex; flex-direction: column; align-items: center; justify-content: center; }
 .is-classroom #panel :is(.tt-big, .feedback .next) { width: auto; min-width: 15rem; min-height: 4rem; font-size: 1.4rem; align-self: center; }
