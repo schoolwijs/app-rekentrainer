@@ -31,4 +31,4 @@ Each push to `main` makes a release with `rekentrainer.zip`, with the shared wor
 
 ## Language, style and commits
 
-Follow `AGENTS.md` of [`schoolwijs/platform`](https://github.com/schoolwijs/platform) and of `schoolwijs/template-app`. The Dutch words and their names in the code are in `docs/glossary.md`. Work on a branch and open a pull request.
+Follow `AGENTS.md` of [`schoolwijs/platform`](https://github.com/schoolwijs/platform) and of `schoolwijs/template-app`. Commits, pull requests and issues are in Dutch. The code is in English. The Dutch words and their names in the code are in `docs/glossary.md`. Work on a branch and open a pull request.
