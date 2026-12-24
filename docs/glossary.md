@@ -4,7 +4,7 @@ De app en de meeste docs zijn in het Nederlands, de code is in het Engels. De ta
 
 Elke term heeft één bron:
 
-- **Van het platform.** De rijen zijn kopieën van `docs/glossary.md` in `schoolwijs/platform`. Dat is de bron. Wijzig een rij eerst daar, en neem ze dan hier over.
+- **Van het platform.** De rijen zijn kopieën van `docs/GLOSSARY.md` in `schoolwijs/platform`. Dat is de bron. Wijzig een rij eerst daar, en neem ze dan hier over.
 - **Van het sjabloon en van deze app.** Deze termen komen uit `schoolwijs/template-app`, of horen bij deze app. Het platform gebruikt ze niet.
 
 Voeg een rij toe voor elke nieuwe term.
