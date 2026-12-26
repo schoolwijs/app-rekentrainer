@@ -27,10 +27,10 @@ Op het digibord (modus `classroom`) staat de som nog groter. De leerkracht toont
 met *Volgende* naar de volgende som.
 Een leerkracht die de app probeert, kan met **Verkennen** een vaardigheid en een scherm kiezen.
 
-De vier lagere-schoolvarianten (`tafeltrainer`, `deeltafels`, `plus-en-min-tot-20` en `plus-en-min-tot-100`) ondersteunen ook afdrukken op papier (modus `print`):
+De vier lagere-schoolvarianten (`tafeltrainer`, `deeltafels`, `plus-en-min-tot-20` en `plus-en-min-tot-100`) ondersteunen ook afdrukken op papier:
 - **Leerlingzijde**: via de knop *Print drilkaartjes* onder *Start mijn reeks*, op basis van de actief gekozen instellingen.
-- **Leerkrachtzijde**: via *Print drilkaartjes* bij het toewijzen aan een klas in Schoolwijs, met dezelfde gekozen instellingen.
-- **Twee formaten**: dubbelzijdige A4-drilkaartjes (voor- en achterkant horizontaal gespiegeld voor omslaan langs de lange zijde, in 5×9, 4×8 of 3×6) of een A4-invulblad met optionele verbetersleutel. De secundaire variant `tafels-tot-100` biedt geen printmodus aan.
+- **Leerkrachtzijde**: via *Print drilkaartjes* in **Geef een taak**, met de instellingen van de taak. Schoolwijs opent de app dan met het verzoek `print`. De woorden op de knop komen uit `buttons.print` in het manifest.
+- **Twee formaten**: dubbelzijdige A4-drilkaartjes (voor- en achterkant horizontaal gespiegeld voor omslaan langs de lange zijde, in 5×9, 4×8 of 3×6) of een A4-invulblad met optionele verbetersleutel. De secundaire variant `tafels-tot-100` heeft geen drilkaartjes.
 
 ## Op Schoolwijs
 
