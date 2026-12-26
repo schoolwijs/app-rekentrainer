@@ -18,8 +18,9 @@ export const {
   classifyBigMulError,
   explainBigMulMistake,
   tablesLabel,
+  progressHtml,
 } = new Function(
-  `${code}\nreturn { EXERCISE, classifyError, explainMistake, classifyDivisionError, explainDivisionMistake, classifyPlusMinError, explainPlusMinMistake, bigMulStrategy, classifyBigMulError, explainBigMulMistake, tablesLabel };`,
+  `${code}\nreturn { EXERCISE, classifyError, explainMistake, classifyDivisionError, explainDivisionMistake, classifyPlusMinError, explainPlusMinMistake, bigMulStrategy, classifyBigMulError, explainBigMulMistake, tablesLabel, progressHtml };`,
 )();
 
 export const variant = (id) => ({ ...EXERCISE, ...EXERCISE.variants[id] });

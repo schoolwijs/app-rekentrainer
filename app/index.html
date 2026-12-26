@@ -1173,12 +1173,19 @@ function keypad(input, check, maxDigits = 3) {
   return pad;
 }
 
+// The bar of the player (speler) already counts the questions. A guest (gast) has no bar. The empty element keeps its row of the grid.
+const progressHtml = ([n, max], mode) => (['guest', 'standalone'].includes(mode)
+  ? `<div class="tt-progress"><p class="tt-progress-label">Vraag ${n} van ${max}</p><div class="tt-track" aria-hidden="true"><div class="tt-bar" style="width:${((n - 1) / max) * 100}%"></div></div></div>`
+  : '<div class="tt-progress"></div>');
+function showProgress(practice) {
+  practice.querySelector('.tt-progress')?.remove();
+  practice.insertAdjacentHTML('afterbegin', progressHtml(seriesProgress, sw.context.mode));
+}
+
 function showSum(item, { stage, panel, ui, answer, classroom, settings }, { opSymbol, pillText }) {
-  const [n, max] = seriesProgress;
   // The progress sits over the whole card, so it is a child of #practice, not of the stage.
   const practice = stage.parentElement;
-  practice.querySelector('.tt-progress')?.remove();
-  practice.insertAdjacentHTML('afterbegin', `<div class="tt-progress"><p class="tt-progress-label">Vraag ${n} van ${max}</p><div class="tt-track" aria-hidden="true"><div class="tt-bar" style="width:${((n - 1) / max) * 100}%"></div></div></div>`);
+  showProgress(practice);
   const pill = document.getElementById('progress');
   pill.replaceChildren(pillText(settings)); pill.hidden = false;
   const op = typeof opSymbol === 'function' ? opSymbol(item) : opSymbol;
@@ -1715,10 +1722,8 @@ function explainBigMulMistake(item, response, error) {
 }
 
 function showBigMul(item, { stage, panel, ui, answer, classroom, settings }) {
-  const [n, max] = seriesProgress;
   const practice = stage.parentElement;
-  practice.querySelector('.tt-progress')?.remove();
-  practice.insertAdjacentHTML('afterbegin', `<div class="tt-progress"><p class="tt-progress-label">Vraag ${n} van ${max}</p><div class="tt-track" aria-hidden="true"><div class="tt-bar" style="width:${((n - 1) / max) * 100}%"></div></div></div>`);
+  showProgress(practice);
   const pill = document.getElementById('progress');
   pill.replaceChildren(skillsPillLabel(settings.skills, BIGMUL_SKILLS, BIGMUL_LABELS)); pill.hidden = false;
 
