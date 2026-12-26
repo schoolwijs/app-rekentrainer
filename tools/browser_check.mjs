@@ -8,12 +8,16 @@
 //     with real mouse events, and waits briefly each time: for example "scherm=vraag&vaardigheid=x&klik=.card&klik=.bin"
 //   node browser_check.mjs --fotos <path/to/index.html> <list>
 //     one line per screenshot: query<TAB>device<TAB>out.png (empty lines and lines with # are skipped), in one Chrome
+//   node browser_check.mjs --teksten <path/to/index.html> "<query>"
+//     the texts of EXERCISE.spokenTexts(), with their mp3 file
 // Devices: digibord, chromebook, ipad-liggend, ipad-staand, gsm (exact viewport through Emulation, also 390 px).
 // Writes JSON to stdout.
 //
-// One Chrome per call, with SW_PARALLEL workers at the same time (default 4). Each worker has its own
+// One Chrome per call, with SW_PARALLEL workers at the same time (default 4). More workers, or one Chrome for more calls, is not
+// faster: the workers then wait for the main process of Chrome. Each worker has its own
 // browser context; before each measurement it loads the page again, after about:blank and with empty storage.
 // SW_QUERY goes with every page, for example 'lees=large&instelling.stroom=b'.
+// The app gets theme.css of Schoolwijs with its fonts, as in the player (theme.mjs). SW_THEME=<folder> gives another one.
 // SW_MODE=classroom (digibord) opens the app as Schoolwijs does on the classroom screen, and tests on that screen only.
 //
 // Per device and per ?scherm=start|voorbeeld|vraag|juist|feedback|uitleg (juist: after a correct answer, the short confirmation
@@ -36,11 +40,15 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { themeCss } from './theme.mjs';
 
 const CHROME = process.env.CHROME_BIN || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 // Extra parameters for every page, for example SW_QUERY='lees=large' (reading preference large) or 'geluid=uit'
 const EXTRA = (process.env.SW_QUERY || '').replace(/^[?&]/, '');
 const PARALLEL = Math.max(1, Math.min(16, Number(process.env.SW_PARALLEL) || 4));
+// On a Mac, the graphics card draws: a 3D app is then 2.5 times faster. Elsewhere, such as in CI, Chrome draws without a GPU process:
+// 5 to 8 times less CPU than SwiftShader for everything. WebGL (three.js) keeps working there, through SwiftShader.
+const GPU = process.platform === 'darwin' ? ['--use-angle=metal'] : ['--disable-gpu'];
 const ALL_DEVICES = [
   [1920, 870, 'digibord'], [1366, 550, 'chromebook'], [1024, 610, 'ipad-liggend'], [768, 870, 'ipad-staand'], [390, 670, 'gsm'],
 ];
@@ -60,15 +68,15 @@ const FAKE_SDK = `(() => {
   const sw = {
     context: {
       protocol: 1, app: { id: 'check', version: '0', title: document.title }, mode: ${JSON.stringify(MODE)},
-      variant: new URLSearchParams(location.search).get('variant'), locale: 'nl-BE', learner: null, assignment: null, class: null, subject: null,
+      variant: new URLSearchParams(location.search).get('variant'), locale: 'nl-BE', learner: null, assignment: null, request: null, class: null, subject: null,
       settings: {}, preferences: { sound: true, reducedMotion: false, reading: 'default', readAloud: false },
     },
     ready: () => report('ready'), progress: (d, t) => report('progress', { d, t }), exit: () => report('exit'),
-    choose: async () => null, on: () => () => {},
+    on: () => () => {},
+    complete: async (c) => { report('complete', c); return { reward: empty, summary: { answered: n, correct, score: c?.score ?? null, max: c?.max ?? null, xp: 0 } }; },
     evidence: {
       answer: async (a) => { n++; if (a.correct || a.score === 1) correct++; report('answer', a); return { reward: empty }; },
       milestone: async (id) => { report('milestone', id); return { reward: empty, first: true }; },
-      complete: async (c) => { report('complete', c); return { reward: empty, summary: { answered: n, correct, score: c?.score ?? null, max: c?.max ?? null, xp: 0 } }; },
     },
     storage: { get: async (k) => memory.get(k) ?? null, set: async (k, v) => void memory.set(k, v), remove: async (k) => void memory.delete(k), keys: async () => [...memory.keys()] },
     print: { pdf: async () => report('print.pdf') },
@@ -290,14 +298,13 @@ class Chrome {
   constructor() { this.id = 0; this.pending = new Map(); this.sessions = new Map(); }
 
   async start() {
+    this.theme = Buffer.from(await themeCss()).toString('base64');
     this.profile = mkdtempSync(join(tmpdir(), 'swcdp-'));
     this.proc = spawn(CHROME, [
-      // Software rendering without a GPU process for drawing: 5 to 8 times less CPU than SwiftShader for everything.
-      // WebGL (three.js) keeps working, through SwiftShader.
-      '--headless=new', '--disable-gpu', '--enable-unsafe-swiftshader', '--hide-scrollbars', '--no-first-run', '--no-default-browser-check',
+      '--headless=new', ...GPU, '--enable-unsafe-swiftshader', '--hide-scrollbars', '--no-first-run', '--no-default-browser-check',
       '--disable-extensions', '--use-mock-keychain', '--password-store=basic', '--disable-background-networking', '--disable-component-update',
       '--disable-sync', '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows',
-      '--disable-features=BackForwardCache', '--mute-audio', `--user-data-dir=${this.profile}`, '--remote-debugging-port=0', 'about:blank',
+      '--disable-features=BackForwardCache,SpareRendererForSitePerProcess', '--mute-audio', `--user-data-dir=${this.profile}`, '--remote-debugging-port=0', 'about:blank',
     ], { stdio: ['ignore', 'ignore', 'ignore'] });
     // A first start on a new runner sometimes takes more than 10 s. If Chrome stops, this does not wait any longer.
     let stopped = '';
@@ -355,6 +362,7 @@ class Page {
     this.session = (await c.send('Target.attachToTarget', { targetId, flatten: true })).sessionId;
     c.sessions.set(this.session, (m) => this.onEvent(m));
     await Promise.all(['Runtime.enable', 'Log.enable', 'Page.enable', 'DOMStorage.enable'].map((m) => this.send(m)));
+    await this.send('Fetch.enable', { patterns: [{ urlPattern: '*/_sdk/v1/theme.css' }] });
     if (MODE) await this.send('Page.addScriptToEvaluateOnNewDocument', { source: FAKE_SDK });
     await this.send('Emulation.setFocusEmulationEnabled', { enabled: true }).catch(() => {});
   }
@@ -376,6 +384,11 @@ class Page {
   send(method, params = {}, ms = 6000) { return this.c.send(method, params, this.session, ms); }
 
   onEvent(m) {
+    if (m.method === 'Fetch.requestPaused') {
+      this.send('Fetch.fulfillRequest', {
+        requestId: m.params.requestId, responseCode: 200, body: this.c.theme, responseHeaders: [{ name: 'Content-Type', value: 'text/css; charset=utf-8' }],
+      }).catch(() => {}); // the page is gone already
+    }
     if (m.method === 'Runtime.exceptionThrown') {
       const d = m.params.exceptionDetails;
       this.consoleErrors.push((d.exception?.description || d.text || 'exception').split('\n')[0].slice(0, 200));
@@ -604,7 +617,7 @@ async function fullTest(chrome, basis, outDir, itemIds) {
   const [w0, h0, name0] = BASE_DEVICE;
   const jobs = [{ shot: 'automatisch', w: w0, h: h0, name: name0 }];
   for (const [w, h, name] of DEVICES) for (const shot of SHOTS) jobs.push({ shot, w, h, name });
-  let info = null;
+  let info = null, spoken = null;
   const done = await pool(chrome, jobs, async ({ shot, w, h, name }, fresh) => {
     const query = withExtra(`scherm=${shot}`);
     try {
@@ -615,6 +628,7 @@ async function fullTest(chrome, basis, outDir, itemIds) {
       else if (shot === 'feedback' || shot === 'uitleg' || name === name0) path = join(outDir, `${shot}-${name}-${w}x${h}.png`);
       if (path) await p.screenshot(path);
       if (!info) { try { info = JSON.parse((await p.evaluate('document.documentElement.dataset.swMatrix || null')) || 'null'); } catch {} }
+      spoken ??= await p.evaluate('window.__swSpoken ?? null');
       return { r, path };
     } catch (e) {
       return { r: { shot, w, h, ready: false, device: name, query, consoleErrors: [`meting mislukt: ${String(e?.message || e)}`] }, path: null };
@@ -664,7 +678,7 @@ async function fullTest(chrome, basis, outDir, itemIds) {
     if (r.aborted) target.aborted = true;
   });
   const layout = results.find((r) => r.shot === 'vraag' && r.device === name0)?.layout || null;
-  return { results, devices: DEVICES.length, autoplay: auto, screenshots, matrix, ...(items ? { items } : {}), layout, layouts: info?.layouts || null, skills: info?.skills || null, parallel: PARALLEL, duration: Math.round((Date.now() - START) / 1000) };
+  return { results, devices: DEVICES.length, autoplay: auto, screenshots, matrix, ...(items ? { items } : {}), layout, layouts: info?.layouts || null, spoken, skills: info?.skills || null, parallel: PARALLEL, duration: Math.round((Date.now() - START) / 1000) };
 }
 
 // ------------------------------------------------------------------ main
@@ -674,6 +688,15 @@ function readItems(path) {
 }
 
 async function main(chrome, args) {
+  if (args[0] === '--teksten') {
+    const [, entry, query = 'scherm=start'] = args;
+    await chrome.start();
+    const p = await chrome.worker();
+    if (!(await p.load(`${pathToFileURL(entry).href}?${query}`))) throw new Error(`de app start niet: ${p.consoleErrors.join(' | ') || 'geen data-sw-shot-ready'}`);
+    const spoken = await p.evaluate('window.__swSpoken ?? null');
+    if (!spoken) throw new Error('de app heeft een motor van voor versie 7. Draai eerst tools/upgrade_motor.mjs');
+    return { spoken };
+  }
   if (args[0] === '--foto') {
     const [, entry, query, device, out] = args;
     if (!out) throw new Error('gebruik: --foto <index.html> "<query>" <formaat> <uit.png>');
