@@ -33,16 +33,17 @@ test('the bundle declares the 5 expected variants with tafeltrainer first', () =
   assert.equal(manifestIds[0], 'tafeltrainer');
 });
 
-test('the 4 primary-school variants enable print mode and tafels-tot-100 does not', () => {
+test('the 4 primary-school variants answer the request (verzoek) print and tafels-tot-100 does not', () => {
   const printable = new Set(['tafeltrainer', 'deeltafels', 'plus-en-min-tot-20', 'plus-en-min-tot-100']);
   for (const mv of manifest.variants) {
     const cv = variant(mv.id);
-    const effectiveModes = mv.modes ?? manifest.modes;
     if (printable.has(mv.id)) {
-      assert.ok(effectiveModes.includes('print'), `${mv.id} should include print mode in manifest`);
+      assert.deepEqual(mv.requests, ['print'], `${mv.id} should have the request print in the manifest`);
+      // The teacher (leerkracht) and the learner (leerling) read the same words.
+      assert.equal(mv.buttons.print, 'Print drilkaartjes', mv.id);
       assert.equal(typeof cv.print?.makeItems, 'function', `${mv.id} should define print.makeItems`);
     } else {
-      assert.ok(!effectiveModes.includes('print'), `${mv.id} should not include print mode in manifest`);
+      assert.equal(mv.requests ?? manifest.requests, undefined, `${mv.id} should not have a request in the manifest`);
       assert.ok(!cv.print, `${mv.id} should not define print config`);
     }
   }

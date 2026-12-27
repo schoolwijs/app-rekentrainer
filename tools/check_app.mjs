@@ -252,6 +252,18 @@ function replay(t) {
   return q;
 }
 
+/** The fixed texts (vaste teksten) of EXERCISE.spokenTexts(): each one has an mp3 file, so it sounds the same on every device. */
+function checkSpeech(app, spoken, r) {
+  if (!spoken?.length) return;
+  const missing = spoken.filter((x) => !x.file || !existsSync(join(app, 'speech', `${x.file}.mp3`)));
+  if (!missing.length) {
+    r.info.push(`spraak: ${spoken.length} teksten met een mp3`);
+    return;
+  }
+  const names = missing.slice(0, 12).map((x) => `"${x.text}"`).join(', ') + (missing.length > 12 ? ', …' : '');
+  r.error(`spraak: ${missing.length} van de ${spoken.length} teksten hebben geen mp3 (${names}). Draai node tools/make_speech.mjs`);
+}
+
 function checkDynamic(app, m, r, options, variant = null, first = true) {
   if (!existsSync(CHROME)) {
     r.warn(`Chrome niet gevonden op ${CHROME}: dynamische controle overgeslagen (zet CHROME_BIN)`);
@@ -319,6 +331,7 @@ function checkDynamic(app, m, r, options, variant = null, first = true) {
     if ((t.overflowY || 0) > 2 || (t.overflowX || 0) > 2) r.error(`${where}: past niet zonder scrollen (overloop ${text(t.overflowX)}×${text(t.overflowY)} px)${q}`);
     for (const g of [...(t.clipped ?? []), ...(t.covered ?? []), ...(t.layoutErrors ?? [])]) r.error(`${where}: ${g}${q}`);
   }
+  checkSpeech(app, data.spoken, r);
   const a = data.autoplay || {};
   let auto;
   try {
@@ -328,7 +341,7 @@ function checkDynamic(app, m, r, options, variant = null, first = true) {
   }
   if (!auto || !Object.keys(auto).length) r.error('autoplay: de reeks liep niet tot het einde (data-sw-autoplay ontbreekt)');
   else {
-    if (auto.complete !== 1) r.error(`autoplay: evidence.complete werd ${text(auto.complete)} keer opgeroepen (moet 1 zijn)`);
+    if (auto.complete !== 1) r.error(`autoplay: sw.complete werd ${text(auto.complete)} keer opgeroepen (moet 1 zijn)`);
     // An engine without a version does not give `questions`, and the classroom screen (digibord) gives no score.
     if (!options.mode && auto.questions !== undefined && (auto.score !== auto.correct || auto.max !== auto.questions)) {
       r.error(`autoplay: de score is ${text(auto.score)} van ${text(auto.max)}, maar ${text(auto.correct)} van de ${text(auto.questions)} vragen waren juist zonder tip`);
