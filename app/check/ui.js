@@ -155,22 +155,20 @@
     return canvas;
   }
 
-  /** The learner (leerling) of a sheet: from its code, or from the class number (klasnummer) that is written on it. */
-  function learnerOf({ sheet, number }) {
-    const found = people().filter((p) => (sheet.learnerRef ? globalThis.CheckSheet.learnerRef(p.id) === sheet.learnerRef : number != null && p.number === number));
-    return found.length === 1 ? found[0].id : '';
-  }
+  /** Who can be the learner (leerling) of a sheet: from its code, or from the class number (klasnummer) that is written on it. */
+  const ownersOf = ({ sheet, number }) => people().filter((p) => (sheet.learnerRef ? globalThis.CheckSheet.learnerRef(p.id) === sheet.learnerRef : number != null && p.number === number));
 
   /** Adds a checked sheet, and says what is wrong. The whole class can have the same sheet without a name, so a number that comes twice is misread. */
   function add(result) {
     if (result.error) return result.error;
-    const learner = learnerOf(result);
-    const same = learner ? sheets.findIndex((s) => s.sheet.id === result.sheet.id && s.learner === learner) : -1;
-    const isNamed = result.sheet.learnerRef !== 0;
+    const owners = ownersOf(result), found = owners.length === 1 ? owners[0].id : '', isNamed = result.sheet.learnerRef !== 0;
+    // The code of a sheet with a name is of one sheet only, also when its learner is not in this class.
+    const same = sheets.findIndex((s) => s.sheet.id === result.sheet.id && (isNamed || (found && s.learner === found)));
     if (same >= 0 && isNamed && sheets[same].isSaved) return 'saved';
-    if (same >= 0 && isNamed) sheets.splice(same, 1);
+    const [old] = same >= 0 && isNamed ? sheets.splice(same, 1) : [];
     for (const answer of result.answers) answer.read = answer.verdict; // what the app thought, so an answer keeps its place when the teacher decides
-    sheets.push({ ...result, learner: same >= 0 && !isNamed ? '' : learner });
+    const learner = same >= 0 && !isNamed ? '' : found || old?.learner || '';
+    sheets.push({ ...result, learner, isKnown: isNamed && found !== '', isStranger: isNamed && people().length > 0 && !owners.length });
     if (same < 0) return null;
     return isNamed ? 'twice' : 'who';
   }
@@ -284,15 +282,16 @@
     return person ? [person.number, person.alias].filter((part) => part != null).join('. ') : '';
   };
 
-  /** Who a sheet is of. The teacher can change it for a sheet that a learner wrote a number on. */
+  /** Who a sheet is of. The teacher (leerkracht) can change it, unless the code on the sheet says it. */
   function owner(sheet, i) {
     if (!people().length) return [picture(sheet.name, `De naam op blad ${i + 1}`)];
-    if (sheet.isSaved || (sheet.sheet.learnerRef && sheet.learner)) return [el('h3', { textContent: nameOf(sheet.learner) })];
+    if (sheet.isSaved || sheet.isKnown) return [el('h3', { textContent: nameOf(sheet.learner) })];
     const select = el('select', { className: 'tt-check-who', onchange: () => { sheet.learner = select.value; draw(); } },
       el('option', { value: '', textContent: 'Kies een leerling' }), ...people().map((p) => el('option', { value: p.id, textContent: nameOf(p.id) })));
     select.value = sheet.learner;
     select.setAttribute('aria-label', `Van wie is blad ${i + 1}?`);
-    return [picture(sheet.name, `De naam op blad ${i + 1}`), select];
+    const stranger = sheet.isStranger ? [el('p', { className: 'tt-check-stranger', textContent: 'Dit blad is van iemand die niet in deze klas zit. Kies enkel een leerling als je zeker bent.' })] : [];
+    return [picture(sheet.name, `De naam op blad ${i + 1}`), ...stranger, select];
   }
 
   function sheetCard(sheet, i) {
