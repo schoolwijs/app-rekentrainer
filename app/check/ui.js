@@ -145,10 +145,11 @@
 
   function picture({ data, w, h }, label) {
     const canvas = el('canvas', { width: w, height: h });
-    const pen = canvas.getContext('2d'), out = pen.createImageData(w, h);
-    let light = 1;
-    for (const v of data) if (v > light) light = v;
-    data.forEach((v, i) => { out.data.set([v, v, v].map((c) => (c / light) * 255), i * 4); out.data[i * 4 + 3] = 255; });
+    const pen = canvas.getContext('2d'), out = pen.createImageData(w, h), light = data.reduce((most, v) => Math.max(most, v), 1);
+    for (let i = 0; i < data.length; i++) {
+      out.data.fill((data[i] / light) * 255, i * 4, i * 4 + 3);
+      out.data[i * 4 + 3] = 255;
+    }
     pen.putImageData(out, 0, 0);
     canvas.setAttribute('role', 'img');
     canvas.setAttribute('aria-label', label);
@@ -252,11 +253,14 @@
     draw();
   }
 
-  /** What the learner wrote, beside the right answer in digits of about the same size. A tap on it changes the verdict. */
-  function answerTile(answer, { isSaved }, hasSum = false) {
+  /**
+   * What the learner wrote, beside the right answer in digits of about the same size. A tap on it changes the verdict. An answer can be
+   * on the screen twice: `place` is 'open' or 'folded'. It keeps its pictures, because a class has hundreds of them.
+   */
+  function answerTile(answer, { isSaved }, place) {
     const verdict = isRight(answer) ? 'juist' : isOpen(answer) ? 'nog te bekijken' : answer.verdict === 'empty' ? 'niet ingevuld' : 'fout';
     const tile = el('button', { type: 'button', className: `tt-check-answer ${{ juist: 'is-good', fout: 'is-wrong' }[verdict] ?? ''}`, disabled: isSaved, onclick: () => turn(answer) },
-      picture(answer.crop, 'Wat er staat'), el('strong', {}, ...(hasSum ? [el('small', { textContent: answer.prompt })] : []), answer.expected), el('span', { textContent: { juist: '✓', fout: '✗' }[verdict] ?? '' }));
+      ((answer.pictures ??= {})[place] ??= picture(answer.crop, 'Wat er staat')), el('strong', {}, ...(place === 'folded' ? [el('small', { textContent: answer.prompt })] : []), answer.expected), el('span', { textContent: { juist: '✓', fout: '✗' }[verdict] ?? '' }));
     tile.setAttribute('aria-label', `Wat de leerling schreef bij ${answer.prompt} ${answer.expected}: ${verdict}`);
     return el('li', {}, tile);
   }
@@ -273,7 +277,7 @@
     const open = undecided.filter(isOpen).length, label = !open ? 'Klaar' : open === undecided.length ? 'Alles is juist' : 'De rest is juist';
     return [el('section', { className: 'sw-card' }, el('h2', { textContent: undecided.length ? 'Tik op wat fout is' : 'Alles is bekeken' }),
       el('p', { textContent: undecided.length ? 'Links wat de leerling schreef, rechts het juiste antwoord.' : 'Vergist? Tik op een antwoord om het te veranderen.' }),
-      el('ul', { className: 'tt-check-list' }, ...doubts.map(({ a, s }) => answerTile(a, s))),
+      el('ul', { className: 'tt-check-list' }, ...doubts.map(({ a, s }) => answerTile(a, s, 'open'))),
       ...(undecided.length ? [button(label, decide)] : []))];
   }
 
@@ -284,14 +288,15 @@
 
   /** Who a sheet is of. The teacher (leerkracht) can change it, unless the code on the sheet says it. */
   function owner(sheet, i) {
-    if (!people().length) return [picture(sheet.name, `De naam op blad ${i + 1}`)];
+    const written = sheet.picture ??= picture(sheet.name, 'De naam op het blad');
+    if (!people().length) return [written];
     if (sheet.isSaved || sheet.isKnown) return [el('h3', { textContent: nameOf(sheet.learner) })];
     const select = el('select', { className: 'tt-check-who', onchange: () => { sheet.learner = select.value; draw(); } },
       el('option', { value: '', textContent: 'Kies een leerling' }), ...people().map((p) => el('option', { value: p.id, textContent: nameOf(p.id) })));
     select.value = sheet.learner;
     select.setAttribute('aria-label', `Van wie is blad ${i + 1}?`);
     const stranger = sheet.isStranger ? [el('p', { className: 'tt-check-stranger', textContent: 'Dit blad is van iemand die niet in deze klas zit. Kies enkel een leerling als je zeker bent.' })] : [];
-    return [picture(sheet.name, `De naam op blad ${i + 1}`), ...stranger, select];
+    return [written, ...stranger, select];
   }
 
   function sheetCard(sheet, i) {
@@ -301,9 +306,13 @@
     const card = el('li', {}, ...owner(sheet, i),
       el('p', { className: 'tt-check-score' }, el('strong', { textContent: `${right} van ${sheet.answers.length} juist` }), open ? ` · nog ${open} te bekijken` : '', sheet.isSaved ? ` · ${sheet.wasThere ? 'stond al' : 'staat'} in Resultaten` : ''));
     if (shown.length) {
-      const details = el('details', { open: sheet.unfolded ?? false }, el('summary', { textContent: `${wrong} fout of niet ingevuld` }),
-        el('ul', { className: 'tt-check-list' }, ...shown.map((a) => answerTile(a, sheet, true))));
-      details.ontoggle = () => { sheet.unfolded = details.open; };
+      const isUnfolded = Boolean(sheet.isUnfolded), list = isUnfolded ? [el('ul', { className: 'tt-check-list' }, ...shown.map((a) => answerTile(a, sheet, 'folded')))] : [];
+      const details = el('details', { open: isUnfolded }, el('summary', { textContent: `${wrong} fout of niet ingevuld` }), ...list);
+      details.ontoggle = () => {
+        if (details.open === isUnfolded) return;
+        sheet.isUnfolded = details.open;
+        draw();
+      };
       card.append(details);
     }
     if (!sheet.isSaved) card.append(button('Verwijder dit blad', () => { sheets = sheets.filter((s) => s !== sheet); draw(); }, 'tt-check-remove'));
