@@ -29,7 +29,7 @@
   const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
   const newSeed = () => crypto.getRandomValues(new Uint32Array(1))[0] >>> 8;
 
-  let dialog = null, focused = '', nextId = 1, app = null, scores = {}, tab = 'print', kind = 'worksheet', isPersonal = true, choices = {}, sheets = [], isCameraOff = false, busy = '', messages = [];
+  let dialog = null, focused = '', nextId = 1, app = null, scores = {}, tab = 'print', kind = 'worksheet', isPersonal = true, choices = {}, sheets = [], isCameraOpen = false, hasRefused = false, busy = '', messages = [];
 
   // ---------- Print ----------
   const people = () => app.classmates ?? [];
@@ -196,14 +196,18 @@
   }
 
   async function useCamera() {
+    if (isCameraOpen) return;
+    isCameraOpen = true;
+    hasRefused = false;
     messages = [];
     try {
       await globalThis.CheckCamera.run({ camera: app.camera, onSheet: takeSheet });
     } catch (e) {
       console.warn('camera', e);
-      isCameraOff = true;
-      messages = ['De camera kan hier niet open. Neem een foto van elk blad.'];
+      hasRefused = true;
+      messages = ['De camera ging niet open. Probeer opnieuw, of neem een foto van elk blad.'];
     }
+    isCameraOpen = false;
     draw();
   }
 
@@ -334,9 +338,10 @@
   }
 
   function checkPanel() {
-    const hasCamera = Boolean(app.camera) && !isCameraOff;
+    const hasCamera = Boolean(app.camera);
     const photos = el('div', { className: 'tt-check-actions' },
-      hasCamera ? keyed('scan', button('Scan de bladen', useCamera)) : photoButton('Neem een foto', { capture: true }, 'sw-button'),
+      ...(hasCamera ? [keyed('scan', button('Scan de bladen', useCamera))] : []),
+      ...(!hasCamera || hasRefused ? [photoButton('Neem een foto', { capture: true }, hasCamera ? 'sw-button sw-button--secondary' : 'sw-button')] : []),
       photoButton('Kies foto’s', { multiple: true }, 'sw-button sw-button--secondary'));
     const scan = el('section', { className: 'sw-card' }, photos, el('p', { textContent: hasCamera ? 'Hou elk invulblad even stil voor je camera. De beelden blijven op dit toestel.' : 'Neem van elk invulblad één foto. De foto’s blijven op dit toestel.' }), status());
     if (!sheets.length) return [scan];

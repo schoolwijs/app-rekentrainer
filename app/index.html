@@ -789,7 +789,7 @@ main.app:has(.tt-mode-groot) { --app-accent: var(--sw-deep); }
 .tt-check-actions { display: flex; flex-wrap: wrap; gap: .6rem; }
 .tt-check-actions > * { position: relative; flex: 1 1 14rem; text-align: center; cursor: pointer; }
 .tt-check-file { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
-.tt-check-actions > :focus-within { outline: 3px solid var(--sw-gold); outline-offset: 2px; }
+.tt-check-actions > :is(:focus-visible, :has(:focus-visible)) { outline: 3px solid var(--sw-gold); outline-offset: 2px; }
 .tt-check[data-busy] .tt-check-actions { opacity: .5; }
 .tt-check-status { font-weight: 700; color: var(--app-accent); }
 .tt-check-status:empty { display: none; }
