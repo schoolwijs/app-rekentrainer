@@ -31,8 +31,36 @@ Een leerkracht die de app probeert, kan met **Verkennen** een vaardigheid en een
 
 De vier lagere-schoolvarianten (`tafeltrainer`, `deeltafels`, `plus-en-min-tot-20` en `plus-en-min-tot-100`) ondersteunen ook afdrukken op papier:
 - **Leerlingzijde**: via de knop *Print drilkaartjes* onder *Start mijn reeks*, op basis van de actief gekozen instellingen.
-- **Leerkrachtzijde**: via *Print drilkaartjes* in **Geef een taak**, met de instellingen van de taak. Schoolwijs opent de app dan met het verzoek `print`. De woorden op de knop komen uit `buttons.print` in het manifest.
+- **Leerkrachtzijde**: via *Oefen op papier* op de pagina van de app (zie hieronder). In **Geef een taak** staat geen knop om af te drukken.
 - **Twee formaten**: dubbelzijdige A4-drilkaartjes (voor- en achterkant horizontaal gespiegeld voor omslaan langs de lange zijde, in 5×9, 4×8 of 3×6) of een A4-invulblad met optionele verbetersleutel. De secundaire variant `tafels-tot-100` heeft geen drilkaartjes.
+
+## Oefen op papier
+
+De vier lagere-schoolvarianten hebben een leerkrachtkant (`teacher` in het manifest) met twee tabs.
+
+**Afdrukken.** Je kiest wat de klas oefent, invulbladen of drilkaartjes, en voor wie:
+
+- **Elke leerling apart.** Naam en nummer staan al op het blad. De sommen die bij die leerling onlangs vaak fout gingen, komen eerst aan bod: elk meestal twee keer, en samen hoogstens twee derde van het blad. In de code onderaan passen er 8 tot 15, naargelang je keuze. De andere sommen komen uit dezelfde keuze. Zonder resultaten krijgt een leerling een gewone mix. Op het blad staat niet dat een som moeilijk is.
+- **Zonder naam.** Eén blad voor iedereen. De leerling schrijft zelf een naam en een klasnummer.
+
+**Verbeteren.** Dat doe je met je gsm:
+
+1. **Tik op *Scan de bladen*.** Hou elk invulblad even stil voor de camera. De app zoekt de vier zwarte blokjes, leest de code onderaan en leest het cijfer in elk vakje. Gaat de camera niet open, dan kun je opnieuw proberen of van elk blad een foto nemen.
+2. **Tik op wat fout is.** De app toont enkel wat ze niet zeker weet: links wat de leerling schreef, rechts het juiste antwoord. Een verbetering naast de vakjes staat ook op het beeld. Tik daarna op *De rest is juist*. Elk antwoord blijft staan met een groen of rood kader, en je kunt het nog veranderen. Dat geldt ook voor wat de app zelf fout rekende.
+3. **Tik op *Zet in Resultaten*.** Pas dan gaan de antwoorden naar Schoolwijs, per som en per leerling. Hetzelfde blad telt één keer. Een som die niet is ingevuld, telt niet mee. Een leerling krijgt er geen XP voor.
+
+Drilkaartjes verbeter je niet met een foto.
+
+**De app proberen.** Wie de app in Schoolwijs probeert, vindt op het startscherm de knop *Oefen op papier (voor de leerkracht)*. Zonder Schoolwijs open je de leerkrachtkant met `?scherm=leerkracht` in de URL. De klas en haar resultaten zijn dan verzonnen, en de app bewaart niets.
+
+Zo werkt het:
+
+- **De foto's blijven op het toestel.** Sluit je de app, dan zijn ze weg.
+- **De app beslist niet met AI of een antwoord juist is.** Een klein model leest de cijfers. Daarna vergelijkt de app het getal met de uitkomst.
+- **De code bevat geen naam.** Ze bevat de keuzes, de moeilijke sommen, een toevalsgetal en een getal van 20 bits dat enkel de app van die klas aan een leerling kan koppelen. Daarmee maakt de app dezelfde oefeningen opnieuw. Maakt een nieuwe versie andere oefeningen, dan weigert ze het oude blad.
+- **Een klasnummer op een blad zonder naam leest de app ook.** Je ziet het nummer naast de naam, en je kunt een andere leerling kiezen. Dat kan ook bij een blad met een naam van iemand die niet in deze klas zit.
+- **Schoolwijs toont de camera** en geeft het beeld door met `sw.camera`, want een browser geeft geen camera aan een app in een sandbox. Daarvoor staat `camera` in `uses`. Schoolwijs bewaart geen beelden. Zonder camera, of als die niet opengaat, toont de app *Neem een foto* (`<input type="file" capture>`). Het toestel beslist zelf of het dan meteen de camera opent.
+- **De resultaten van de klas** komen van `sw.evidence.ofClass()`. De antwoorden van een blad voegt de app toe aan het leerbewijs met `sw.evidence.add()` en `medium: 'paper'`, zodat Resultaten zegt dat ze op papier zijn gemaakt. Daarvoor staat `results` in `uses`. Dat werkt enkel in de Schoolwijs-bibliotheek.
 
 ## Op Schoolwijs
 
@@ -71,6 +99,13 @@ Past een antwoord bij meer dan één patroon, dan wint het eerste uit de lijst v
 ```
 app/index.html                de app: deel 3 bevat de 5 varianten, de rest is de motor van het sjabloon
 app/schoolwijs.json           het bundelmanifest (schemaVersion 2)
+app/check/personal.js         kiest de sommen per leerling en maakt antwoorden voor Resultaten
+app/check/sheet.js            het verbeterblad: de plaats van alles, de code en de PDF
+app/check/scan.js             leest een foto: de pagina, de code en de vakjes
+app/check/digit-model.js      het model dat één cijfer leest (gemaakt door tools/digit-model/)
+app/check/camera.js           leest een stapel bladen met de camera
+app/check/demo.js             de verzonnen klas voor wie de app probeert
+app/check/ui.js               het scherm voor de leerkracht
 app/cover.svg                 cover voor Tafeltrainer
 app/cover-deeltafels.svg      cover voor Deeltafels
 app/cover-plus-min-20.svg     cover voor Plus en min tot 20
@@ -109,3 +144,8 @@ Het script vervangt de motor en de componenten. De leerstof blijft zoals ze was.
 ## Licentie
 
 [CC BY-NC 4.0](LICENSE), © Schoolwijs.
+
+`app/check/digit-model.js` leest de cijfers op een verbeterblad. Het is onder meer getraind met
+[UCI Pendigits](https://archive.ics.uci.edu/dataset/81) van Alpaydin en Alimoglu en
+[Quick, Draw!](https://github.com/googlecreativelab/quickdraw-dataset) van Google, allebei CC BY 4.0. Alle bronnen staan in
+[`tools/digit-model/README.md`](tools/digit-model/README.md).

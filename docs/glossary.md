@@ -67,3 +67,9 @@ Voeg een rij toe voor elke nieuwe term.
 | invulblad | `worksheet` | Een A4-blad met oefeningen om te printen, met lijnen voor naam en datum en met schrijfruimte. |
 | verbetersleutel | `includeKey` | Een tweede pagina bij een invulblad, met de ingevulde antwoorden in dezelfde volgorde. Niet verplicht. |
 | dubbelzijdig | `back` | Printen op twee kanten, met *omslaan langs lange zijde*. Zo passen de voorkant en de achterkant van de kaartjes op elkaar. |
+| verbeterblad | `sheet` | Een invulblad met één vakje per cijfer, vier zwarte blokjes en een code. De app verbetert het met een foto. |
+| verbeteren | `check` | De app leest de antwoorden op een verbeterblad en vergelijkt ze met de uitkomst. |
+| blokje | `mark` | Een zwart vierkant in een hoek van een verbeterblad. De app vindt er de pagina mee op een foto. |
+| vakje | `box` | De plaats voor één cijfer op een verbeterblad |
+| niet zeker | `unsure` | De app kan een antwoord niet goed genoeg lezen. De leerkracht beslist. |
+| moeilijke som | `hard` | Een som die bij een leerling onlangs vaak fout ging. Ze komt vaker op het eigen blad van die leerling. |
