@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { EXERCISE, variant } from './exercise.mjs';
 
-for (const name of ['personal', 'sheet', 'scan', 'digit-model', 'camera']) new Function(readFileSync(new URL(`../app/check/${name}.js`, import.meta.url), 'utf8'))();
-const { CheckCamera, CheckSheet, CheckScan, CheckPersonal, SwDigitModel } = globalThis;
+for (const name of ['personal', 'sheet', 'scan', 'digit-model', 'camera', 'demo']) new Function(readFileSync(new URL(`../app/check/${name}.js`, import.meta.url), 'utf8'))();
+const { CheckCamera, CheckSheet, CheckScan, CheckPersonal, CheckDemo, SwDigitModel } = globalThis;
 
 const exercises = Object.fromEntries(Object.entries(EXERCISE.variants).filter(([, v]) => v.print).map(([id]) => [id, variant(id)]));
 const sheetOf = (id, seed = 7, settings = {}) => CheckSheet.createSheet(id, exercises[id], { ...exercises[id].defaults, ...settings }, seed);
@@ -334,4 +334,15 @@ test('Schoolwijs shows its camera, and the first image already says what to do',
   const said = [], blank = photo(sheetOf('tafeltrainer', 5), { light: () => 0 });
   await CheckCamera.run({ onSheet: () => '', camera: { open: async (onImage) => { for (let i = 0; i < 2; i++) said.push(await onImage(blank)); } } });
   assert.deepEqual(said, ['Hou een blad stil in beeld.', undefined]);
+});
+
+test('the invented class gives each learner (leerling) own hard sums, and stores nothing', async () => {
+  for (const [id, exercise] of Object.entries(exercises)) {
+    const { classmates, ofClass, add } = CheckDemo.classOf(exercise), scores = await ofClass(), pool = CheckPersonal.poolOf(exercise, exercise.defaults);
+    const hard = classmates.map((one) => CheckPersonal.hardSums(pool, scores[one.id]).join());
+    assert.ok(hard.every(Boolean), id);
+    assert.ok(new Set(hard).size >= 4, id);
+    assert.deepEqual(await add({ learner: classmates[0].id }), { added: true });
+    assert.deepEqual(await ofClass(), scores);
+  }
 });

@@ -242,7 +242,8 @@
         isFailed = true;
       }
     }
-    messages = [isFailed ? 'Niet alles staat in Resultaten. Probeer opnieuw.' : 'De antwoorden staan in Resultaten.'];
+    const done = app.isDemo ? 'In een echte klas staan de antwoorden nu in Resultaten.' : 'De antwoorden staan in Resultaten.';
+    messages = [isFailed ? 'Niet alles staat in Resultaten. Probeer opnieuw.' : done];
     busy = '';
     draw();
   }
@@ -313,7 +314,7 @@
     const wrong = sheet.answers.filter((a) => !isRight(a) && !isOpen(a)).length;
     const shown = sheet.answers.filter((a) => a.read === 'wrong' || a.read === 'empty' || a.verdict === 'marked');
     const card = el('li', {}, ...owner(sheet, i),
-      el('p', { className: 'tt-check-score' }, el('strong', { textContent: `${right} van ${sheet.answers.length} juist` }), open ? ` · nog ${open} te bekijken` : '', sheet.isSaved ? ` · ${sheet.wasThere ? 'stond al' : 'staat'} in Resultaten` : ''));
+      el('p', { className: 'tt-check-score' }, el('strong', { textContent: `${right} van ${sheet.answers.length} juist` }), open ? ` · nog ${open} te bekijken` : '', sheet.isSaved && !app.isDemo ? ` · ${sheet.wasThere ? 'stond al' : 'staat'} in Resultaten` : ''));
     if (shown.length) {
       const isUnfolded = Boolean(sheet.isUnfolded), list = isUnfolded ? [el('ul', { className: 'tt-check-list' }, ...shown.map((a) => answerTile(a, sheet, 'folded')))] : [];
       const details = el('details', { open: isUnfolded }, keyed(`${sheet.id}/fold`, el('summary', { textContent: `${wrong} fout of niet ingevuld` })), ...list);
@@ -360,7 +361,11 @@
     const place = dialog.scrollTop;
     // While the app is busy no control can have the focus, so it comes back after that.
     if (dialog.contains(document.activeElement)) focused = document.activeElement.dataset.key ?? focused;
-    dialog.replaceChildren(el('h1', { id: 'checkTitle', className: 'sw-title', textContent: 'Oefen op papier' }), tabs, ...(tab === 'print' ? printPanel() : checkPanel()));
+    const title = el('h1', { id: 'checkTitle', className: 'sw-title', textContent: 'Oefen op papier' });
+    const top = app.isDemo
+      ? [el('div', { className: 'tt-check-top' }, title, button('Terug', close, 'sw-button sw-button--secondary')), el('p', { className: 'tt-check-demo', textContent: 'Dit is een verzonnen klas, om te proberen. Er gaat niets naar Resultaten.' })]
+      : [title];
+    dialog.replaceChildren(...top, tabs, ...(tab === 'print' ? printPanel() : checkPanel()));
     dialog.toggleAttribute('data-busy', Boolean(busy));
     if (busy) for (const control of dialog.querySelectorAll('button, input, select')) control.disabled = true;
     dialog.scrollTop = place;
@@ -378,14 +383,22 @@
     return { ...exercise.defaults, ...settings, ...(skills.length ? { skills } : {}) };
   }
 
+  /** Only with the invented class: there is nothing to lose, and the teacher goes on with the app. */
+  function close() {
+    dialog.onclose = null;
+    dialog.remove();
+    dialog = null;
+  }
+
   /**
-   * Shows the teacher side over the start screen of the app.
-   * @param {{ variant: string, exercise: object, settings: object, hasTask: boolean, classmates: { id: string, alias: string, number?: number | null }[] | null, className?: string,
+   * Shows the teacher side over the start screen of the app. `isDemo`: the class is invented, and nothing goes to Resultaten.
+   * @param {{ isDemo: boolean, variant: string, exercise: object, settings: object, hasTask: boolean, classmates: { id: string, alias: string, number?: number | null }[] | null, className?: string,
    *   ofClass: Function, add: Function, camera: object | null, pdf: Function, buildCards: Function, accent: string, drawBrand: Function, pdfText: Function }} options
    */
   async function open(options) {
     if (dialog) return;
     app = options;
+    [scores, sheets, messages, hasRefused] = [{}, [], [], false];
     tab = matchMedia(PHONE).matches ? 'check' : 'print';
     choices = firstChoices(app);
     // A browser lets a page stop Escape only once, so the dialog also opens again: the sheets that are not saved are only here.
