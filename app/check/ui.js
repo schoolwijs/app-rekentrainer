@@ -176,20 +176,19 @@
     return isNamed ? 'twice' : 'who';
   }
 
+  const read = (image) => globalThis.CheckScan.checkPhoto(image, { ...app.exercises, [app.variant]: app.exercise }, globalThis.SwDigitModel);
+  function notReadable(e) {
+    console.warn('check', e);
+    return { error: 'photo' };
+  }
+
   async function check(files) {
     messages = [];
     for (const [i, file] of files.entries()) {
       busy = files.length > 1 ? `Foto ${i + 1} van ${files.length} verbeteren…` : 'Foto verbeteren…';
       draw();
       await new Promise((ok) => setTimeout(ok, 30)); // lets the browser show the text first
-      let result;
-      try {
-        result = globalThis.CheckScan.checkPhoto(await openPhoto(file), { ...app.exercises, [app.variant]: app.exercise }, globalThis.SwDigitModel);
-      } catch (e) {
-        console.warn('check', e);
-        result = { error: 'photo' };
-      }
-      const problem = add(result);
+      const problem = add(await openPhoto(file).then(read).catch(notReadable));
       if (problem) messages.push(files.length > 1 ? `Foto ${i + 1}: ${ERRORS[problem]}` : ERRORS[problem]);
     }
     busy = '';
@@ -199,8 +198,6 @@
   const isRight = (a) => a.verdict === 'right';
   const isOpen = (a) => a.verdict === 'unsure';
   const isReady = (s) => !s.isSaved && s.learner && !s.answers.some(isOpen) && s.answers.some((a) => a.verdict !== 'empty');
-  const judge = (answer, verdict) => () => { answer.verdict = verdict; draw(); };
-
   async function save() {
     busy = 'Antwoorden worden toegevoegd…';
     messages = [];
@@ -227,32 +224,38 @@
     return el('label', { className }, label, input);
   };
 
-  /** One answer, with a green or a red frame. The teacher can change it until the sheet is in Resultaten. */
-  function answerRow(answer, { isSaved }) {
-    const crop = picture(answer.crop, `Wat er staat bij ${answer.prompt}`), isWrong = answer.verdict === 'wrong' || answer.verdict === 'marked';
-    if (isRight(answer) || isWrong) crop.classList.add(isRight(answer) ? 'is-good' : 'is-wrong');
-    const choice = (label, isChosen, verdict) => {
-      const node = button(label, judge(answer, verdict), `sw-tile ${verdict === 'right' ? 'is-good' : 'is-wrong'}`);
-      node.setAttribute('aria-pressed', String(isChosen));
-      return node;
-    };
-    // "Fout" brings back what the app read, so Resultaten keeps the number that the learner wrote.
-    const buttons = isSaved ? [] : [
-      choice('Juist', isRight(answer), 'right'),
-      choice('Fout', isWrong, answer.read === 'wrong' ? 'wrong' : 'marked'),
-    ];
-    const text = el('div', { className: 'tt-check-sum' }, el('strong', { textContent: `${answer.prompt} ${answer.expected}` }));
-    if (answer.read === 'wrong') text.append(el('span', { textContent: `Gelezen: ${answer.text}` }));
-    if (answer.read === 'empty') text.append(el('span', { textContent: 'Niet ingevuld' }));
-    return el('li', {}, crop, text, el('div', { className: 'tt-check-verdict' }, ...buttons));
+  /** What a tap changes: a doubt is wrong or still open, and an answer that the app or the teacher decided is right or wrong. */
+  function turn(answer) {
+    const isWrong = answer.verdict === 'wrong' || answer.verdict === 'marked';
+    if (answer.read === 'unsure' && !answer.isDecided) answer.verdict = isWrong ? 'unsure' : 'marked';
+    // What the app read comes back, so Resultaten keeps the number that the learner wrote.
+    else answer.verdict = isRight(answer) ? (answer.read === 'unsure' || answer.read === 'right' ? 'marked' : answer.read) : 'right';
+    draw();
+  }
+
+  /** What the learner wrote, beside the right answer in digits of about the same size. A tap on it changes the verdict. */
+  function answerTile(answer, { isSaved }, hasSum = false) {
+    const verdict = isRight(answer) ? 'juist' : isOpen(answer) ? 'nog te bekijken' : answer.verdict === 'empty' ? 'niet ingevuld' : 'fout';
+    const tile = el('button', { type: 'button', className: `tt-check-answer ${{ juist: 'is-good', fout: 'is-wrong' }[verdict] ?? ''}`, disabled: isSaved, onclick: () => turn(answer) },
+      picture(answer.crop, 'Wat er staat'), el('strong', {}, ...(hasSum ? [el('small', { textContent: answer.prompt })] : []), answer.expected), el('span', { textContent: { juist: '✓', fout: '✗' }[verdict] ?? '' }));
+    tile.setAttribute('aria-label', `Wat de leerling schreef bij ${answer.prompt} ${answer.expected}: ${verdict}`);
+    return el('li', {}, tile);
   }
 
   function openAnswers() {
     const waiting = sheets.filter((s) => !s.isSaved).reverse(); // the newest photo first
-    const rows = waiting.flatMap((s) => s.answers.filter((a) => a.read === 'unsure').map((a) => answerRow(a, s)));
-    if (!rows.length) return [];
-    const open = waiting.flatMap((s) => s.answers).filter(isOpen).length;
-    return [el('section', { className: 'sw-card' }, el('h2', { textContent: open ? `Kijk jij even? (nog ${open})` : 'Alles is bekeken' }), el('p', { textContent: 'Deze antwoorden kon de app niet goed lezen. Het juiste antwoord staat ernaast.' }), el('ul', { className: 'tt-check-list' }, ...rows))];
+    const doubts = waiting.flatMap((s) => s.answers.filter((a) => a.read === 'unsure').map((a) => ({ a, s })));
+    if (!doubts.length) return [];
+    const undecided = doubts.filter(({ a }) => !a.isDecided).map(({ a }) => a);
+    const decide = () => {
+      for (const a of undecided) { a.isDecided = true; if (isOpen(a)) a.verdict = 'right'; }
+      draw();
+    };
+    const open = undecided.filter(isOpen).length, label = !open ? 'Klaar' : open === undecided.length ? 'Alles is juist' : 'De rest is juist';
+    return [el('section', { className: 'sw-card' }, el('h2', { textContent: undecided.length ? 'Tik op wat fout is' : 'Alles is bekeken' }),
+      el('p', { textContent: undecided.length ? 'Links wat de leerling schreef, rechts het juiste antwoord.' : 'Vergist? Tik op een antwoord om het te veranderen.' }),
+      el('ul', { className: 'tt-check-list' }, ...doubts.map(({ a, s }) => answerTile(a, s))),
+      ...(undecided.length ? [button(label, decide)] : []))];
   }
 
   const nameOf = (id) => {
@@ -279,7 +282,7 @@
       el('p', { className: 'tt-check-score' }, el('strong', { textContent: `${right} van ${sheet.answers.length} juist` }), open ? ` · nog ${open} te bekijken` : '', sheet.isSaved ? ` · ${sheet.wasThere ? 'stond al' : 'staat'} in Resultaten` : ''));
     if (shown.length) {
       const details = el('details', { open: sheet.unfolded ?? false }, el('summary', { textContent: `${wrong} fout of niet ingevuld` }),
-        el('ul', { className: 'tt-check-list' }, ...shown.map((a) => answerRow(a, sheet))));
+        el('ul', { className: 'tt-check-list' }, ...shown.map((a) => answerTile(a, sheet, true))));
       details.ontoggle = () => { sheet.unfolded = details.open; };
       card.append(details);
     }
@@ -290,7 +293,7 @@
   function savePanel() {
     const left = sheets.filter((s) => !s.isSaved), ready = left.filter(isReady).length;
     if (!people().length || !left.length) return [];
-    const why = left.some((s) => s.answers.some(isOpen)) ? 'Beslis eerst over de antwoorden die niet duidelijk zijn.' : left.some((s) => !s.learner) ? 'Kies bij elk blad de leerling.' : '';
+    const why = left.some((s) => s.answers.some(isOpen)) ? 'Bekijk eerst de antwoorden die niet duidelijk zijn.' : left.some((s) => !s.learner) ? 'Kies bij elk blad de leerling.' : '';
     const go = button(ready ? `Zet ${plural(ready, 'blad', 'bladen')} in Resultaten` : 'Zet in Resultaten', save);
     go.disabled = !ready;
     return [el('section', { className: 'sw-card' }, go, el('p', { textContent: [why, 'Een som die niet is ingevuld, telt niet mee.'].filter(Boolean).join(' ') }))];

@@ -44,7 +44,7 @@ De vier lagere-schoolvarianten hebben een leerkrachtkant (`teacher` in het manif
 **Verbeteren.** Dat doe je met je gsm:
 
 1. **Neem van elk invulblad één foto.** De app zoekt de vier zwarte blokjes, leest de code onderaan en leest het cijfer in elk vakje.
-2. **Kijk na wat de app niet zeker weet.** Je ziet wat de leerling schreef, met het juiste antwoord ernaast. Tik op *Juist* of *Fout*: het antwoord krijgt een groen of een rood kader en blijft staan. Je kunt elke keuze nog veranderen, ook die van de app.
+2. **Tik op wat fout is.** De app toont enkel wat ze niet zeker weet: links wat de leerling schreef, rechts het juiste antwoord. Tik daarna op *De rest is juist*. Elk antwoord blijft staan met een groen of rood kader, en je kunt het nog veranderen. Dat geldt ook voor wat de app zelf fout rekende.
 3. **Tik op *Zet in Resultaten*.** Pas dan gaan de antwoorden naar Schoolwijs, per som en per leerling. Hetzelfde blad telt één keer. Een som die niet is ingevuld, telt niet mee. Een leerling krijgt er geen XP voor.
 
 Drilkaartjes verbeter je niet met een foto.
@@ -55,7 +55,7 @@ Zo werkt het:
 - **De app beslist niet met AI of een antwoord juist is.** Een klein model leest de cijfers. Daarna vergelijkt de app het getal met de uitkomst.
 - **De code bevat geen naam.** Ze bevat de keuzes, de moeilijke sommen, een toevalsgetal en een getal van 20 bits dat enkel de app van die klas aan een leerling kan koppelen. Daarmee maakt de app dezelfde oefeningen opnieuw. Maakt een nieuwe versie andere oefeningen, dan weigert ze het oude blad.
 - **Een klasnummer op een blad zonder naam leest de app ook.** Je ziet het nummer naast de naam, en je kunt een andere leerling kiezen.
-- **De app gebruikt de camera-knop van de browser** (`<input type="file" capture>`). Een app in Schoolwijs krijgt zelf geen toegang tot de camera.
+- **De app gebruikt de camera-knop van de browser** (`<input type="file" capture>`). Het toestel beslist zelf of het dan meteen de camera opent. Een app in Schoolwijs krijgt zelf geen toegang tot de camera.
 - **De resultaten van de klas** komen van `sw.evidence.ofClass()` en gaan terug met `sw.evidence.record()`. Daarvoor staat `results` in `uses`. Dat werkt enkel in de Schoolwijs-bibliotheek.
 
 ## Op Schoolwijs
