@@ -1907,21 +1907,26 @@ const EXERCISE = {
   },
 };
 
-// The teacher side (leerkrachtkant) "Oefen op papier" (app/check/). The engine has no place for it, but it draws the picture of the start
-// screen each time it shows that screen: then the teacher side comes over it.
+// The teacher side (leerkrachtkant) "Oefen op papier" (app/check/). The engine has no place for it, but it always starts with one of two
+// functions of the app: the picture of the start screen, or the first question when the class has a task (taak). Then the teacher side
+// comes over it.
+const isTeacherSide = () => sw.context.mode === 'teacher' && Boolean(globalThis.CheckUi);
+function openTeacherSide(variant) {
+  const { settings, assignment, classmates, class: group } = sw.context;
+  globalThis.CheckUi.open({
+    variant, exercise: EXERCISE, settings, hasTask: assignment !== null, classmates, className: group?.name,
+    ofClass: sw.evidence.ofClass, record: sw.evidence.record, camera: sw.camera, pdf: sw.print.pdf,
+    buildCards: swBuildCardsPdf, accent: getComputedStyle(document.documentElement).getPropertyValue('--app-accent').trim(), drawBrand: swDrawSchoolwijsBrand, pdfText: swPdfText,
+  });
+}
 for (const [variant, own] of Object.entries(EXERCISE.variants).filter(([, v]) => v.print)) {
-  const startPicture = own.startPicture ?? EXERCISE.startPicture;
+  const startPicture = own.startPicture ?? EXERCISE.startPicture, { show } = own;
   own.startPicture = () => {
-    const { mode, settings, classmates, class: group } = sw.context;
-    if (mode === 'teacher' && globalThis.CheckUi) {
-      globalThis.CheckUi.open({
-        variant, exercise: EXERCISE, settings, classmates, className: group?.name,
-        ofClass: sw.evidence.ofClass, record: sw.evidence.record, camera: sw.camera, pdf: sw.print.pdf,
-        buildCards: swBuildCardsPdf, accent: getComputedStyle(document.documentElement).getPropertyValue('--app-accent').trim(), drawBrand: swDrawSchoolwijsBrand, pdfText: swPdfText,
-      });
-    }
+    if (isTeacherSide()) openTeacherSide(variant);
     return startPicture?.() ?? '';
   };
+  // The question stays empty, so it does not read itself aloud and no key answers it.
+  own.show = (item, env) => (isTeacherSide() ? openTeacherSide(variant) : show(item, env));
 }
 
 /* ============================================================================

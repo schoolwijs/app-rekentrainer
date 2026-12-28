@@ -358,7 +358,7 @@
 
   /**
    * Shows the teacher side over the start screen of the app.
-   * @param {{ variant: string, exercise: object, settings: object, classmates: { id: string, alias: string, number?: number | null }[] | null, className?: string,
+   * @param {{ variant: string, exercise: object, settings: object, hasTask: boolean, classmates: { id: string, alias: string, number?: number | null }[] | null, className?: string,
    *   ofClass: Function, record: Function, camera: object | null, pdf: Function, buildCards: Function, accent: string, drawBrand: Function, pdfText: Function }} options
    */
   async function open(options) {
