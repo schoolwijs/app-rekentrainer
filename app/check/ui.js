@@ -192,7 +192,8 @@
     const sheet = sheets[sheets.length - 1], right = sheet.answers.filter(isRight).length, open = sheet.answers.filter(isOpen).length;
     const score = `${right} van ${sheet.answers.length} juist${open ? `, ${open} te bekijken` : ''}`;
     // The number makes each text a new one. Sheets without a name can have the same code, so the camera has to lose one before it takes the next.
-    return `Blad ${sheets.length}${sheet.learner ? `, ${nameOf(sheet.learner)}` : ''}: ${score}. ${sheet.sheet.learnerRef ? 'Neem het volgende blad.' : 'Haal dit blad weg en neem het volgende.'}`;
+    const which = problem === 'twice' ? 'Opnieuw gelezen' : `Blad ${sheets.length}`;
+    return `${which}${sheet.learner ? `, ${nameOf(sheet.learner)}` : ''}: ${score}. ${sheet.sheet.learnerRef ? 'Neem het volgende blad.' : 'Haal dit blad weg en neem het volgende.'}`;
   }
 
   async function useCamera() {
