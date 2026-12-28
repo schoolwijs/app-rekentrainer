@@ -6,8 +6,8 @@ const everyItem = function* () {
   for (let table = 1; table <= 10; table++) for (let factor = 1; factor <= 10; factor++) yield `${table}x${factor}`;
 };
 
-test('an item comes back from its id, with the table as skill and the product as answer', () => {
-  assert.deepEqual(EXERCISE.itemFromId('7x3'), { id: '7x3', skill: 'tafel-7', a: 7, b: 3, correct: '21' });
+test('an item comes back from its id: in the table of 7, the 7 is the second number', () => {
+  assert.deepEqual(EXERCISE.itemFromId('7x3'), { id: '7x3', skill: 'tafel-7', a: 3, b: 7, correct: '21' });
 });
 
 test('an id that is not valid gives no item', () => {
@@ -30,7 +30,7 @@ test('every item is valid, its id has at most 64 characters and the sum is table
     assert.equal(item.id, id);
     assert.ok(id.length <= 64);
     assert.equal(Number(item.correct), item.a * item.b);
-    assert.equal(item.skill, `tafel-${item.a}`);
+    assert.equal(item.skill, `tafel-${item.b}`);
   }
 });
 
@@ -44,7 +44,7 @@ test('wrongAnswer for the automatic test is a number that is never the answer', 
 });
 
 test('the end text names the sums that went wrong, once each, or praises a perfect series', () => {
-  assert.match(EXERCISE.endText({ wrongIds: ['7x3', '6x4', '7x3'] }), /Oefen deze nog eens: 7 × 3, 6 × 4\./);
+  assert.match(EXERCISE.endText({ wrongIds: ['7x3', '6x4', '7x3'] }), /Oefen deze nog eens: 3 × 7, 4 × 6\./);
   assert.match(EXERCISE.endText({ wrongIds: [] }), /Elke som in één keer goed!/);
 });
 

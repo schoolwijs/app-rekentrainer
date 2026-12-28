@@ -244,7 +244,8 @@ test('a sheet with a name has mostly the hard sums of that learner (leerling), a
     assert.equal(sheet.learnerRef, CheckSheet.learnerRef('3f0a61'));
     assert.ok(sheet.id.length <= 64);
     const hard = made.items.filter((item) => own.some((o) => o === item.key || o.endsWith(`_${item.key}`)));
-    assert.ok(hard.length >= Math.min(16, own.length * 2) && hard.length <= 20, `${id}: ${hard.length}`);
+    // 20 places are for hard sums. By chance, a few of the other 10 are hard too.
+    assert.ok(hard.length >= Math.min(16, own.length * 2) && hard.length <= 24, `${id}: ${hard.length}`);
   }
 });
 
