@@ -222,31 +222,47 @@
     return { ink, w, h };
   }
 
+  const textOf = (digits) => digits.map((probs) => probs.indexOf(Math.max(...probs.slice(0, 10)))).join('');
+
+  /** The chances for each box with something in it. `isJoined` is false when an empty box comes between two of them. */
+  function readDigits(area, boxes, pad, model) {
+    const [dx, dy] = shiftOf(area, boxes, pad);
+    const all = Array.from({ length: boxes }, (_, b) => {
+      const found = inkOf(area, pad + b * STEP + dx, pad + dy);
+      const input = found && model.normalize(found.ink, found.w, found.h);
+      return input ? model.read(input).probs : null;
+    });
+    const used = all.flatMap((d, i) => (d ? [i] : []));
+    return { digits: used.map((i) => all[i]), isJoined: used[used.length - 1] - used[0] === used.length - 1 };
+  }
+
   /**
    * Compares what the learner (leerling) wrote with the answer. The two limits differ on purpose: a misread digit almost never gives
    * exactly the right answer, but it easily turns a right answer into another number.
    */
   function judge(area, boxes, pad, expected, model) {
-    const [dx, dy] = shiftOf(area, boxes, pad);
-    const digits = Array.from({ length: boxes }, (_, b) => {
-      const found = inkOf(area, pad + b * STEP + dx, pad + dy);
-      const input = found && model.normalize(found.ink, found.w, found.h);
-      return input ? model.read(input).probs : null;
-    });
-    const used = digits.flatMap((d, i) => (d ? [i] : []));
-    if (used.length === 0) return { text: '', verdict: 'empty' };
-    const read = used.map((i) => digits[i]);
-    const text = read.map((probs) => probs.indexOf(Math.max(...probs.slice(0, 10)))).join('');
+    const { digits: read, isJoined } = readDigits(area, boxes, pad, model);
+    if (!read.length) return { text: '', verdict: 'empty' };
+    const text = textOf(read);
     const chance = (number) => (number.length === read.length ? read.reduce((all, probs, i) => all * probs[number[i]], 1) : 0);
-    const isJoined = used[used.length - 1] - used[0] === used.length - 1;
     if (isJoined && text === expected && chance(text) >= RIGHT_FROM) return { text, verdict: 'right' };
     if (isJoined && text !== expected && chance(text) >= WRONG_FROM) return { text, verdict: 'wrong' };
     return { text, verdict: 'unsure' };
   }
 
+  /** The class number (klasnummer) in the two boxes at the top, or null when it is not clear. The teacher (leerkracht) sees who it is. */
+  function readNumber(img, map, model) {
+    const { NUMBER } = Sheet, pad = 3;
+    const area = crop(img, map, { x: NUMBER.x - pad, y: NUMBER.y - pad, w: NUMBER.w + 2 * pad, h: NUMBER.h + 2 * pad });
+    const { digits } = readDigits(area, 2, pad * CROP, model);
+    const chance = digits.reduce((all, probs) => all * Math.max(...probs.slice(0, 10)), 1);
+    return digits.length && chance >= WRONG_FROM ? Number(textOf(digits)) : null;
+  }
+
   /**
    * Checks one photo. `image` is ImageData, `exercises` are the variants of the app and `model` reads one digit.
-   * @returns {{ error: 'no-page' | 'version' }} or {{ sheet, name, answers }}. The crops hold brightness, for the screen of the teacher.
+   * @returns {{ error: 'no-page' | 'version' }} or {{ sheet, name, number, answers }}. The crops hold brightness, for the screen of the teacher.
+   * `number` is what a learner wrote: a sheet with a printed name has the learner in its code.
    */
   function checkPhoto(image, exercises, model) {
     const img = toGray(image), page = findPage(img);
@@ -258,7 +274,7 @@
       const area = crop(img, page.map, { x: r.x - pad, y: r.y - pad, w: r.w + 2 * pad, h: r.h + 2 * pad });
       return { key: item.key, prompt: item.worksheet, expected: item.back, ...judge(area, sheet.boxes, pad * CROP, item.back, model), crop: area };
     });
-    return { sheet, name: crop(img, page.map, Sheet.NAME), answers };
+    return { sheet, name: crop(img, page.map, Sheet.NAME), number: sheet.learnerRef ? null : readNumber(img, page.map, model), answers };
   }
 
   globalThis.CheckScan = { checkPhoto, findPage, toGray, projection };

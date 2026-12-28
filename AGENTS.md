@@ -12,7 +12,7 @@ This repository is the worked-out Hero App, next to the template. It keeps its o
 
 `app/index.html` has the four parts of the template. Part 3 (`EXERCISE`) is the Tafeltrainer and its variants. The rest is the motor.
 
-`app/check/` checks a printed sheet (verbeterblad) with a photo. It has no part of the motor. Do you move something on the sheet, or change the code on it? Then raise `VERSION` in `sheet.js`, so the app refuses the old sheets. The app finds out by itself when a sheet has other exercises than it makes now.
+`app/check/` is the teacher side (leerkrachtkant) "Oefen op papier": it prints sheets (verbeterbladen) and checks them with a photo. It has no part of the motor. Do you move something on the sheet, or change the code on it? Then raise `VERSION` in `sheet.js`, so the app refuses the old sheets. The app finds out by itself when a sheet has other exercises than it makes now.
 
 When you change the app:
 

@@ -72,3 +72,4 @@ Voeg een rij toe voor elke nieuwe term.
 | blokje | `mark` | Een zwart vierkant in een hoek van een verbeterblad. De app vindt er de pagina mee op een foto. |
 | vakje | `box` | De plaats voor één cijfer op een verbeterblad |
 | niet zeker | `unsure` | De app kan een antwoord niet goed genoeg lezen. De leerkracht beslist. |
+| moeilijke som | `hard` | Een som die bij een leerling onlangs vaak fout ging. Ze komt vaker op het eigen blad van die leerling. |

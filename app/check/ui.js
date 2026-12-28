@@ -1,13 +1,19 @@
-// The screen where a teacher (leerkracht) prints sheets (verbeterbladen) with boxes and checks them with a phone. It opens from the print screen.
-// The photos and the answers stay in this page: nothing goes to Schoolwijs, and everything is gone when the page closes.
+// The teacher side (leerkrachtkant) "Oefen op papier": prints sheets (verbeterbladen) and cards (drilkaartjes) for a class, and checks the sheets with a phone.
+// The photos stay in this page. Schoolwijs gets only the answers, when the teacher (leerkracht) asks for it.
 (() => {
   const PHOTO = 2400; // the long side of a photo: enough for a digit of 1 cm, and it fits in the memory of an old phone
-  const CLASS_SIZE = 25;
+  const PHONE = '(max-width: 640px)';
+  const CARDS = 45; // one sheet of the preset 5x9
   const ERRORS = {
     'no-page': 'Er is geen blad gevonden. Zorg dat de vier zwarte blokjes op de foto staan, en neem de foto opnieuw.',
     version: 'Dit blad komt van een andere versie van de app. Verbeter het zelf.',
     photo: 'Deze foto gaat niet open. Neem een nieuwe foto.',
+    variant: 'Dit blad hoort bij een andere rekenapp. Open Oefen op papier daar.',
+    twice: 'Dit blad had je al. De nieuwe foto telt.',
+    who: 'Van deze leerling is er al zo’n blad. Kies wie dit is.',
+    saved: 'Dit blad staat al in Resultaten.',
   };
+  const KINDS = [['worksheet', 'Invulblad'], ['cards', 'Drilkaartjes']];
 
   const el = (tag, props = {}, ...children) => {
     const node = Object.assign(document.createElement(tag), props);
@@ -16,9 +22,111 @@
   };
   const button = (label, onclick, className = 'sw-button') => el('button', { type: 'button', className, textContent: label, onclick });
   const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+  const newSeed = () => crypto.getRandomValues(new Uint32Array(1))[0] >>> 8;
 
-  let dialog = null, app = null, sheets = [], busy = '', messages = [];
+  let dialog = null, app = null, scores = {}, tab = 'print', kind = 'worksheet', isPersonal = true, choices = {}, sheets = [], busy = '', messages = [];
 
+  // ---------- Print ----------
+  const people = () => app.classmates ?? [];
+  const withNames = () => isPersonal && people().length > 0;
+
+  /** A picture of a name with letters that the font of the PDF does not have, or null. */
+  async function pictureOf(name) {
+    if (app.pdfText(name) === name) return null;
+    const canvas = el('canvas'), pen = canvas.getContext('2d'), font = '700 80px Helvetica, Arial, sans-serif';
+    pen.font = font;
+    canvas.width = Math.ceil(pen.measureText(name).width) + 8;
+    canvas.height = 112;
+    pen.font = font;
+    pen.fillText(name, 4, 88);
+    const blob = await new Promise((done) => canvas.toBlob(done));
+    return new Uint8Array(await blob.arrayBuffer());
+  }
+
+  async function learners() {
+    if (!withNames()) return [null];
+    return Promise.all(people().map(async ({ id, alias, number }) => ({ id, name: alias, number, scores: scores[id], picture: await pictureOf(alias) })));
+  }
+
+  const titleOf = () => [app.exercise.print.pdfTitle, withNames() ? app.className : null].filter(Boolean).join(' · ');
+
+  function worksheets(all) {
+    const { exercise, variant } = app;
+    const made = all.map((learner) => globalThis.CheckSheet.createSheet(variant, exercise, choices, newSeed(), learner));
+    return globalThis.CheckSheet.buildPdf(globalThis.PDFLib, { title: titleOf(), subtitle: exercise.print.describe(choices), sheets: made, drawBrand: app.drawBrand, pdfText: app.pdfText });
+  }
+
+  async function cards(all) {
+    const { PDFDocument, StandardFonts, rgb } = globalThis.PDFLib, { exercise } = app;
+    const doc = await PDFDocument.create(), font = await doc.embedFont(StandardFonts.HelveticaBold);
+    const pool = globalThis.CheckPersonal.poolOf(exercise, choices);
+    for (const learner of all) {
+      const hard = learner ? globalThis.CheckPersonal.hardSums(pool, learner.scores).map((place) => pool[place]) : [];
+      const items = hard.length
+        ? globalThis.CheckPersonal.mixItems(exercise, choices, { hard, count: CARDS, repeat: 1, rnd: Math.random })
+        : exercise.print.makeItems(choices, { count: CARDS, kind: 'cards', rnd: Math.random });
+      const own = await PDFDocument.load(await app.buildCards(globalThis.PDFLib, { title: titleOf(), subtitle: exercise.print.describe(choices), items, accent: app.accent }));
+      for (const page of await doc.copyPages(own, own.getPageIndices())) {
+        doc.addPage(page);
+        if (!learner) continue;
+        const label = { ...learner, name: learner.number != null && !learner.picture ? `${learner.name} (${learner.number})` : learner.name };
+        await globalThis.CheckSheet.drawName(doc, page, label, { x: 35, y: 818, width: 380, size: 12, font, color: rgb(0.11, 0.13, 0.12), pdfText: app.pdfText });
+      }
+    }
+    return doc.save();
+  }
+
+  async function print() {
+    busy = 'PDF wordt gemaakt…';
+    draw();
+    try {
+      const all = await learners();
+      const bytes = await (kind === 'cards' ? cards(all) : worksheets(all));
+      await app.pdf({ bytes, filename: `${app.variant}-${kind === 'cards' ? 'drilkaartjes' : 'invulbladen'}.pdf` });
+      messages = ['De PDF is klaar.'];
+    } catch (e) {
+      console.warn('print', e);
+      messages = ['De PDF kon niet worden gemaakt. Probeer opnieuw.'];
+    }
+    busy = '';
+    draw();
+  }
+
+  function group(label, options, isChosen, choose) {
+    const tiles = options.map(([value, text]) => {
+      const tile = button(text, () => { choose(value); messages = []; draw(); }, 'sw-tile');
+      tile.setAttribute('aria-pressed', String(isChosen(value)));
+      return tile;
+    });
+    const node = el('div', { className: 'tt-check-group' }, el('p', { textContent: label }), el('div', { className: 'tt-check-tiles' }, ...tiles));
+    node.setAttribute('role', 'group');
+    node.setAttribute('aria-label', label);
+    return node;
+  }
+
+  function choiceGroup({ setting, multiple, label, options }) {
+    const toggle = (value) => {
+      const now = choices[setting] ?? [];
+      choices[setting] = now.includes(value) ? now.filter((v) => v !== value) : [...now, value];
+    };
+    return group(label ?? 'Wat oefenen jullie?', options.map((o) => [o.value, o.label]),
+      (value) => (multiple ? (choices[setting] ?? []).includes(value) : choices[setting] === value),
+      multiple ? toggle : (value) => { choices[setting] = value; });
+  }
+
+  function printPanel() {
+    const card = el('section', { className: 'sw-card' }, ...app.exercise.choices.map(choiceGroup), group('Wat druk je af?', KINDS, (v) => v === kind, (v) => { kind = v; }));
+    if (people().length) {
+      card.append(group('Voor wie?', [[true, 'Elke leerling apart'], [false, 'Zonder naam']], (v) => v === isPersonal, (v) => { isPersonal = v; }));
+      if (isPersonal) card.append(el('p', { textContent: 'Elke leerling krijgt vooral de sommen die nog niet vlot gaan. Dat staat niet op het blad.' }));
+    }
+    const go = button(withNames() ? `Maak voor ${plural(people().length, 'leerling', 'leerlingen')}` : 'Maak één blad', print);
+    go.disabled = app.exercise.choices.some((c) => c.multiple && !choices[c.setting]?.length);
+    card.append(go, status());
+    return [card];
+  }
+
+  // ---------- Check ----------
   async function openPhoto(file) {
     const url = URL.createObjectURL(file);
     try {
@@ -47,39 +155,41 @@
     return canvas;
   }
 
+  /** The learner (leerling) of a sheet: from its code, or from the class number (klasnummer) that is written on it. */
+  function learnerOf({ sheet, number }) {
+    const found = people().filter((p) => (sheet.learnerRef ? globalThis.CheckSheet.learnerRef(p.id) === sheet.learnerRef : number != null && p.number === number));
+    return found.length === 1 ? found[0].id : '';
+  }
+
+  /** Adds a checked sheet, and says what is wrong. The whole class can have the same sheet without a name, so a number that comes twice is misread. */
+  function add(result) {
+    if (result.error) return result.error;
+    if (result.sheet.variant !== app.variant) return 'variant';
+    const learner = learnerOf(result);
+    const same = learner ? sheets.findIndex((s) => s.sheet.id === result.sheet.id && s.learner === learner) : -1;
+    const isNamed = result.sheet.learnerRef !== 0;
+    if (same >= 0 && isNamed && sheets[same].isSaved) return 'saved';
+    if (same >= 0 && isNamed) sheets.splice(same, 1);
+    sheets.push({ ...result, learner: same >= 0 && !isNamed ? '' : learner });
+    if (same < 0) return null;
+    return isNamed ? 'twice' : 'who';
+  }
+
   async function check(files) {
     messages = [];
-    for (const [i, file] of [...files].entries()) {
+    for (const [i, file] of files.entries()) {
       busy = files.length > 1 ? `Foto ${i + 1} van ${files.length} verbeteren…` : 'Foto verbeteren…';
       draw();
       await new Promise((ok) => setTimeout(ok, 30)); // lets the browser show the text first
       let result;
       try {
-        result = globalThis.CheckScan.checkPhoto(await openPhoto(file), app.exercises, globalThis.SwDigitModel);
+        result = globalThis.CheckScan.checkPhoto(await openPhoto(file), { ...app.exercises, [app.variant]: app.exercise }, globalThis.SwDigitModel);
       } catch (e) {
         console.warn('check', e);
         result = { error: 'photo' };
       }
-      if (result.error) messages.push(files.length > 1 ? `Foto ${i + 1}: ${ERRORS[result.error]}` : ERRORS[result.error]);
-      else sheets.push(result);
-    }
-    busy = '';
-    draw();
-  }
-
-  async function print(count) {
-    busy = 'PDF wordt gemaakt…';
-    draw();
-    try {
-      const { variant, exercises, settings, pdf } = app;
-      const exercise = exercises[variant];
-      const made = Array.from({ length: count }, () => globalThis.CheckSheet.createSheet(variant, exercise, settings, crypto.getRandomValues(new Uint32Array(1))[0] >>> 8));
-      const bytes = await globalThis.CheckSheet.buildPdf(globalThis.PDFLib, { title: exercise.print.pdfTitle, subtitle: exercise.print.describe(settings), sheets: made, drawBrand: app.drawBrand, pdfText: app.pdfText });
-      await pdf({ bytes, filename: `${variant}-verbeterblad.pdf` });
-      messages = ['De PDF is klaar.'];
-    } catch (e) {
-      console.warn('print', e);
-      messages = ['De PDF kon niet worden gemaakt. Probeer opnieuw.'];
+      const problem = add(result);
+      if (problem) messages.push(files.length > 1 ? `Foto ${i + 1}: ${ERRORS[problem]}` : ERRORS[problem]);
     }
     busy = '';
     draw();
@@ -87,7 +197,28 @@
 
   const isRight = (a) => a.verdict === 'right';
   const isOpen = (a) => a.verdict === 'unsure';
+  const isReady = (s) => !s.isSaved && s.learner && !s.answers.some(isOpen) && s.answers.some((a) => a.verdict !== 'empty');
   const judge = (answer, verdict) => () => { answer.verdict = verdict; draw(); };
+
+  async function save() {
+    busy = 'Antwoorden worden toegevoegd…';
+    messages = [];
+    draw();
+    let isFailed = false;
+    for (const s of sheets.filter(isReady)) {
+      try {
+        const { added } = await app.record({ learner: s.learner, id: s.sheet.id, answers: globalThis.CheckPersonal.answersOf(app.exercise, s.sheet, s.answers) });
+        s.isSaved = true;
+        s.wasThere = !added;
+      } catch (e) {
+        console.warn('record', e);
+        isFailed = true;
+      }
+    }
+    messages = [isFailed ? 'Niet alles staat in Resultaten. Probeer opnieuw.' : 'De antwoorden staan in Resultaten.'];
+    busy = '';
+    draw();
+  }
 
   const photoButton = (label, props, className) => {
     const input = el('input', { type: 'file', accept: 'image/*', className: 'tt-check-file', onchange: () => { if (input.files.length) check([...input.files]); }, ...props });
@@ -109,84 +240,106 @@
     return [el('section', { className: 'sw-card' }, el('h2', { textContent: `Kijk jij even? (${open.length})` }), el('p', { textContent: 'Deze antwoorden zijn niet duidelijk genoeg. Het juiste antwoord staat ernaast.' }), el('ul', { className: 'tt-check-list' }, ...rows))];
   }
 
+  const nameOf = (id) => {
+    const person = people().find((p) => p.id === id);
+    return person ? [person.number, person.alias].filter((part) => part != null).join('. ') : '';
+  };
+
+  /** Who a sheet is of. The teacher can change it for a sheet that a learner wrote a number on. */
+  function owner(sheet, i) {
+    if (!people().length) return [picture(sheet.name, `De naam op blad ${i + 1}`)];
+    if (sheet.isSaved || (sheet.sheet.learnerRef && sheet.learner)) return [el('h3', { textContent: nameOf(sheet.learner) })];
+    const select = el('select', { className: 'tt-check-who', onchange: () => { sheet.learner = select.value; draw(); } },
+      el('option', { value: '', textContent: 'Kies een leerling' }), ...people().map((p) => el('option', { value: p.id, textContent: nameOf(p.id) })));
+    select.value = sheet.learner;
+    select.setAttribute('aria-label', `Van wie is blad ${i + 1}?`);
+    return [picture(sheet.name, `De naam op blad ${i + 1}`), select];
+  }
+
   function sheetCard(sheet, i) {
     const right = sheet.answers.filter(isRight).length, open = sheet.answers.filter(isOpen).length;
     const wrong = sheet.answers.filter((a) => !isRight(a) && !isOpen(a));
-    const card = el('li', {},
-      picture(sheet.name, `De naam op blad ${i + 1}`),
-      el('p', { className: 'tt-check-score' }, el('strong', { textContent: `${right} van ${sheet.answers.length} juist` }), open ? ` · nog ${open} te bekijken` : ''));
+    const card = el('li', {}, ...owner(sheet, i),
+      el('p', { className: 'tt-check-score' }, el('strong', { textContent: `${right} van ${sheet.answers.length} juist` }), open ? ` · nog ${open} te bekijken` : '', sheet.isSaved ? ` · ${sheet.wasThere ? 'stond al' : 'staat'} in Resultaten` : ''));
     if (wrong.length) {
-      const details = el('details', { open: sheet.unfolded ?? false }, el('summary', { textContent: plural(wrong.length, 'fout', 'fouten') }),
-        el('ul', { className: 'tt-check-list' }, ...wrong.map((a) => answerRow(a, button('Toch juist', judge(a, 'right'), 'sw-tile')))));
+      const change = (a) => (sheet.isSaved ? [] : [button('Toch juist', judge(a, 'right'), 'sw-tile')]);
+      const details = el('details', { open: sheet.unfolded ?? false }, el('summary', { textContent: `${wrong.length} fout of niet ingevuld` }),
+        el('ul', { className: 'tt-check-list' }, ...wrong.map((a) => answerRow(a, ...change(a)))));
       details.ontoggle = () => { sheet.unfolded = details.open; };
       card.append(details);
     }
-    card.append(button('Verwijder dit blad', () => { sheets = sheets.filter((s) => s !== sheet); draw(); }, 'tt-check-remove'));
+    if (!sheet.isSaved) card.append(button('Verwijder dit blad', () => { sheets = sheets.filter((s) => s !== sheet); draw(); }, 'tt-check-remove'));
     return card;
   }
 
-  function hardSums() {
-    const sums = new Map();
-    for (const a of sheets.flatMap((s) => s.answers)) {
-      if (isOpen(a)) continue;
-      const sum = sums.get(a.key) ?? { prompt: a.prompt, expected: a.expected, wrong: 0, all: 0 };
-      sum.all++;
-      if (!isRight(a)) sum.wrong++;
-      sums.set(a.key, sum);
-    }
-    const hard = [...sums.values()].filter((s) => s.wrong > 1).sort((a, b) => b.wrong - a.wrong).slice(0, 5);
-    if (!hard.length) return [];
-    return [el('section', { className: 'sw-card' }, el('h2', { textContent: 'Deze sommen gingen vaakst fout' }),
-      el('ul', { className: 'tt-check-hard' }, ...hard.map((s) => el('li', {}, el('strong', { textContent: `${s.prompt} ${s.expected}` }), ` ${s.wrong} van ${s.all} fout`))))];
+  function savePanel() {
+    const left = sheets.filter((s) => !s.isSaved), ready = left.filter(isReady).length;
+    if (!people().length || !left.length) return [];
+    const why = left.some((s) => s.answers.some(isOpen)) ? 'Beslis eerst over de antwoorden die niet duidelijk zijn.' : left.some((s) => !s.learner) ? 'Kies bij elk blad de leerling.' : '';
+    const go = button(ready ? `Zet ${plural(ready, 'blad', 'bladen')} in Resultaten` : 'Zet in Resultaten', save);
+    go.disabled = !ready;
+    return [el('section', { className: 'sw-card' }, go, el('p', { textContent: [why, 'Een som die niet is ingevuld, telt niet mee.'].filter(Boolean).join(' ') }))];
   }
 
-  function draw() {
-    const { exercises, variant, settings } = app;
+  function checkPanel() {
     const photos = el('div', { className: 'tt-check-actions' },
       photoButton('Neem een foto', { capture: true }, 'sw-button'),
       photoButton('Kies foto’s', { multiple: true }, 'sw-button sw-button--secondary'));
-    const status = el('div', { className: 'tt-check-status', role: 'status' }, ...[busy, ...messages].filter(Boolean).map((m) => el('p', { textContent: m })));
-    const scan = el('section', { className: 'sw-card' },
-      el('h2', { textContent: sheets.length ? 'Volgend blad' : 'Bladen verbeteren' }),
-      el('p', { textContent: 'Neem van elk blad één foto. De foto’s blijven op dit toestel. Sluit je de app, dan zijn ze weg.' }), photos, status);
-    const made = el('section', { className: 'sw-card' },
-      el('h2', { textContent: 'Bladen afdrukken' }),
-      el('p', { textContent: `${exercises[variant].print.describe(settings)}. 30 oefeningen per blad.` }),
-      el('div', { className: 'tt-check-actions' },
-        button('Eén blad voor iedereen', () => print(1)),
-        button(`${CLASS_SIZE} verschillende bladen`, () => print(CLASS_SIZE), 'sw-button sw-button--secondary')));
-    const results = sheets.length
-      ? [...openAnswers(), el('section', { className: 'sw-card' }, el('h2', { textContent: plural(sheets.length, 'blad verbeterd', 'bladen verbeterd') }), el('ul', { className: 'tt-check-sheets' }, ...sheets.map(sheetCard))), ...hardSums()]
-      : [];
-    const close = button('Sluiten', () => dialog.close(), 'sw-button sw-button--secondary');
-    const place = dialog.scrollTop;
-    dialog.replaceChildren(el('header', {}, el('h1', { id: 'checkTitle', className: 'sw-title', textContent: 'Verbeteren met je gsm' }), close), ...(sheets.length ? [scan, ...results] : [made, scan]));
-    dialog.toggleAttribute('data-busy', Boolean(busy));
-    for (const control of dialog.querySelectorAll('button, input')) if (busy && control !== close) control.disabled = true;
-    dialog.scrollTop = place;
+    const scan = el('section', { className: 'sw-card' }, photos, el('p', { textContent: 'Neem van elk invulblad één foto. De foto’s blijven op dit toestel.' }), status());
+    if (!sheets.length) return [scan];
+    return [scan, ...openAnswers(), el('section', { className: 'sw-card' }, el('h2', { textContent: plural(sheets.length, 'blad verbeterd', 'bladen verbeterd') }), el('ul', { className: 'tt-check-sheets' }, ...sheets.map(sheetCard))), ...savePanel()];
   }
 
-  function open() {
-    if (!dialog) {
-      dialog = el('dialog', { className: 'tt-check' });
-      dialog.setAttribute('aria-labelledby', 'checkTitle');
-      document.body.append(dialog);
-    }
-    messages = [];
-    draw();
-    dialog.showModal();
+  // ---------- The screen ----------
+  const status = () => el('div', { className: 'tt-check-status', role: 'status' }, ...[busy, ...messages].filter(Boolean).map((m) => el('p', { textContent: m })));
+
+  function draw() {
+    const tabs = el('div', { className: 'tt-check-tabs' }, ...[['print', 'Afdrukken'], ['check', 'Verbeteren']].map(([value, label]) => {
+      const node = button(label, () => { tab = value; messages = []; draw(); }, 'sw-tile');
+      node.setAttribute('aria-pressed', String(tab === value));
+      return node;
+    }));
+    const place = dialog.scrollTop, focus = document.activeElement?.textContent;
+    dialog.replaceChildren(el('h1', { id: 'checkTitle', className: 'sw-title', textContent: 'Oefen op papier' }), tabs, ...(tab === 'print' ? printPanel() : checkPanel()));
+    dialog.toggleAttribute('data-busy', Boolean(busy));
+    if (busy) for (const control of dialog.querySelectorAll('button, input, select')) control.disabled = true;
+    dialog.scrollTop = place;
+    // The new button takes over from the one that had the focus, for a teacher with a keyboard.
+    if (focus) [...dialog.querySelectorAll('button')].find((b) => b.textContent === focus)?.focus({ preventScroll: true });
+  }
+
+  /** The sums that the class already practises, or the usual choice of the app. */
+  function firstChoices({ exercise, settings }) {
+    const seen = new Set(Object.values(scores).flatMap((items) => Object.keys(items)));
+    const skills = exercise.skills.filter((skill) => globalThis.CheckPersonal.poolOf(exercise, { skills: [skill] }).some((sum) => seen.has(sum.id)));
+    return { ...exercise.defaults, ...settings, ...(skills.length ? { skills } : {}) };
   }
 
   /**
-   * Puts the button on the print screen. The app calls it each time the engine draws that screen, with the settings of that moment.
-   * @param {{ variant: string, exercises: object, settings: object, pdf: Function, drawBrand: Function, pdfText: Function }} options
+   * Shows the teacher side over the start screen of the app.
+   * @param {{ variant: string, exercise: object, exercises: object, settings: object, classmates: { id: string, alias: string, number?: number | null }[] | null, className?: string,
+   *   ofClass: Function, record: Function, pdf: Function, buildCards: Function, accent: string, drawBrand: Function, pdfText: Function }} options
    */
-  function offer(options) {
+  async function open(options) {
+    if (dialog) return;
     app = options;
-    const actions = document.querySelector('.sw-print-actions');
-    if (!actions || document.getElementById('checkButton')) return;
-    actions.append(el('button', { type: 'button', id: 'checkButton', className: 'sw-button sw-button--secondary', textContent: 'Verbeter met je gsm', onclick: open }));
+    tab = matchMedia(PHONE).matches ? 'check' : 'print';
+    choices = firstChoices(app);
+    dialog = el('dialog', { className: 'tt-check', oncancel: (e) => e.preventDefault() });
+    dialog.setAttribute('aria-labelledby', 'checkTitle');
+    document.body.append(dialog);
+    draw();
+    dialog.showModal();
+    if (!people().length) return;
+    try {
+      scores = await app.ofClass();
+      choices = firstChoices(app);
+    } catch (e) {
+      console.warn('ofClass', e);
+      messages = ['De resultaten van de klas zijn er nu niet. Elke leerling krijgt een gewone mix.'];
+    }
+    draw();
   }
 
-  globalThis.CheckUi = { offer };
+  globalThis.CheckUi = { open };
 })();

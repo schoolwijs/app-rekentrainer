@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { EXERCISE, variant } from './exercise.mjs';
 
-for (const name of ['sheet', 'scan', 'digit-model']) new Function(readFileSync(new URL(`../app/check/${name}.js`, import.meta.url), 'utf8'))();
-const { CheckSheet, CheckScan, SwDigitModel } = globalThis;
+for (const name of ['personal', 'sheet', 'scan', 'digit-model']) new Function(readFileSync(new URL(`../app/check/${name}.js`, import.meta.url), 'utf8'))();
+const { CheckSheet, CheckScan, CheckPersonal, SwDigitModel } = globalThis;
 
 const exercises = Object.fromEntries(Object.entries(EXERCISE.variants).filter(([, v]) => v.print).map(([id]) => [id, variant(id)]));
 const sheetOf = (id, seed = 7, settings = {}) => CheckSheet.createSheet(id, exercises[id], { ...exercises[id].defaults, ...settings }, seed);
@@ -46,7 +46,7 @@ function photo(sheet, { write = () => '', corners = [[90, 80], [1010, 110], [104
     if (x < 0 || y < 0 || x > PAGE.w || y > PAGE.h) continue;
     let v = 235;
     MARKS.forEach(([mx, my], i) => { if (i !== hide && Math.abs(x - mx) < MARK / 2 && Math.abs(y - my) < MARK / 2) v = 25; });
-    if (y > CODE.y - 4 && y < CODE.y + 8) sheet.bits.forEach((bit, i) => { const [cx, cy] = cellCenter(i); if (bit && Math.abs(x - cx) < CODE.cell / 2 && Math.abs(y - cy) < CODE.cell / 2) v = 25; });
+    if (y > CODE.y - 4 && y < CODE.y + CODE.rows * CODE.cell + 1) sheet.bits.forEach((bit, i) => { const [cx, cy] = cellCenter(i); if (bit && Math.abs(x - cx) < CODE.cell / 2 && Math.abs(y - cy) < CODE.cell / 2) v = 25; });
     for (const { line, box } of buckets.get(place(x, y)) ?? []) {
       if (line ? near(line, x, y) : (Math.min(Math.abs(x - box.x), Math.abs(x - box.x - box.w)) < 0.16 && y > box.y && y < box.y + box.h) || (Math.min(Math.abs(y - box.y), Math.abs(y - box.y - box.h)) < 0.16 && x > box.x && x < box.x + box.w)) v = Math.min(v, line ? 70 : 165);
     }
@@ -99,7 +99,7 @@ test('one or two wrong bits never open another sheet', () => {
 
 test('a sheet of an app that now makes other exercises is refused, not checked with the wrong answers', () => {
   const { bits } = sheetOf('tafeltrainer');
-  const changed = { ...exercises, tafeltrainer: { ...exercises.tafeltrainer, print: { makeItems: (...args) => exercises.tafeltrainer.print.makeItems(...args).reverse() } } };
+  const changed = { ...exercises, tafeltrainer: { ...exercises.tafeltrainer, print: { ...exercises.tafeltrainer.print, makeItems: (...args) => exercises.tafeltrainer.print.makeItems(...args).reverse() } } };
   assert.equal(CheckSheet.openSheet(bits, changed).error, 'version');
 });
 
@@ -175,4 +175,91 @@ test('the learner (leerling) may start in any box, but an empty box between two 
   assert.equal(at(2).text, '1');
   assert.equal(at(1, 2).text, '11');
   assert.equal(at(0, 2).verdict, 'unsure');
+});
+
+const learner = (scores = {}) => ({ id: '3f0a61', name: 'Noor', number: 7, scores });
+const wrong = (...ids) => Object.fromEntries(ids.map((id) => [id, [0]]));
+const countOf = (items) => items.reduce((n, { key }) => n.set(key, (n.get(key) ?? 0) + 1), new Map());
+
+test('every sum of the print screen is an item (opgave) of the app, with the same answer', () => {
+  for (const [id, exercise] of Object.entries(exercises)) {
+    const settings = { skills: exercise.skills, bewerking: 'beide' }, pool = CheckPersonal.poolOf(exercise, settings);
+    const keys = new Set(pool.map((sum) => sum.key));
+    for (const sum of pool) assert.equal(exercise.itemFromId(sum.id)?.correct, sum.back, `${id}: ${sum.id}`);
+    for (const { key } of exercise.print.makeItems(settings, { count: 500, kind: 'worksheet', rnd: Math.random })) assert.ok(keys.has(key), key);
+  }
+});
+
+test('a sum is hard when it went wrong, until it goes well again', () => {
+  const pool = CheckPersonal.poolOf(exercises.tafeltrainer, { skills: ['tafel-7'] });
+  const hard = CheckPersonal.hardSums(pool, { '7x8': [0, 0], '7x6': [1, 0], '7x3': [0, 1, 1, 1], '7x2': [1], '9x9': [0] });
+  assert.deepEqual(hard.map((place) => pool[place].id), ['7x8', '7x6']);
+});
+
+test('a sheet with a name has mostly the hard sums of that learner (leerling), and the code brings them back', () => {
+  for (const id of Object.keys(exercises)) for (const skills of [exercises[id].skills, exercises[id].skills.slice(-1)]) {
+    const settings = { skills, bewerking: 'beide' };
+    const own = CheckPersonal.poolOf(exercises[id], settings).filter((_, i) => i % 5 === 0).slice(0, 30).map((sum) => sum.id);
+    const made = CheckSheet.createSheet(id, exercises[id], settings, 12345, learner(wrong(...own)));
+    assert.equal(made.bits.length, CheckSheet.CODE.cols * CheckSheet.CODE.rows);
+    const { sheet } = CheckSheet.openSheet(made.bits, exercises);
+    assert.deepEqual(sheet.items, made.items, id);
+    assert.equal(sheet.learnerRef, CheckSheet.learnerRef('3f0a61'));
+    assert.ok(sheet.id.length <= 64);
+    const hard = made.items.filter((item) => own.some((o) => o === item.key || o.endsWith(`_${item.key}`)));
+    assert.ok(hard.length >= Math.min(16, own.length * 2) && hard.length <= 20, `${id}: ${hard.length}`);
+  }
+});
+
+test('a hard sum comes at most twice when there are enough others, and never twice in a row', () => {
+  for (let seed = 0; seed < 40; seed++) {
+    const { items } = CheckSheet.createSheet('tafeltrainer', exercises.tafeltrainer, { skills: ['tafel-7', 'tafel-8'] }, seed, learner(wrong('7x8', '8x7', '8x6')));
+    assert.equal(items.length, 30);
+    const count = countOf(items);
+    assert.ok([...count.values()].every((n) => n <= 2));
+    assert.equal(count.get('7x8'), 2);
+    items.forEach((item, i) => assert.notEqual(item.key, items[i - 1]?.key));
+  }
+});
+
+test('a sheet is always full, also when every sum of one table is hard', () => {
+  const all = CheckPersonal.poolOf(exercises.tafeltrainer, { skills: ['tafel-7'] }).map((sum) => sum.id);
+  for (const own of [all, all.slice(1), all.slice(0, 1)]) {
+    const { items } = CheckSheet.createSheet('tafeltrainer', exercises.tafeltrainer, { skills: ['tafel-7'] }, 5, learner(wrong(...own)));
+    assert.equal(items.filter(Boolean).length, 30);
+    assert.ok(Math.max(...countOf(items).values()) <= 4);
+  }
+});
+
+test('a learner without results gets the same mix as a sheet without a name', () => {
+  const made = CheckSheet.createSheet('deeltafels', exercises.deeltafels, exercises.deeltafels.defaults, 9, learner());
+  assert.deepEqual(made.items, sheetOf('deeltafels', 9).items);
+  assert.equal(CheckSheet.openSheet(sheetOf('deeltafels', 9).bits, exercises).sheet.learnerRef, 0);
+});
+
+test('a checked sheet becomes answers that fit the manifest, without what was left open', () => {
+  const settings = { skills: ['tot-20-met-brug'], bewerking: 'plus' };
+  const { sheet } = CheckSheet.openSheet(CheckSheet.createSheet('plus-en-min-tot-20', exercises['plus-en-min-tot-20'], settings, 3).bits, exercises);
+  const verdicts = [['right', '?'], ['wrong', null], ['empty', ''], ['marked', '4']];
+  const answers = sheet.items.slice(0, 4).map((item, i) => ({ key: item.key, expected: item.back, verdict: verdicts[i][0], text: verdicts[i][1] ?? String(Number(item.back) + 1) }));
+  const [right, wrongOne, marked, ...rest] = CheckPersonal.answersOf(exercises['plus-en-min-tot-20'], sheet, answers);
+  assert.equal(rest.length, 0);
+  assert.deepEqual(right, { item: `tot-20-met-brug_${answers[0].key}`, skills: ['tot-20-met-brug'], expected: answers[0].expected, correct: true, response: answers[0].expected });
+  assert.equal(wrongOne.correct, false);
+  assert.equal(wrongOne.response, answers[1].text);
+  assert.equal(wrongOne.errorType, 'een-ernaast');
+  assert.deepEqual([marked.correct, 'response' in marked, 'errorType' in marked], [false, false, false]);
+});
+
+test('the class number (klasnummer) on a sheet without a name is read, or left to the teacher (leerkracht)', () => {
+  const { NUMBER } = CheckSheet, sheet = sheetOf('deeltafels'), image = photo(sheet);
+  const map = CheckScan.projection(CheckSheet.MARKS, [[90, 80], [1010, 110], [1040, 1480], [60, 1450]]);
+  for (let y = 0.2; y < 0.8; y += 0.01) for (let x = 0.2; x < 0.28; x += 0.01) {
+    const [u, v] = map(NUMBER.x + NUMBER.w * x, NUMBER.y + NUMBER.h * y).map(Math.round);
+    image.data.fill(40, (v * image.width + u) * 4, (v * image.width + u) * 4 + 3);
+  }
+  assert.equal(read(image, model([digit(1)])).number, 1);
+  assert.equal(read(image, model([digit(1, 0.4)])).number, null);
+  assert.equal(read(photo(sheet)).number, null);
+  assert.equal(read(photo(CheckSheet.createSheet('deeltafels', exercises.deeltafels, {}, 1, learner()))).number, null);
 });
