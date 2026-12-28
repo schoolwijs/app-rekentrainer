@@ -21,10 +21,15 @@
     return node;
   };
   const button = (label, onclick, className = 'sw-button') => el('button', { type: 'button', className, textContent: label, onclick });
+  /** The screen draws all its controls again. `key` says which new one takes over the focus. */
+  const keyed = (key, control) => {
+    control.dataset.key = key;
+    return control;
+  };
   const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
   const newSeed = () => crypto.getRandomValues(new Uint32Array(1))[0] >>> 8;
 
-  let dialog = null, app = null, scores = {}, tab = 'print', kind = 'worksheet', isPersonal = true, choices = {}, sheets = [], isCameraOff = false, busy = '', messages = [];
+  let dialog = null, focused = '', nextId = 1, app = null, scores = {}, tab = 'print', kind = 'worksheet', isPersonal = true, choices = {}, sheets = [], isCameraOff = false, busy = '', messages = [];
 
   // ---------- Print ----------
   const people = () => app.classmates ?? [];
@@ -94,7 +99,7 @@
 
   function group(label, options, isChosen, choose) {
     const tiles = options.map(([value, text]) => {
-      const tile = button(text, () => { choose(value); messages = []; draw(); }, 'sw-tile');
+      const tile = keyed(`${label}/${value}`, button(text, () => { choose(value); messages = []; draw(); }, 'sw-tile'));
       tile.setAttribute('aria-pressed', String(isChosen(value)));
       return tile;
     });
@@ -120,7 +125,7 @@
       card.append(group('Voor wie?', [[true, 'Elke leerling apart'], [false, 'Zonder naam']], (v) => v === isPersonal, (v) => { isPersonal = v; }));
       if (isPersonal) card.append(el('p', { textContent: 'Elke leerling krijgt vooral de sommen die nog niet vlot gaan. Dat staat niet op het blad.' }));
     }
-    const go = button(withNames() ? `Maak voor ${plural(people().length, 'leerling', 'leerlingen')}` : 'Maak één blad', print);
+    const go = keyed('print', button(withNames() ? `Maak voor ${plural(people().length, 'leerling', 'leerlingen')}` : 'Maak één blad', print));
     go.disabled = app.exercise.choices.some((c) => c.multiple && !choices[c.setting]?.length);
     card.append(go, status());
     return [card];
@@ -169,7 +174,7 @@
     const [old] = same >= 0 && isNamed ? sheets.splice(same, 1) : [];
     for (const answer of result.answers) answer.read = answer.verdict; // what the app thought, so an answer keeps its place when the teacher decides
     const learner = same >= 0 && !isNamed ? '' : found || old?.learner || '';
-    sheets.push({ ...result, learner, isKnown: isNamed && found !== '', isStranger: isNamed && people().length > 0 && !owners.length });
+    sheets.push({ ...result, id: nextId++, learner, isKnown: isNamed && found !== '', isStranger: isNamed && people().length > 0 && !owners.length });
     if (same < 0) return null;
     return isNamed ? 'twice' : 'who';
   }
@@ -241,7 +246,7 @@
   const photoButton = (label, props, className) => {
     const input = el('input', { type: 'file', accept: 'image/*', className: 'tt-check-file', onchange: () => { if (input.files.length) check([...input.files]); }, ...props });
     if (props.capture) input.setAttribute('capture', 'environment');
-    return el('label', { className }, label, input);
+    return el('label', { className }, label, keyed(label, input));
   };
 
   /** What a tap changes: a doubt is wrong or still open, and an answer that the app or the teacher decided is right or wrong. */
@@ -257,12 +262,12 @@
    * What the learner wrote, beside the right answer in digits of about the same size. A tap on it changes the verdict. An answer can be
    * on the screen twice: `place` is 'open' or 'folded'. It keeps its pictures, because a class has hundreds of them.
    */
-  function answerTile(answer, { isSaved }, place) {
+  function answerTile(answer, { id, isSaved, answers }, place) {
     const verdict = isRight(answer) ? 'juist' : isOpen(answer) ? 'nog te bekijken' : answer.verdict === 'empty' ? 'niet ingevuld' : 'fout';
     const tile = el('button', { type: 'button', className: `tt-check-answer ${{ juist: 'is-good', fout: 'is-wrong' }[verdict] ?? ''}`, disabled: isSaved, onclick: () => turn(answer) },
       ((answer.pictures ??= {})[place] ??= picture(answer.crop, 'Wat er staat')), el('strong', {}, ...(place === 'folded' ? [el('small', { textContent: answer.prompt })] : []), answer.expected), el('span', { textContent: { juist: '✓', fout: '✗' }[verdict] ?? '' }));
     tile.setAttribute('aria-label', `Wat de leerling schreef bij ${answer.prompt} ${answer.expected}: ${verdict}`);
-    return el('li', {}, tile);
+    return el('li', {}, keyed(`${id}/${place}/${answers.indexOf(answer)}`, tile));
   }
 
   function openAnswers() {
@@ -278,7 +283,7 @@
     return [el('section', { className: 'sw-card' }, el('h2', { textContent: undecided.length ? 'Tik op wat fout is' : 'Alles is bekeken' }),
       el('p', { textContent: undecided.length ? 'Links wat de leerling schreef, rechts het juiste antwoord.' : 'Vergist? Tik op een antwoord om het te veranderen.' }),
       el('ul', { className: 'tt-check-list' }, ...doubts.map(({ a, s }) => answerTile(a, s, 'open'))),
-      ...(undecided.length ? [button(label, decide)] : []))];
+      ...(undecided.length ? [keyed('decide', button(label, decide))] : []))];
   }
 
   const nameOf = (id) => {
@@ -296,7 +301,7 @@
     select.value = sheet.learner;
     select.setAttribute('aria-label', `Van wie is blad ${i + 1}?`);
     const stranger = sheet.isStranger ? [el('p', { className: 'tt-check-stranger', textContent: 'Dit blad is van iemand die niet in deze klas zit. Kies enkel een leerling als je zeker bent.' })] : [];
-    return [written, ...stranger, select];
+    return [written, ...stranger, keyed(`${sheet.id}/who`, select)];
   }
 
   function sheetCard(sheet, i) {
@@ -307,7 +312,7 @@
       el('p', { className: 'tt-check-score' }, el('strong', { textContent: `${right} van ${sheet.answers.length} juist` }), open ? ` · nog ${open} te bekijken` : '', sheet.isSaved ? ` · ${sheet.wasThere ? 'stond al' : 'staat'} in Resultaten` : ''));
     if (shown.length) {
       const isUnfolded = Boolean(sheet.isUnfolded), list = isUnfolded ? [el('ul', { className: 'tt-check-list' }, ...shown.map((a) => answerTile(a, sheet, 'folded')))] : [];
-      const details = el('details', { open: isUnfolded }, el('summary', { textContent: `${wrong} fout of niet ingevuld` }), ...list);
+      const details = el('details', { open: isUnfolded }, keyed(`${sheet.id}/fold`, el('summary', { textContent: `${wrong} fout of niet ingevuld` })), ...list);
       details.ontoggle = () => {
         if (details.open === isUnfolded) return;
         sheet.isUnfolded = details.open;
@@ -315,7 +320,7 @@
       };
       card.append(details);
     }
-    if (!sheet.isSaved) card.append(button('Verwijder dit blad', () => { sheets = sheets.filter((s) => s !== sheet); draw(); }, 'tt-check-remove'));
+    if (!sheet.isSaved) card.append(keyed(`${sheet.id}/remove`, button('Verwijder dit blad', () => { sheets = sheets.filter((s) => s !== sheet); draw(); }, 'tt-check-remove')));
     return card;
   }
 
@@ -323,7 +328,7 @@
     const left = sheets.filter((s) => !s.isSaved), ready = left.filter(isReady).length;
     if (!people().length || !left.length) return [];
     const why = left.some((s) => s.answers.some(isOpen)) ? 'Bekijk eerst de antwoorden die niet duidelijk zijn.' : left.some((s) => !s.learner) ? 'Kies bij elk blad de leerling.' : '';
-    const go = button(ready ? `Zet ${plural(ready, 'blad', 'bladen')} in Resultaten` : 'Zet in Resultaten', save);
+    const go = keyed('save', button(ready ? `Zet ${plural(ready, 'blad', 'bladen')} in Resultaten` : 'Zet in Resultaten', save));
     go.disabled = !ready;
     return [el('section', { className: 'sw-card' }, go, el('p', { textContent: [why, 'Een som die niet is ingevuld, telt niet mee.'].filter(Boolean).join(' ') }))];
   }
@@ -331,7 +336,7 @@
   function checkPanel() {
     const hasCamera = Boolean(app.camera) && !isCameraOff;
     const photos = el('div', { className: 'tt-check-actions' },
-      hasCamera ? button('Scan de bladen', useCamera) : photoButton('Neem een foto', { capture: true }, 'sw-button'),
+      hasCamera ? keyed('scan', button('Scan de bladen', useCamera)) : photoButton('Neem een foto', { capture: true }, 'sw-button'),
       photoButton('Kies foto’s', { multiple: true }, 'sw-button sw-button--secondary'));
     const scan = el('section', { className: 'sw-card' }, photos, el('p', { textContent: hasCamera ? 'Hou elk invulblad even stil voor je camera. De beelden blijven op dit toestel.' : 'Neem van elk invulblad één foto. De foto’s blijven op dit toestel.' }), status());
     if (!sheets.length) return [scan];
@@ -343,18 +348,21 @@
 
   function draw() {
     const tabs = el('div', { className: 'tt-check-tabs' }, ...[['print', 'Afdrukken'], ['check', 'Verbeteren']].map(([value, label]) => {
-      const node = button(label, () => { tab = value; messages = []; draw(); }, 'sw-tile');
+      const node = keyed(value, button(label, () => { tab = value; messages = []; draw(); }, 'sw-tile'));
       node.setAttribute('aria-pressed', String(tab === value));
       return node;
     }));
-    const place = dialog.scrollTop, focus = document.activeElement, position = [...dialog.querySelectorAll('button')].indexOf(focus);
+    const place = dialog.scrollTop;
+    // While the app is busy no control can have the focus, so it comes back after that.
+    if (dialog.contains(document.activeElement)) focused = document.activeElement.dataset.key ?? focused;
     dialog.replaceChildren(el('h1', { id: 'checkTitle', className: 'sw-title', textContent: 'Oefen op papier' }), tabs, ...(tab === 'print' ? printPanel() : checkPanel()));
     dialog.toggleAttribute('data-busy', Boolean(busy));
     if (busy) for (const control of dialog.querySelectorAll('button, input, select')) control.disabled = true;
     dialog.scrollTop = place;
-    // The new button takes over from the one that had the focus, for a teacher with a keyboard.
-    const buttons = [...dialog.querySelectorAll('button')], isSame = (b) => b?.textContent === focus.textContent;
-    if (position >= 0) (isSame(buttons[position]) ? buttons[position] : buttons.find(isSame))?.focus({ preventScroll: true });
+    if (busy || !focused) return;
+    // Never another control: a second press on the same key would then change something else.
+    ([...dialog.querySelectorAll('[data-key]')].find((control) => control.dataset.key === focused) ?? dialog).focus({ preventScroll: true });
+    focused = '';
   }
 
   /** What the task (taak) of the class asks, or the sums that the class already practises, or the usual choice of the app. */
@@ -377,6 +385,7 @@
     choices = firstChoices(app);
     // A browser lets a page stop Escape only once, so the dialog also opens again: the sheets that are not saved are only here.
     dialog = el('dialog', { className: 'tt-check', oncancel: (e) => e.preventDefault(), onclose: () => dialog.showModal() });
+    dialog.tabIndex = -1;
     dialog.setAttribute('aria-labelledby', 'checkTitle');
     document.body.append(dialog);
     // The results decide the first choices and the sheets, so the teacher waits for them.

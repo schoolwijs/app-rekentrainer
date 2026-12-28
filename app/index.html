@@ -772,6 +772,7 @@ main.app:has(.tt-mode-groot) { --app-accent: var(--sw-deep); }
 }
 /* checking sheets (verbeterbladen) with a phone: a dialog of its own that scrolls, over the print screen (app/check/ui.js) */
 .tt-check { width: min(46rem, 100vw); max-width: none; height: 100%; max-height: none; margin: 0 auto; padding: 1rem; border: 0; background: var(--app-bg, var(--sw-bg)); color: var(--app-ink); overflow-y: auto; }
+.tt-check:focus { outline: none; }
 .tt-check[open] { display: flex; flex-direction: column; gap: .8rem; }
 .tt-check > * { flex: none; }
 .tt-check-tabs, .tt-check-tiles { display: flex; flex-wrap: wrap; gap: .4rem; }
