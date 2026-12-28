@@ -79,8 +79,8 @@ test('plus-en-min-tot-20 obeys each skill boundary and respects bewerking', () =
           if (item.op === '+') assert.ok(ans >= 6 && ans <= 10, item.id);
           else assert.ok(item.a >= 6 && item.a <= 10 && ans >= 1, item.id);
         } else if (skill === 'tot-20-zonder-brug') {
-          if (item.op === '+') assert.ok(item.a >= 10 && ans <= 19 && (item.a % 10) + item.b <= 9, item.id);
-          else assert.ok(item.a >= 11 && item.a <= 20 && (item.b === 10 || item.b <= item.a % 10), item.id);
+          if (item.op === '+') assert.ok(item.a >= 10 && ans <= 20 && (item.a % 10) + item.b <= 10, item.id);
+          else assert.ok(item.a >= 11 && item.a <= 20 && (item.a === 20 || item.b === 10 || item.b <= item.a % 10), item.id);
         } else if (skill === 'tot-20-met-brug') {
           if (item.op === '+') assert.ok(item.a < 10 && item.b < 10 && ans > 10, item.id);
           else assert.ok(item.a > 10 && item.a < 20 && ans < 10, item.id);
@@ -136,16 +136,16 @@ test('plus-en-min-tot-100 obeys tientallen, zonder brug, brug-e and brug-te rule
           assert.equal(item.a % 10, 0, item.id);
           assert.equal(item.b % 10, 0, item.id);
         } else if (skill === 'tot-100-zonder-brug') {
-          if (item.op === '+') assert.ok((item.a % 10) + (item.b % 10) <= 9, item.id);
+          if (item.op === '+') assert.ok((item.a % 10) + (item.b % 10) <= 10, item.id);
           else assert.ok((item.a % 10) >= (item.b % 10), item.id);
         } else if (skill === 'tot-100-brug-e') {
           assert.ok(item.b >= 1 && item.b <= 9, item.id);
           if (item.op === '+') assert.ok((item.a % 10) + item.b > 10, item.id);
           else assert.ok(item.a % 10 === 0 || item.b > item.a % 10, item.id);
         } else if (skill === 'tot-100-brug-te') {
-          assert.ok(item.b >= 12 && item.b % 10 !== 0, item.id);
+          assert.ok(item.b >= 11 && item.b % 10 !== 0, item.id);
           if (item.op === '+') assert.ok((item.a % 10) + (item.b % 10) > 10, item.id);
-          else assert.ok((item.b % 10) > (item.a % 10), item.id);
+          else assert.ok((item.b % 10) > (item.a % 10), item.id); // also from a ten (tiental): 60 − 24
         }
         assert.equal(pm100.assess(item, pm100.correctAnswer(item)).correct, true);
         assert.equal(pm100.assess(item, pm100.wrongAnswer(item)).correct, false);
@@ -161,7 +161,8 @@ test('plus-en-min-tot-100 classifies tientalfout and brugfout and explains by an
   assert.match(explainPlusMinMistake(tens, 20, classifyPlusMinError(tens, 20, true)), /Denk aan 3 \+ 4 = 7, dus 30 \+ 40 = 70\./);
 
   const brugTe = pm100.itemFromId('tot-100-brug-te_62-28');
-  assert.equal(classifyPlusMinError(brugTe, 44, true).type, 'tientalfout');
+  assert.equal(classifyPlusMinError(brugTe, 24, true).type, 'tientalfout');
+  assert.equal(classifyPlusMinError(brugTe, 44, true).type, 'brugfout');
   const brugErr = classifyPlusMinError(brugTe, 46, true);
   assert.equal(brugErr.type, 'brugfout');
   assert.match(explainPlusMinMistake(brugTe, 46, brugErr), /Splits 28 in 20 en 8: 62 − 20 = 42, en 42 − 8 = 34\./);
@@ -222,4 +223,77 @@ test('tafels-tot-100 classifies tekenfout, grootteorde, eenhedenfout and overdra
   assert.match(signText, /5300 − 53 = 5247/);
   const unitText = explainBigMulMistake(item99, 5248, classifyBigMulError(item99, 5248));
   assert.match(unitText, /9 × 3 eindigt op 7/);
+});
+
+// --- The way to the answer ---
+const VARIANTS = ['tafeltrainer', 'deeltafels', 'plus-en-min-tot-20', 'plus-en-min-tot-100', 'tafels-tot-100'].map(variant);
+const explained = (id, response) => {
+  const v = VARIANTS.find((x) => x.itemFromId(id));
+  return v.assess(v.itemFromId(id), String(response));
+};
+
+test('a sum that makes a ten (tiental) comes without a bridge (brug)', () => {
+  const made = (name, skill, n = 400) => { const v = variant(name), rnd = seeded(9); return Array.from({ length: n }, () => v.makeItem(skill, 1, rnd, { ...v.defaults, bewerking: 'beide' })); };
+  const small = made('plus-en-min-tot-20', 'tot-20-zonder-brug');
+  assert.ok(small.some((i) => i.op === '+' && i.a + i.b === 20) && small.some((i) => i.a === 20 && i.op === '-'));
+  const large = made('plus-en-min-tot-100', 'tot-100-zonder-brug');
+  assert.ok(large.some((i) => i.op === '+' && (i.a + i.b) % 10 === 0 && i.b < 10) && large.some((i) => i.op === '+' && (i.a + i.b) % 10 === 0 && i.b > 10));
+  assert.ok(made('plus-en-min-tot-100', 'tot-100-brug-te').some((i) => i.op === '-' && i.a % 10 === 0));
+});
+
+test('each step of an explanation is a sum that is right', () => {
+  const value = { '+': (a, b) => a + b, '−': (a, b) => a - b, '×': (a, b) => a * b, ':': (a, b) => a / b };
+  for (const name of ['plus-en-min-tot-20', 'plus-en-min-tot-100']) {
+    const v = variant(name), rnd = seeded(5);
+    for (const skill of v.skills) for (let i = 0; i < 200; i++) {
+      const item = v.makeItem(skill, 1, rnd, { ...v.defaults, bewerking: 'beide' });
+      const { say } = v.assess(item, v.wrongAnswer(item));
+      for (const [text, a, op, b, result] of say.matchAll(/(\d+) ([+−]) (\d+) = (\d+)/g)) assert.equal(value[op](Number(a), Number(b)), Number(result), `${item.id}: ${text}`);
+      assert.ok(say.includes(`= ${item.correct}`), say);
+    }
+  }
+});
+
+test('one beside the answer (een-ernaast) also shows the bridge (brug)', () => {
+  assert.match(explained('tot-20-met-brug_8+5', 12).say, /er maar één naast\. Splits 5 in 2 en 3/);
+  assert.match(explained('tot-100-brug-te_36+17', 52).say, /Splits 17 in 10 en 7: 36 \+ 10 = 46, en 46 \+ 7 = 53\./);
+});
+
+test('a forgotten bridge (brug) is not called a wrong ten', () => {
+  assert.equal(explained('tot-100-brug-te_36+17', 43).errorType, 'brugfout');
+  assert.match(explained('tot-100-zonder-brug_42+35', 67).say, /precies één tiental te weinig/);
+});
+
+test('sums to 20 show one dot for each number, and a cross for each dot that goes away', () => {
+  const count = (id, wrong, part) => explained(id, wrong).explanation.split(part).length - 1;
+  assert.equal(count('tot-20-met-brug_8+5', 12, 'tt-dot'), 14); // with .tt-dots
+  assert.equal(count('tot-20-met-brug_8+5', 12, 'is-more'), 5);
+  assert.equal(count('tot-20-met-brug_14-6', 9, 'tt-cross'), 6);
+});
+
+test('sums to 100 show the second number on two legs, with two steps', () => {
+  const { explanation } = explained('tot-100-brug-te_62-28', 46);
+  assert.match(explanation, /class="tt-legs".*>20<.*>8</);
+  assert.match(explanation, /<span>62 − 20 = 42<\/span><span>42 − 8 = 34<\/span>/);
+});
+
+test('the first sum with a bridge (brug) has a worked example (voorbeeld)', () => {
+  const v = variant('plus-en-min-tot-100');
+  assert.match(v.example('tot-100-brug-te').html, /Splits 17 in 10 en 7\. Tel er eerst het tiental bij\. Doe dan de rest erbij\./);
+  assert.match(v.example('tot-100-brug-e').html, /Splits 7 in 2 en 5\. Zo maak je eerst 60\./);
+  assert.equal(v.example('tientallen'), null);
+  assert.equal(variant('plus-en-min-tot-20').example('tot-5'), null);
+});
+
+test('a division mistake (deelfout) says which product gives the number', () => {
+  assert.match(explained('56:7', 9).explanation, /56 : 7 = 8, want 8 × 7 = 56\. Jij gaf 9, maar 9 × 7 = 63\./);
+});
+
+test('an estimate (schatting) stays close to the answer', () => {
+  assert.match(explained('handige-factoren_99x15', 3000).explanation, /99 × 15 ligt rond 100 × 15 = 1500\./);
+  assert.match(explained('handige-factoren_21x19', 9).explanation, /20 × 19 \+ 19/);
+});
+
+test('the end text gives no praise when the teacher (leerkracht) showed every answer', () => {
+  for (const v of VARIANTS) assert.equal(v.endText({ wrongIds: [], answered: 0 }), '');
 });

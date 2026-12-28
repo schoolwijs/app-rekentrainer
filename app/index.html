@@ -648,14 +648,28 @@ main.app:has(#start:not([hidden]), #end:not([hidden]), #printSheet:not([hidden])
 #start:has(.tt-mode-plusmin) .choice-group:has([data-setting='skills']) .sw-tile { display: flex; align-items: center; justify-content: center; min-height: 3.6rem; padding: .55rem .75rem; font: 700 1.05rem/1.2 var(--app-font-header); text-align: center; }
 #start:has(.tt-mode-plusmin) .choice-group:has([data-setting='bewerking']) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .55rem; }
 #start:has(.tt-mode-plusmin) .choice-group:has([data-setting='bewerking']) .sw-tile { display: flex; align-items: center; justify-content: center; min-height: 2.9rem; padding: .4rem .6rem; font: 700 1rem/1.2 var(--app-font-header); }
+/* an example at each choice; with read aloud on, a choice and its speaker share a .choice-spoken */
+#start .choice-group .choice-spoken { display: flex; align-items: center; gap: .35rem; }
+#start .choice-group .choice-spoken .sw-tile { flex: 1; min-width: 0; }
+@media (max-width: 480px) {
+  #start .choice-group:has(.choice-spoken .choice-picture) { grid-template-columns: 1fr; }
+  #start .choice-group .choice-spoken .sw-tile { padding-inline: .3rem; font-size: .92rem; white-space: nowrap; }
+  #start .choice-spoken .sw-tile:not(:has(.choice-picture)) { padding-inline: .1rem; font-size: .84rem; }
+}
+#start:has(.tt-mode-honderd) .choice-group:has([data-setting='skills']) .sw-tile { flex-direction: column; gap: .15rem; }
+#start:has(.tt-mode-honderd) [data-setting='skills']::before { order: 1; color: var(--app-muted); font: 600 .88rem/1.2 var(--app-font); font-variant-numeric: tabular-nums; }
+#start:has(.tt-mode-honderd) :is([data-setting='skills']:nth-child(2), :nth-child(2) > [data-setting='skills'])::before { content: 'bv. 30 + 40'; }
+#start:has(.tt-mode-honderd) :is([data-setting='skills']:nth-child(3), :nth-child(3) > [data-setting='skills'])::before { content: 'bv. 42 + 35'; }
+#start:has(.tt-mode-honderd) :is([data-setting='skills']:nth-child(4), :nth-child(4) > [data-setting='skills'])::before { content: 'bv. 58 + 7'; }
+#start:has(.tt-mode-honderd) :is([data-setting='skills']:nth-child(5), :nth-child(5) > [data-setting='skills'])::before { content: 'bv. 36 + 17'; }
 main.app:has(.tt-mode-groot) { --app-accent: var(--sw-deep); }
 #start:has(.tt-mode-groot) .choice-group { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem; }
 #start:has(.tt-mode-groot) .choice-group .sw-tile { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: .25rem; min-height: 4.8rem; padding: .75rem .95rem; border-radius: 14px; font: 700 1.05rem/1.2 var(--app-font-header); text-align: left; }
 #start:has(.tt-mode-groot) .choice-group .sw-tile::before { order: 1; color: var(--app-muted); font: 600 .88rem/1.2 var(--app-font); font-variant-numeric: tabular-nums; }
-#start:has(.tt-mode-groot) .choice-group .sw-tile:nth-child(2)::before { content: 'bv. 99 × 53 of 25 × 48'; }
-#start:has(.tt-mode-groot) .choice-group .sw-tile:nth-child(3)::before { content: 'bv. 48 × 52 of 45 × 45'; }
-#start:has(.tt-mode-groot) .choice-group .sw-tile:nth-child(4)::before { content: 'bv. 34 × 27'; }
-#start:has(.tt-mode-groot) .choice-group .sw-tile:nth-child(5)::before { content: 'bv. 87 × 64'; }
+#start:has(.tt-mode-groot) .choice-group :is(.sw-tile:nth-child(2), :nth-child(2) > .sw-tile)::before { content: 'bv. 99 × 53 of 25 × 48'; }
+#start:has(.tt-mode-groot) .choice-group :is(.sw-tile:nth-child(3), :nth-child(3) > .sw-tile)::before { content: 'bv. 48 × 52 of 45 × 45'; }
+#start:has(.tt-mode-groot) .choice-group :is(.sw-tile:nth-child(4), :nth-child(4) > .sw-tile)::before { content: 'bv. 34 × 27'; }
+#start:has(.tt-mode-groot) .choice-group :is(.sw-tile:nth-child(5), :nth-child(5) > .sw-tile)::before { content: 'bv. 87 × 64'; }
 #start .actions .sw-button { width: 100%; min-height: 3.4rem; font-size: 1.1rem; }
 #start .actions .sw-print-trigger { min-height: 2.6rem; font-size: .96rem; padding: .45rem 1rem; }
 #start .actions { display: flex; flex-direction: column; gap: .45rem; margin-top: .4rem; }
@@ -674,6 +688,23 @@ main.app:has(.tt-mode-groot) { --app-accent: var(--sw-deep); }
 .tt-unknown { color: var(--sw-gold); }
 .tt-unknown.tt-right { color: var(--sw-green); }
 .tt-unknown.tt-shown { color: var(--sw-deep); }
+
+/* the way to the answer: dots in boxes of ten, or the second number on two legs */
+.tt-dots, .tt-legs { display: block; width: 100%; margin: .5rem auto 0; }
+.tt-legs { max-width: 15rem; }
+.tt-box { fill: var(--app-card); stroke: var(--app-border); stroke-width: 2; }
+.tt-dot { fill: var(--app-accent); }
+.tt-dot.is-more { fill: var(--sw-gold); }
+.tt-dot.is-gone { fill: none; stroke: var(--app-muted); stroke-width: 1.5; }
+.tt-cross { fill: none; stroke: var(--app-ink); stroke-width: 2.5; stroke-linecap: round; }
+.tt-leg { fill: none; stroke: var(--app-muted); stroke-width: 3; stroke-linecap: round; }
+.tt-leg-text { fill: var(--app-ink); font: 800 28px/1 var(--app-font-header); text-anchor: middle; }
+.tt-leg-text.is-sign { fill: var(--app-muted); }
+.tt-leg-text.is-part { fill: var(--app-accent); font-size: 24px; }
+.tt-steps { display: grid; justify-items: center; gap: .1rem; margin: .4rem 0 0; font: 700 1.25rem/1.35 var(--app-font-header); font-variant-numeric: tabular-nums; }
+.tt-worked { display: grid; justify-items: center; gap: .5rem; width: 100%; }
+#start .choice-picture:has(.tt-dots) { width: 3.6rem; height: auto; }
+#start .choice-picture .tt-dots { margin: 0; }
 
 /* tailored secondary layout for tafels-tot-100: stacked equation card + strategy split strip */
 .tt-big-stage { width: 100%; max-width: 28rem; display: flex; flex-direction: column; align-items: center; gap: .65rem; }
@@ -878,8 +909,14 @@ const PM100_SKILLS = ['tientallen', 'tot-100-zonder-brug', 'tot-100-brug-e', 'to
 const PM100_LABELS = {
   tientallen: 'Tientallen',
   'tot-100-zonder-brug': 'Zonder brug',
-  'tot-100-brug-e': 'Brug met eenheden',
-  'tot-100-brug-te': 'Brug met T en E',
+  'tot-100-brug-e': 'Brug met een klein getal',
+  'tot-100-brug-te': 'Brug met een groot getal',
+};
+const PM100_MASTERED = {
+  tientallen: 'met tientallen',
+  'tot-100-zonder-brug': 'tot 100 zonder brug',
+  'tot-100-brug-e': 'met een brug en een klein getal',
+  'tot-100-brug-te': 'met een brug en een groot getal',
 };
 const DEFAULT_PM100_SKILLS = ['tientallen', 'tot-100-zonder-brug'];
 
@@ -893,9 +930,9 @@ const BIGMUL_LABELS = {
 const DEFAULT_BIGMUL_SKILLS = ['handige-factoren', 'producten-tot-50'];
 
 const BEWERKING_OPTIONS = [
-  { value: 'beide', label: '+ en −' },
-  { value: 'plus', label: 'Alleen +' },
-  { value: 'min', label: 'Alleen −' },
+  { value: 'beide', label: 'Allebei' },
+  { value: 'plus', label: 'Plus' },
+  { value: 'min', label: 'Min' },
 ];
 
 const hasSwappedDigits = (expected, response) => {
@@ -904,8 +941,10 @@ const hasSwappedDigits = (expected, response) => {
 };
 
 // --- Variant 1: Maaltafels (tafeltrainer) ---
-// Why is `response` wrong for `a × b`? null when it is right, else { type } (and the neighbouring sum { a, b } for 'buurtafel').
-// When more than one pattern fits, the first wins: buurtafel, optelling, omgewisseld.
+const gave = (response) => (Number.isFinite(response) ? ` Jij gaf ${response}.` : '');
+
+// Why is `response` wrong for `a × b`, in the table (tafel) of b? null when it is right, else { type } (and the neighbouring sum { a, b }
+// for 'buurtafel'). When more than one pattern fits, the first wins: buurtafel, optelling, omgewisseld.
 function classifyError(a, b, response) {
   const expected = a * b;
   if (response === expected) return null;
@@ -916,24 +955,24 @@ function classifyError(a, b, response) {
   return { type: 'andere' };
 }
 
-const jumps = (a, b) => Array.from({ length: b }, (_, i) => a * (i + 1)).join(', ');
+const jumps = (table, count) => Array.from({ length: count }, (_, i) => table * (i + 1)).join(', ');
 
 // A kind, concrete explanation of a wrong answer, in one paragraph.
 function explainMistake(a, b, response, error) {
   const expected = a * b;
   switch (error?.type) {
     case 'buurtafel':
-      return error.a !== a
-        ? `Bijna! ${a} × ${b} = ${expected}. Jij gaf ${response}. Dat is ${error.a} × ${b}, de buurtafel.`
-        : `Bijna! ${a} × ${b} = ${expected}. Jij gaf ${response}. Dat is ${a} × ${error.b}, één stapje ${error.b > b ? 'te ver' : 'te vroeg'} in de tafel van ${a}.`;
+      return error.b !== b
+        ? `Bijna! ${a} × ${b} = ${expected}. Jij gaf ${response}. Dat is ${a} × ${error.b}, uit de tafel van ${error.b}.`
+        : `Bijna! ${a} × ${b} = ${expected}. Jij gaf ${response}. Dat is ${error.a} × ${b}, één stapje ${error.a > a ? 'te ver' : 'te vroeg'} in de tafel van ${b}.`;
     case 'optelling':
       return `Kijk goed naar het teken! Jij gaf ${response}, dat is ${a} + ${b}. Maar ${a} × ${b} = ${expected}.`;
     case 'omgewisseld':
       return `Bijna! ${a} × ${b} = ${expected}. Jij schreef ${response}: de cijfers staan omgewisseld.`;
     default:
-      return b === 1
-        ? `Nog niet. ${a} × 1 = ${a}: één keer ${a} is gewoon ${a}.`
-        : `Nog niet. ${a} × ${b} = ${expected}. Tel maar mee in sprongen van ${a}: ${jumps(a, b)}.`;
+      return a === 1
+        ? `Nog niet.${gave(response)} 1 × ${b} = ${b}: één keer ${b} is gewoon ${b}.`
+        : `Nog niet.${gave(response)} ${a} × ${b} = ${expected}. Tel maar mee in sprongen van ${b}: ${jumps(b, a)}.`;
   }
 }
 
@@ -956,17 +995,18 @@ function classifyDivisionError(dividend, divisor, response) {
 
 function explainDivisionMistake(dividend, divisor, response, error) {
   const expected = dividend / divisor;
+  const right = `${dividend} : ${divisor} = ${expected}, want ${expected} × ${divisor} = ${dividend}.`;
   switch (error?.type) {
     case 'buurtafel':
       return error.nearDivisor
-        ? `Bijna! ${dividend} : ${divisor} = ${expected}. Jij gaf ${response}, dat is ${dividend} : ${error.nearDivisor}. Want ${expected} × ${divisor} = ${dividend}.`
-        : `Bijna! ${dividend} : ${divisor} = ${expected}. Jij gaf ${response}, maar ${response} × ${divisor} = ${response * divisor}. Want ${expected} × ${divisor} = ${dividend}.`;
+        ? `Bijna! ${right} Jij gaf ${response}, dat is ${dividend} : ${error.nearDivisor}.`
+        : `Bijna! ${right} Jij gaf ${response}, maar ${response} × ${divisor} = ${response * divisor}.`;
     case 'aftrekking':
-      return `Kijk goed naar het teken! Jij gaf ${response}, dat is ${dividend} − ${divisor}. Maar ${dividend} : ${divisor} = ${expected}, want ${expected} × ${divisor} = ${dividend}.`;
+      return `Kijk goed naar het teken! ${right} Jij gaf ${response}, dat is ${dividend} − ${divisor}.`;
     case 'omgewisseld':
-      return `Bijna! ${dividend} : ${divisor} = ${expected}. Jij schreef ${response}: de cijfers staan omgewisseld.`;
+      return `Bijna! ${right} Jij schreef ${response}: de cijfers staan omgewisseld.`;
     default:
-      return `Nog niet. ${dividend} : ${divisor} = ${expected}, want ${expected} × ${divisor} = ${dividend}.`;
+      return `Nog niet. ${right}${gave(response)}`;
   }
 }
 
@@ -999,8 +1039,8 @@ function buildPlusMinPools() {
     ...range(11, 19).flatMap((a) => range(1, a % 10).map((b) => [a, b])),
     ...range(11, 20).map((a) => [a, 10]),
   ];
-  addPool('tot-20-zonder-brug', '+', pm20NoBridgePlus);
-  addPool('tot-20-zonder-brug', '-', pm20NoBridgeMinus);
+  addPool('tot-20-zonder-brug', '+', [pm20NoBridgePlus, range(10, 19).map((a) => [a, 20 - a])]); // the second group makes 20
+  addPool('tot-20-zonder-brug', '-', [pm20NoBridgeMinus, range(1, 9).map((b) => [20, b])]);
 
   addPool('tot-20-met-brug', '+', range(2, 9).flatMap((a) => range(2, 9).filter((b) => a + b > 10).map((b) => [a, b])));
   addPool('tot-20-met-brug', '-', range(11, 18).flatMap((a) => range(2, 9).filter((b) => a - b < 10).map((b) => [a, b])));
@@ -1015,6 +1055,8 @@ function buildPlusMinPools() {
     nonTens(21, 98).flatMap((a) => range(1, 9 - (a % 10)).map((b) => [a, b])), // TE + E
     nonTens(11, 89).flatMap((a) => tens.filter((b) => a + b < 100).map((b) => [a, b])), // TE + T
     nonTens(11, 88).flatMap((a) => nonTens(11, 88).filter((b) => (a % 10) + (b % 10) <= 9 && a + b <= 99).map((b) => [a, b])), // TE + TE
+    nonTens(11, 99).map((a) => [a, 10 - (a % 10)]), // TE + E that makes a ten (tiental)
+    nonTens(11, 89).flatMap((a) => nonTens(11, 89).filter((b) => (a % 10) + (b % 10) === 10 && a + b <= 100).map((b) => [a, b])), // TE + TE that makes a ten
   ];
   const pm100NbMinusGroups = [
     nonTens(21, 99).flatMap((a) => range(1, a % 10).map((b) => [a, b])), // TE - E
@@ -1032,7 +1074,10 @@ function buildPlusMinPools() {
   addPool('tot-100-brug-e', '-', pm100BrugEMinusGroups);
 
   addPool('tot-100-brug-te', '+', nonTens(12, 88).filter((a) => a % 10 >= 2).flatMap((a) => nonTens(12, 88).filter((b) => b % 10 >= 2 && (a % 10) + (b % 10) > 10 && a + b <= 100).map((b) => [a, b])));
-  addPool('tot-100-brug-te', '-', nonTens(31, 98).filter((a) => a % 10 <= 8).flatMap((a) => nonTens(12, 89).filter((b) => (b % 10) > (a % 10) && a - b >= 11).map((b) => [a, b])));
+  addPool('tot-100-brug-te', '-', [
+    nonTens(31, 98).filter((a) => a % 10 <= 8).flatMap((a) => nonTens(12, 89).filter((b) => (b % 10) > (a % 10) && a - b >= 11).map((b) => [a, b])),
+    range(30, 100, 10).flatMap((a) => nonTens(11, 89).filter((b) => a - b >= 11).map((b) => [a, b])), // T - TE
+  ]);
 
   return pools;
 }
@@ -1047,7 +1092,7 @@ const PM_POOL_SETS = Object.fromEntries(
 function pickFromPool(skill, op, rnd) {
   const pool = PM_POOLS[`${skill}:${op}`];
   if (Array.isArray(pool[0]?.[0])) {
-    // Grouped sub-patterns: balance TE±E, TE±T, TE±TE (and 80/20 for TE−E vs T−E).
+    // Grouped sub-patterns: balance TE±E, TE±T, TE±TE (and 80/20 when there are two groups).
     const group = pool.length === 2 ? (rnd() < 0.8 ? pool[0] : pool[1]) : pick(pool, rnd);
     return pick(group, rnd);
   }
@@ -1062,71 +1107,121 @@ function classifyPlusMinError(item, response, hasTientalfout) {
   if (response === expected) return null;
   if ((op === '+' && a >= b && response === a - b) || (op === '-' && response === a + b)) return { type: 'verkeerd-teken' };
   if (Math.abs(response - expected) === 1) return { type: 'een-ernaast' };
-  if (hasTientalfout && Math.abs(response - expected) === 10) return { type: 'tientalfout' };
   if (BRIDGE_SKILLS.has(skill)) {
     const forgotCarry = op === '+' && (response === expected - 10 || Math.floor(response / 10) === Math.floor(a / 10) + Math.floor(b / 10));
     const forgotBorrow = op === '-' && (response === expected + 10 || Math.floor(response / 10) === Math.floor(a / 10) - Math.floor(b / 10));
     if (forgotCarry || forgotBorrow) return { type: 'brugfout' };
   }
+  if (hasTientalfout && Math.abs(response - expected) === 10) return { type: 'tientalfout' };
   if (hasSwappedDigits(expected, response)) return { type: 'omgewisseld' };
   return { type: 'andere' };
 }
 
-function splitHint(a, op, b, skill) {
-  const sign = op === '+' ? '+' : '−';
+/** How to split b: { parts, steps }, with each step as [x, y, result]. null when the sum needs no split. */
+function splitSum({ a, op, b, skill }) {
+  const sum = (x, y) => [x, y, op === '+' ? x + y : x - y];
+  const small = skill === 'tot-20-met-brug' || (skill === 'tot-100-brug-e' && a % 10 !== 0);
+  const first = small ? (op === '+' ? 10 - (a % 10) : a % 10) : Math.floor(b / 10) * 10;
+  const rest = b - first;
+  if (!(small || skill.startsWith('tot-100')) || first <= 0 || rest <= 0) return null;
+  const step = sum(a, first);
+  return { parts: [first, rest], steps: [step, sum(step[2], rest)] };
+}
+
+const signOf = (op) => (op === '+' ? '+' : '−');
+const stepText = (op, [x, y, result]) => `${x} ${signOf(op)} ${y} = ${result}`;
+
+// The way to the answer in one or two sentences.
+function splitHint(item) {
+  const { a, op, b, skill } = item, sign = signOf(op);
   const expected = op === '+' ? a + b : a - b;
-  if (skill === 'tientallen') {
-    return `Denk aan ${a / 10} ${sign} ${b / 10} = ${expected / 10}, dus ${a} ${sign} ${b} = ${expected}.`;
-  }
-  if (skill === 'tot-20-met-brug') {
-    if (op === '+') {
-      const toTen = 10 - a, rest = b - toTen;
-      return `Splits ${b} in ${toTen} en ${rest}: ${a} + ${toTen} = 10, en 10 + ${rest} = ${expected}.`;
-    }
-    const toTen = a - 10, rest = b - toTen;
-    return `Splits ${b} in ${toTen} en ${rest}: ${a} − ${toTen} = 10, en 10 − ${rest} = ${expected}.`;
-  }
-  if (skill === 'tot-100-brug-e') {
-    if (op === '+') {
-      const toTen = 10 - (a % 10), nextTen = a + toTen, rest = b - toTen;
-      return `Splits ${b} in ${toTen} en ${rest}: ${a} + ${toTen} = ${nextTen}, en ${nextTen} + ${rest} = ${expected}.`;
-    }
-    if (a % 10 === 0) return `Tel ${b} terug vanaf ${a}: ${a} − ${b} = ${expected}.`;
-    const toTen = a % 10, prevTen = a - toTen, rest = b - toTen;
-    return `Splits ${b} in ${toTen} en ${rest}: ${a} − ${toTen} = ${prevTen}, en ${prevTen} − ${rest} = ${expected}.`;
-  }
-  if (skill === 'tot-100-brug-te' || (skill === 'tot-100-zonder-brug' && b >= 10 && b % 10 !== 0)) {
-    const t = Math.floor(b / 10) * 10, e = b % 10;
-    const mid = op === '+' ? a + t : a - t;
-    return `Splits ${b} in ${t} en ${e}: ${a} ${sign} ${t} = ${mid}, en ${mid} ${sign} ${e} = ${expected}.`;
-  }
+  const split = splitSum(item);
+  if (split) return `Splits ${b} in ${split.parts[0]} en ${split.parts[1]}: ${stepText(op, split.steps[0])}, en ${stepText(op, split.steps[1])}.`;
+  if (skill === 'tientallen') return `Denk aan ${a / 10} ${sign} ${b / 10} = ${expected / 10}, dus ${a} ${sign} ${b} = ${expected}.`;
   if (skill === 'tot-20-zonder-brug' && a > 10 && b < 10) {
-    const u = a % 10, unitRes = op === '+' ? u + b : u - b;
-    return `Denk aan ${u} ${sign} ${b} = ${unitRes}, met 10 erbij is dat ${expected}.`;
+    const unit = a === 20 ? 10 : a % 10;
+    return `Denk aan ${unit} ${sign} ${b} = ${op === '+' ? unit + b : unit - b}, met 10 erbij is dat ${expected}.`;
+  }
+  if (skill === 'tot-100-brug-e') return `Denk aan 10 − ${b} = ${10 - b}, dus ${a} − ${b} = ${expected}.`;
+  if (skill === 'tot-100-zonder-brug') {
+    const part = b < 10 ? a % 10 : a - (a % 10);
+    return `Denk aan ${part} ${sign} ${b} = ${op === '+' ? part + b : part - b}, dus ${a} ${sign} ${b} = ${expected}.`;
   }
   return '';
 }
 
-function explainPlusMinMistake(item, response, error) {
-  const { a, b, op, skill } = item;
-  const sign = op === '+' ? '+' : '−', otherSign = op === '+' ? '−' : '+';
-  const expected = op === '+' ? a + b : a - b;
-  const step = splitHint(a, op, b, skill);
+// What was wrong, in one or two sentences.
+function plusMinMistake(item, response, error) {
+  const { a, b, op } = item, sign = signOf(op);
+  const expected = op === '+' ? a + b : a - b, right = `${a} ${sign} ${b} = ${expected}`;
   switch (error?.type) {
     case 'verkeerd-teken':
-      return `Kijk goed naar het teken! Jij gaf ${response}, dat is ${a} ${otherSign} ${b}. Maar ${a} ${sign} ${b} = ${expected}.`;
+      return `Kijk goed naar het teken! Jij gaf ${response}, dat is ${a} ${op === '+' ? '−' : '+'} ${b}. Maar ${right}.`;
     case 'een-ernaast':
-      return `Bijna! ${a} ${sign} ${b} = ${expected}. Jij zat er maar één naast met ${response}.`;
+      return `Bijna! ${right}. Jij gaf ${response}: dat is er maar één naast.`;
     case 'tientalfout':
-      return `Bijna! ${a} ${sign} ${b} = ${expected}. Jij gaf ${response}: dat is precies één tiental ${response > expected ? 'te veel' : 'te weinig'}.`;
+      return `Bijna! ${right}. Jij gaf ${response}: dat is precies één tiental ${response > expected ? 'te veel' : 'te weinig'}.`;
     case 'brugfout':
-      return `Let op de brug over het tiental! ${a} ${sign} ${b} = ${expected}.${step ? ` ${step}` : ''}`;
+      return `Let op de brug over het tiental! ${right}.${gave(response)}`;
     case 'omgewisseld':
-      return `Bijna! ${a} ${sign} ${b} = ${expected}. Jij schreef ${response}: de cijfers staan omgewisseld.`;
+      return `Bijna! ${right}. Jij schreef ${response}: de cijfers staan omgewisseld.`;
     default:
-      return `Nog niet. ${a} ${sign} ${b} = ${expected}.${step ? ` ${step}` : ''}`;
+      return `Nog niet. ${right}.${gave(response)}`;
   }
 }
+const explainPlusMinMistake = (item, response, error) => [plusMinMistake(item, response, error), splitHint(item)].filter(Boolean).join(' ');
+
+/** The sum as dots in boxes of ten: plus in two colours, and the dots that go away with a cross. Only for sums to 20. stacked: one box under the other. */
+function dotsHtml({ a, op, b }, { stacked = false } = {}) {
+  const total = op === '+' ? a + b : a, kept = op === '+' ? a : a - b, boxes = total > 10 ? 2 : 1;
+  const [stepX, stepY] = stacked ? [0, 50] : [118, 0], width = 114 + (boxes - 1) * stepX, height = 48 + (boxes - 1) * stepY;
+  const dot = (i) => {
+    const box = Math.floor(i / 10), x = box * stepX + (i % 5) * 22 + 13, y = box * stepY + Math.floor((i % 10) / 5) * 22 + 13;
+    const kind = i < kept ? '' : op === '+' ? ' is-more' : ' is-gone';
+    return `<circle class="tt-dot${kind}" cx="${x}" cy="${y}" r="8"/>${kind === ' is-gone' ? `<path class="tt-cross" d="M${x - 6} ${y - 6}l12 12m0-12l-12 12"/>` : ''}`;
+  };
+  return `<svg class="tt-dots" viewBox="0 0 ${width} ${height}" style="max-width:${width / 13}rem" aria-hidden="true">`
+    + Array.from({ length: boxes }, (_, i) => `<rect class="tt-box" x="${i * stepX + 1}" y="${i * stepY + 1}" width="112" height="46" rx="8"/>`).join('')
+    + Array.from({ length: total }, (_, i) => dot(i)).join('') + '</svg>';
+}
+
+/** The second number on two legs, as in the classroom (ijsbergrekenen). */
+function legsHtml({ a, op, b }, { parts }) {
+  const text = (x, y, t, kind = '') => `<text class="tt-leg-text${kind}" x="${x}" y="${y}">${t}</text>`;
+  return '<svg class="tt-legs" viewBox="0 0 200 78" aria-hidden="true"><path class="tt-leg" d="M136 30L114 52M150 30L172 52"/>'
+    + `${text(50, 24, a)}${text(96, 24, signOf(op), ' is-sign')}${text(143, 24, b)}${text(110, 72, parts[0], ' is-part')}${text(176, 72, parts[1], ' is-part')}</svg>`;
+}
+const stepsHtml = (op, { steps }) => `<p class="tt-steps">${steps.map((step) => `<span>${stepText(op, step)}</span>`).join('')}</p>`;
+
+/** The way to the answer as a drawing: dots to 20, and legs with two steps to 100. */
+function drawSum(item) {
+  const split = splitSum(item), hint = splitHint(item);
+  if (item.skill in PM20_LABELS) return dotsHtml(item) + (split ? stepsHtml(item.op, split) : '');
+  return split ? legsHtml(item, split) + stepsHtml(item.op, split) : hint && `<p>${hint}</p>`;
+}
+
+/** The worked example (voorbeeld) before the first sum with a bridge (brug). */
+const PM_EXAMPLES = { 'tot-20-met-brug': 'tot-20-met-brug_8+5', 'tot-100-brug-e': 'tot-100-brug-e_58+7', 'tot-100-brug-te': 'tot-100-brug-te_36+17' };
+function plusMinExample(skill) {
+  const item = PM_EXAMPLES[skill] && makePlusMinItemFromId(PM_EXAMPLES[skill], [skill]);
+  if (!item) return null;
+  const { a, b } = item, { parts: [first, rest], steps } = splitSum(item);
+  const say = `Splits ${b} in ${first} en ${rest}. ${skill === 'tot-100-brug-te' ? 'Tel er eerst het tiental bij.' : `Zo maak je eerst ${steps[0][2]}.`} Doe dan de rest erbij.`;
+  return {
+    item: item.id,
+    stage: `<div class="tt-worked"><p class="tt-sum">${a} <span class="tt-op">+</span> ${b} <span class="tt-op">=</span> <span class="tt-right tt-unknown">${item.correct}</span></p>${drawSum(item)}</div>`,
+    html: `<div class="example"><strong>Zo reken je over de brug</strong><p>${say}</p></div>`,
+    after: ({ panel, ui, settings }) => { if (settings.voorlezen) addSpeaker(panel.querySelector('.example p'), say, ui); },
+  };
+}
+
+function addSpeaker(el, text, ui) {
+  if (!el || !ui.canSpeak('nl-BE', text)) return;
+  const button = document.createElement('button'); button.type = 'button'; button.className = 'read-aloud'; button.setAttribute('aria-label', 'Lees dit voor'); button.innerHTML = SPEAKER;
+  button.addEventListener('click', () => ui.speak(text, 'nl-BE'));
+  el.prepend(button);
+}
+const SPEAKER = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" d="M4 9.5v5h3.5L12 18.500V5.500L7.500 9.500z"/><path d="M15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/></svg>';
 
 function makePlusMinItemFromId(id, allowedSkills) {
   const m = /^([a-z0-9-]+)_(\d+)([+-])(\d+)$/.exec(id);
@@ -1141,13 +1236,14 @@ function makePlusMinItemFromId(id, allowedSkills) {
 
 const skillsPillLabel = (skills, allSkills, labels, bewerking) => {
   const chosen = allSkills.filter((s) => skills.includes(s)).map((s) => labels[s]);
-  const text = chosen.length === 1 ? chosen[0] : chosen.length <= 2 ? chosen.join(' en ') : `${chosen.length} reeksen`;
+  const text = chosen.length === 1 ? chosen[0] : chosen.length <= 2 ? chosen.join(' en ') : `${chosen.length} onderdelen`;
   if (bewerking === 'plus') return `${text} (+)`;
   if (bewerking === 'min') return `${text} (−)`;
   return text;
 };
 
 function plusMinEndText(s, labels) {
+  if (s.answered === 0) return '';
   const ids = [...new Set(s.wrongIds)];
   if (!ids.length) return '<p>Elke som in één keer goed!</p>';
   if (ids.length <= 4) {
@@ -1170,6 +1266,10 @@ function plusMinEndText(s, labels) {
 // --- Shared practice view (keypad, progress bar, big sum) ---
 // The progress of the series. The engine gives it through EXERCISE.header.progress, just before it calls show().
 let seriesProgress = [1, 10];
+
+// The sum (its id) whose answer the teacher (leerkracht) showed, and the sum where the learner (leerling) opened the first step.
+let shownId = null, helpedId = null;
+const rightAnswer = (item) => ({ correct: true, title: 'Helemaal goed!', explanation: '', read: true, shown: item.id === shownId, helped: item.id === helpedId });
 
 const sumHtml = (a, op, b) => `<p class="tt-sum" aria-hidden="true"><span>${a}</span> <span class="tt-op">${op}</span> <span>${b}</span> <span class="tt-op">=</span> <span class="tt-unknown">?</span></p>`;
 
@@ -1202,6 +1302,7 @@ function showProgress(practice) {
 function showSum(item, { stage, panel, ui, answer, classroom, settings }, { opSymbol, pillText }) {
   // The progress sits over the whole card, so it is a child of #practice, not of the stage.
   const practice = stage.parentElement;
+  shownId = helpedId = null;
   showProgress(practice);
   const pill = document.getElementById('progress');
   pill.replaceChildren(pillText(settings)); pill.hidden = false;
@@ -1212,7 +1313,7 @@ function showSum(item, { stage, panel, ui, answer, classroom, settings }, { opSy
     // The digibord: the whole class thinks along, and the teacher shows the answer.
     const reveal = document.createElement('button'); reveal.type = 'button'; reveal.className = 'sw-button tt-big';
     reveal.textContent = 'Toon antwoord';
-    reveal.addEventListener('click', () => answer(item.correct, reveal));
+    reveal.addEventListener('click', () => { shownId = item.id; answer(item.correct, reveal); });
     panel.append(reveal);
     return;
   }
@@ -1226,7 +1327,10 @@ function showSum(item, { stage, panel, ui, answer, classroom, settings }, { opSy
   form.append(button);
 }
 
-const afterSumAnswer = (item, response, verdict, { stage, correct, classroom }) => {
+const afterSumAnswer = (item, response, verdict, { stage, panel, ui, correct, classroom }) => {
+  // The explanation has a speaker when the question has one.
+  const text = panel.querySelector('.feedback:not(.feedback-reserve) .text p');
+  if (!correct && panel.querySelector('.question .read-aloud')) addSpeaker(text, verdict.say ?? text?.textContent, ui);
   const unknown = stage.querySelector('.tt-unknown');
   if (unknown) { unknown.textContent = item.correct; unknown.classList.add(correct ? 'tt-right' : 'tt-shown'); }
   const bar = stage.parentElement.querySelector('.tt-bar');
@@ -1355,6 +1459,7 @@ const VARIANT_TAFELTRAINER = {
   defaults: { skills: DEFAULT_SKILLS, aantal: 10 },
   skills: SKILLS,
   skillLabel: (s) => SKILL_LABELS[s],
+  masteredText: (s) => `Je kent de tafel van ${s.slice(6)}!`,
   makeItem(skill, level, rnd) {
     return this.itemFromId(`${Number(skill.slice(6))}x${1 + Math.floor(rnd() * 10)}`);
   },
@@ -1363,23 +1468,24 @@ const VARIANT_TAFELTRAINER = {
     if (!m) return null;
     const table = Number(m[1]), factor = Number(m[2]);
     if (!TABLES.includes(table) || factor < 1 || factor > 10) return null;
-    return { id, skill: skillOf(table), a: table, b: factor, correct: String(table * factor) };
+    return { id, skill: skillOf(table), a: factor, b: table, correct: String(table * factor) }; // the table of 4: 1 × 4, 2 × 4, …
   },
   show(item, env) {
     showSum(item, env, { opSymbol: '×', pillText: (s) => tablesLabel(s.skills) });
   },
   assess(item, response) {
     const { a, b } = item, given = parseResponse(response);
-    if (given === a * b) return { correct: true, title: 'Helemaal goed!', explanation: '', read: true };
+    if (given === a * b) return rightAnswer(item);
     const error = classifyError(a, b, given);
     return { correct: false, errorType: error.type, title: '', explanation: `<p>${explainMistake(a, b, given, error)}</p>` };
   },
   correctAnswer: (item) => item.correct,
   wrongAnswer: (item) => String(item.a * item.b + 1),
   endText(s) {
+    if (s.answered === 0) return '';
     const ids = [...new Set(s.wrongIds)];
     if (!ids.length) return '<p>Elke som in één keer goed!</p>';
-    if (ids.length <= 4) return `<p>Oefen deze nog eens: ${ids.map((id) => id.replace('x', ' × ')).join(', ')}.</p>`;
+    if (ids.length <= 4) return `<p>Oefen deze nog eens: ${ids.map((id) => id.split('x').reverse().join(' × ')).join(', ')}.</p>`;
     const count = {};
     for (const id of ids) count[id.split('x')[0]] = (count[id.split('x')[0]] ?? 0) + 1;
     const tables = Object.keys(count).sort((x, y) => count[y] - count[x] || x - y).slice(0, 3);
@@ -1408,7 +1514,7 @@ const VARIANT_TAFELTRAINER = {
       const chosen = activeSkills(s?.skills, SKILLS, DEFAULT_SKILLS);
       const buckets = chosen.map((skill) => {
         const t = Number(skill.slice(6));
-        return TABLES.map((f) => ({ key: `${t}x${f}`, front: `${t} × ${f} = .`, worksheet: `${t} × ${f} =`, back: String(t * f) }));
+        return TABLES.map((f) => ({ key: `${t}x${f}`, front: `${f} × ${t} = .`, worksheet: `${f} × ${t} =`, back: String(t * f) }));
       });
       return pickBalancedPrintItems(buckets, count, rnd);
     },
@@ -1418,13 +1524,14 @@ const VARIANT_TAFELTRAINER = {
 const VARIANT_DEELTAFELS = {
   title: 'Welke deeltafels wil je oefenen?',
   eyebrow: 'Deeltafels',
-  intro: '<p class="tt-hint tt-mode-deeltafels">Tik op één of meer deeltafels. Elke deling gaat precies op.</p>',
+  intro: '<p class="tt-hint tt-mode-deeltafels">Tik op één of meer deeltafels. Er is nooit een rest.</p>',
   choices: [
     { setting: 'skills', multiple: true, options: TABLES.map((t) => ({ value: divSkillOf(t), label: String(t) })) },
   ],
   defaults: { skills: DEFAULT_DIV_SKILLS, aantal: 10 },
   skills: DIV_SKILLS,
   skillLabel: (s) => DIV_SKILL_LABELS[s],
+  masteredText: (s) => `Je kent de deeltafel van ${s.slice(10)}!`,
   makeItem(skill, level, rnd) {
     const divisor = Number(skill.slice(10));
     const quotient = 1 + Math.floor(rnd() * 10);
@@ -1447,13 +1554,14 @@ const VARIANT_DEELTAFELS = {
   },
   assess(item, response) {
     const { a, b } = item, expected = a / b, given = parseResponse(response);
-    if (given === expected) return { correct: true, title: 'Helemaal goed!', explanation: '', read: true };
+    if (given === expected) return rightAnswer(item);
     const error = classifyDivisionError(a, b, given);
     return { correct: false, errorType: error.type, title: '', explanation: `<p>${explainDivisionMistake(a, b, given, error)}</p>` };
   },
   correctAnswer: (item) => item.correct,
   wrongAnswer: (item) => String(Number(item.correct) === 10 ? 9 : Number(item.correct) + 1),
   endText(s) {
+    if (s.answered === 0) return '';
     const ids = [...new Set(s.wrongIds)];
     if (!ids.length) return '<p>Elke deelsom in één keer goed!</p>';
     if (ids.length <= 4) return `<p>Oefen deze nog eens: ${ids.map((id) => id.replace(':', ' : ')).join(', ')}.</p>`;
@@ -1492,17 +1600,27 @@ const VARIANT_DEELTAFELS = {
   },
 };
 
+// A picture for each choice, for a learner (leerling) of the 1st grade who cannot read well yet: the last sum of each kind in dots.
+const PM20_PICTURES = {
+  'tot-5': dotsHtml({ a: 3, op: '+', b: 2 }, { stacked: true }),
+  'tot-10': dotsHtml({ a: 6, op: '+', b: 4 }, { stacked: true }),
+  'tot-20-zonder-brug': dotsHtml({ a: 12, op: '+', b: 3 }, { stacked: true }),
+  'tot-20-met-brug': dotsHtml({ a: 8, op: '+', b: 5 }, { stacked: true }),
+};
+
 const VARIANT_PLUS_MIN_20 = {
   title: 'Plus en min tot 20',
   eyebrow: 'Plus en min tot 20',
   intro: '<p class="tt-hint tt-mode-plusmin">Kies wat je wilt oefenen.</p>',
   choices: [
-    { setting: 'skills', multiple: true, options: PM20_SKILLS.map((s) => ({ value: s, label: PM20_LABELS[s] })) },
-    { setting: 'bewerking', multiple: false, label: 'Bewerking', options: BEWERKING_OPTIONS },
+    { setting: 'skills', multiple: true, options: PM20_SKILLS.map((s) => ({ value: s, label: PM20_LABELS[s], picture: PM20_PICTURES[s] })) },
+    { setting: 'bewerking', multiple: false, label: 'Plus of min?', options: BEWERKING_OPTIONS },
   ],
-  defaults: { skills: DEFAULT_PM20_SKILLS, bewerking: 'beide', aantal: 10 },
+  defaults: { skills: DEFAULT_PM20_SKILLS, bewerking: 'beide', aantal: 10, voorlezen: true },
   skills: PM20_SKILLS,
   skillLabel: (s) => PM20_LABELS[s],
+  masteredText: (s) => `Je kan de sommen ${PM20_LABELS[s].replace('Tot', 'tot')}!`,
+  example: plusMinExample,
   makeItem(skill, level, rnd, settings) {
     const op = pickOp(settings?.bewerking ?? 'beide', rnd);
     const [a, b] = pickFromPool(skill, op, rnd);
@@ -1517,9 +1635,9 @@ const VARIANT_PLUS_MIN_20 = {
   },
   assess(item, response) {
     const expected = Number(item.correct), given = parseResponse(response);
-    if (given === expected) return { correct: true, title: 'Helemaal goed!', explanation: '', read: true };
+    if (given === expected) return rightAnswer(item);
     const error = classifyPlusMinError(item, given, false);
-    return { correct: false, errorType: error.type, title: '', explanation: `<p>${explainPlusMinMistake(item, given, error)}</p>` };
+    return { correct: false, errorType: error.type, title: '', explanation: `<p>${plusMinMistake(item, given, error)}</p>${drawSum(item)}`, say: explainPlusMinMistake(item, given, error) };
   },
   correctAnswer: (item) => item.correct,
   wrongAnswer: (item) => String(Number(item.correct) + 1),
@@ -1549,14 +1667,16 @@ const VARIANT_PLUS_MIN_20 = {
 const VARIANT_PLUS_MIN_100 = {
   title: 'Plus en min tot 100',
   eyebrow: 'Plus en min tot 100',
-  intro: '<p class="tt-hint tt-mode-plusmin">Kies tientallen of sommen tot 100.</p>',
+  intro: '<p class="tt-hint tt-mode-plusmin tt-mode-honderd">Kies wat je wilt oefenen.</p>',
   choices: [
     { setting: 'skills', multiple: true, options: PM100_SKILLS.map((s) => ({ value: s, label: PM100_LABELS[s] })) },
-    { setting: 'bewerking', multiple: false, label: 'Bewerking', options: BEWERKING_OPTIONS },
+    { setting: 'bewerking', multiple: false, label: 'Plus of min?', options: BEWERKING_OPTIONS },
   ],
   defaults: { skills: DEFAULT_PM100_SKILLS, bewerking: 'beide', aantal: 10 },
   skills: PM100_SKILLS,
   skillLabel: (s) => PM100_LABELS[s],
+  masteredText: (s) => `Je kan de sommen ${PM100_MASTERED[s]}!`,
+  example: plusMinExample,
   makeItem(skill, level, rnd, settings) {
     const op = pickOp(settings?.bewerking ?? 'beide', rnd);
     const [a, b] = pickFromPool(skill, op, rnd);
@@ -1571,9 +1691,9 @@ const VARIANT_PLUS_MIN_100 = {
   },
   assess(item, response) {
     const expected = Number(item.correct), given = parseResponse(response);
-    if (given === expected) return { correct: true, title: 'Helemaal goed!', explanation: '', read: true };
+    if (given === expected) return rightAnswer(item);
     const error = classifyPlusMinError(item, given, true);
-    return { correct: false, errorType: error.type, title: '', explanation: `<p>${explainPlusMinMistake(item, given, error)}</p>` };
+    return { correct: false, errorType: error.type, title: '', explanation: `<p>${plusMinMistake(item, given, error)}</p>${drawSum(item)}`, say: explainPlusMinMistake(item, given, error) };
   },
   correctAnswer: (item) => item.correct,
   wrongAnswer: (item) => String(Number(item.correct) + 1),
@@ -1634,7 +1754,8 @@ const BIGMUL_POOL_SETS = Object.fromEntries(
   }),
 );
 
-function bigMulStrategy(a, b) {
+const nearTen = (n) => [11, 19, 21, 49, 51].includes(n);
+function bigMulStrategy(a, b, skill) {
   const expected = a * b;
   // Near 100 (99, 98, 95)
   for (const near of [99, 98, 95]) {
@@ -1658,12 +1779,12 @@ function bigMulStrategy(a, b) {
     };
   }
   // Difference of squares: (m - d)(m + d) = m² - d²
-  if (a !== b && (a + b) % 2 === 0) {
+  if (a !== b && (a + b) % 2 === 0 && !(skill === 'handige-factoren' && (nearTen(a) || nearTen(b)))) {
     const m = (a + b) / 2, d = Math.abs(a - m);
     if (m % 10 === 0 && d >= 1 && d <= 5) {
       return {
         hint: `(${m} − ${d})(${m} + ${d}) = ${m}² − ${d}²`,
-        full: `${m}² − ${d}² = ${m * m} − ${d * d} = ${expected}`,
+        full: `(${m} − ${d}) × (${m} + ${d}) = ${m}² − ${d}² = ${m * m} − ${d * d} = ${expected}`,
         wrongSign: m * m + d * d,
       };
     }
@@ -1722,24 +1843,32 @@ function classifyBigMulError(item, response) {
   return { type: 'andere' };
 }
 
+// The number nearest to a ten becomes that ten, so the estimate stays close to the answer.
+function estimate(a, b) {
+  const ten = (n) => Math.round(n / 10) * 10, off = (n) => Math.abs(n - ten(n)) / n;
+  const [x, y] = off(a) <= off(b) ? [ten(a), b] : [a, ten(b)];
+  return `${x} × ${y} = ${x * y}`;
+}
+
 function explainBigMulMistake(item, response, error) {
   const { a, b, strategy } = item, expected = a * b;
   switch (error?.type) {
     case 'tekenfout':
-      return `Let op het teken na het afronden! ${a} × ${b} = ${expected}. Handige rekenstap: ${strategy.full}.`;
+      return `Let op het teken na het afronden! ${a} × ${b} = ${expected}. Zo reken je: ${strategy.full}.`;
     case 'grootteorde':
-      return `Check eerst de grootteorde: ${a} × ${b} ligt rond ${Math.round(a / 10) * 10} × ${Math.round(b / 10) * 10} = ${Math.round(a / 10) * 10 * Math.round(b / 10) * 10}. Exact: ${strategy.full}.`;
+      return `Schat eerst: ${a} × ${b} ligt rond ${estimate(a, b)}. Zo reken je het uit: ${strategy.full}.`;
     case 'eenhedenfout':
-      return `Kijk naar het laatste cijfer: ${a % 10} × ${b % 10} eindigt op ${expected % 10}, niet op ${Math.abs(response) % 10}. Strategie: ${strategy.full}.`;
+      return `Kijk naar het laatste cijfer: ${a % 10} × ${b % 10} eindigt op ${expected % 10}, niet op ${Math.abs(response) % 10}. Zo reken je: ${strategy.full}.`;
     case 'overdrachtsfout':
-      return `Het laatste cijfer klopt, maar er sloop een fout in de tientallen of honderdtallen. Strategie: ${strategy.full}.`;
+      return `Het laatste cijfer klopt, maar er sloop een fout in de tientallen of honderdtallen. Zo reken je: ${strategy.full}.`;
     default:
-      return `Nog niet. ${a} × ${b} = ${expected}. Strategie: ${strategy.full}.`;
+      return `Nog niet. ${a} × ${b} = ${expected}. Zo reken je: ${strategy.full}.`;
   }
 }
 
 function showBigMul(item, { stage, panel, ui, answer, classroom, settings }) {
   const practice = stage.parentElement;
+  shownId = helpedId = null;
   showProgress(practice);
   const pill = document.getElementById('progress');
   pill.replaceChildren(skillsPillLabel(settings.skills, BIGMUL_SKILLS, BIGMUL_LABELS)); pill.hidden = false;
@@ -1765,6 +1894,8 @@ function showBigMul(item, { stage, panel, ui, answer, classroom, settings }) {
       hint.hidden = !open;
       toggle.setAttribute('aria-expanded', String(open));
       toggle.textContent = open ? 'Verberg splitsing' : 'Toon splitsing';
+      helpedId = item.id;
+      panel.querySelector('.tt-answer-input')?.focus({ preventScroll: true }); // the learner types on
     });
   }
 
@@ -1772,7 +1903,7 @@ function showBigMul(item, { stage, panel, ui, answer, classroom, settings }) {
   if (classroom) {
     const reveal = document.createElement('button'); reveal.type = 'button'; reveal.className = 'sw-button tt-big';
     reveal.textContent = 'Toon antwoord';
-    reveal.addEventListener('click', () => answer(item.correct, reveal));
+    reveal.addEventListener('click', () => { shownId = item.id; answer(item.correct, reveal); });
     panel.append(reveal);
     return;
   }
@@ -1797,13 +1928,14 @@ const VARIANT_TAFELS_TOT_100 = {
   title: 'Tafels tot 100',
   eyebrow: 'Tafels tot 100',
   print: null,
-  intro: '<p class="tt-hint tt-mode-groot">Kies één of meer strategieën om uit het hoofd te vermenigvuldigen tot 100 × 100.</p>',
+  intro: '<p class="tt-hint tt-mode-groot">Kies hoe je wilt rekenen. Alles gaat uit het hoofd.</p>',
   choices: [
     { setting: 'skills', multiple: true, options: BIGMUL_SKILLS.map((s) => ({ value: s, label: BIGMUL_LABELS[s] })) },
   ],
   defaults: { skills: DEFAULT_BIGMUL_SKILLS, aantal: 8 },
   skills: BIGMUL_SKILLS,
   skillLabel: (s) => BIGMUL_LABELS[s],
+  masteredText: (s) => `Je kan dit uit het hoofd: ${BIGMUL_LABELS[s]}!`,
   makeItem(skill, level, rnd) {
     const pool = BIGMUL_POOLS[skill];
     const [a, b] = Array.isArray(pool[0]?.[0]) ? pick(pick(pool, rnd), rnd) : pick(pool, rnd);
@@ -1816,18 +1948,19 @@ const VARIANT_TAFELS_TOT_100 = {
     if (!BIGMUL_SKILLS.includes(skill)) return null;
     const a = Number(aStr), b = Number(bStr);
     if (!BIGMUL_POOL_SETS[skill]?.has(`${a},${b}`)) return null;
-    return { id, skill, a, b, correct: String(a * b), strategy: bigMulStrategy(a, b) };
+    return { id, skill, a, b, correct: String(a * b), strategy: bigMulStrategy(a, b, skill) };
   },
   show: showBigMul,
   assess(item, response) {
     const expected = item.a * item.b, given = parseResponse(response);
-    if (given === expected) return { correct: true, title: 'Helemaal goed!', explanation: '', read: true };
+    if (given === expected) return rightAnswer(item);
     const error = classifyBigMulError(item, given);
     return { correct: false, errorType: error.type, title: '', explanation: `<p>${explainBigMulMistake(item, given, error)}</p>` };
   },
   correctAnswer: (item) => item.correct,
   wrongAnswer: (item) => String(item.a * item.b + 1),
   endText(s) {
+    if (s.answered === 0) return '';
     const ids = [...new Set(s.wrongIds)];
     if (!ids.length) return '<p>Elke vermenigvuldiging in één keer raak!</p>';
     if (ids.length <= 4) {
@@ -1855,6 +1988,8 @@ const EXERCISE = {
   layout: 'eigen',
   // As in the first version: a wrong sum comes back once.
   retry: { max: 1 },
+  // There is one level, so three right answers in a row say too little.
+  masteredItems: 8,
   header: { progress: (n, max) => { seriesProgress = [n, max]; return `${n} / ${max}`; } },
   afterAnswer: afterSumAnswer,
   variants: {
@@ -2243,17 +2378,23 @@ async function loadRepeat() {
 }
 async function save() { await saveModel(); await swStore('repeat', [...new Set([...state.repeatLater, ...state.wrongIds])].slice(-20)); }
 // The message of the next answer, if it is correct and gives mastery (beheersing) of the skill (vaardigheid).
-function swMasteryMessages(skill) {
-  const m = skillModel(skill);
-  return m.level === N && m.streak + 1 >= MASTERED && !m.mastered ? [`Je beheerst ${EXERCISE.skillLabel?.(skill) ?? skill}!`] : [];
+function swMasteryMessages(item) {
+  const { skill } = item, m = skillModel(skill), ready = EXERCISE.masteredItems ? new Set([...(m.right ?? []), swKey(item)]).size >= EXERCISE.masteredItems : m.streak + 1 >= MASTERED;
+  return m.level === N && ready && !m.mastered ? [EXERCISE.masteredText?.(skill) ?? `Je beheerst ${EXERCISE.skillLabel?.(skill) ?? skill}!`] : [];
 }
-function updateModel(item, correct, firstAttempt) {
+function updateModel(item, correct, firstAttempt, helped) {
   if (!firstAttempt) return []; // retries do not steer the level
-  const m = skillModel(item.skill), messages = correct ? swMasteryMessages(item.skill) : [];
-  if (correct) {
+  const m = skillModel(item.skill), messages = correct && !helped ? swMasteryMessages(item) : [];
+  // masteredItems: the questions that the learner can do. A mistake takes the question away.
+  if (EXERCISE.masteredItems && !m.mastered) {
+    const key = swKey(item), right = (m.right ?? []).filter((k) => k !== key);
+    m.right = correct && !helped ? [...right, key] : right;
+  }
+  if (correct && helped) m.correct++;
+  else if (correct) {
     m.correct++; m.streak++; m.wrongStreak = 0;
     if (m.streak >= LEVEL_UP && m.level < N) { m.level++; m.streak = 0; }
-    if (messages.length) m.mastered = true;
+    if (messages.length) { m.mastered = true; delete m.right; }
   } else {
     m.wrong++; m.streak = 0; m.wrongStreak++; m.missed = [...new Set([...(m.missed ?? []), swLevelOf(item)])];
     if (m.wrongStreak >= LEVEL_DOWN && m.level > 1) { m.level--; m.wrongStreak = 0; }
@@ -3288,7 +3429,7 @@ async function swBuildWorksheetPdf(PDFLib, { title, subtitle = '', presetId = '2
 /* <<< PRINT-PDF */
 
 // ---------- Series ----------
-const state = { step: 0, shown: 0, retry: [], asked: new Map(), attempts: new Map(), firstTryCorrect: 0, points: 0, correctStreak: 0, wrongIds: [], history: [], afterExample: null, current: null, shownAt: 0, awaiting: false, choice: null, repeat: [], repeatLater: [], repeated: null, hintFor: null, hint: null, phase: null, answers: 0 };
+const state = { step: 0, shown: 0, retry: [], asked: new Map(), attempts: new Map(), firstTryCorrect: 0, points: 0, answered: 0, correctStreak: 0, wrongIds: [], history: [], afterExample: null, current: null, shownAt: 0, awaiting: false, choice: null, repeat: [], repeatLater: [], repeated: null, hintFor: null, hint: null, phase: null, answers: 0 };
 // Stream (stroom) and finality (finaliteit): the settings 'stroom' ('a' or 'b') and 'finaliteit' ('doorstroom', 'dubbel' or 'arbeidsmarkt') have
 // the option 'klas' ("Zoals de klas") in the manifest, as the first option and as the default. The engine turns that value into the value of the
 // class (sw.context.class), as llms.txt advises. The app never sees 'klas'. Without a value in the class (a guest, standalone, a mixed group, a
@@ -3476,7 +3617,8 @@ const swSpeaker = (text, label) => {
   b.addEventListener('click', () => swSpeak(text, SW_START_LANGUAGE));
   return b;
 };
-function swChoiceGroup(k) {
+// untouched: the app chose the parts, so the first tap of the learner (leerling) says what they want to practise.
+function swChoiceGroup(k, untouched) {
   const group = document.createElement('div'); group.className = 'choice-group'; group.setAttribute('role', 'group');
   const values = k.options.map((o) => o.value), tiles = new Map();
   const isOn = (value) => (k.multiple ? state.choice[k.setting].includes(value) : state.choice[k.setting] === value);
@@ -3489,7 +3631,8 @@ function swChoiceGroup(k) {
   };
   const tap = (value) => {
     if (!k.multiple) return choose(value);
-    if (isAll()) return choose([value]);
+    if (isAll() || (untouched && state.choice[k.setting].length > 1)) { untouched = false; return choose([value]); }
+    untouched = false;
     const list = values.filter((v) => (v === value ? !isOn(v) : isOn(v)));
     if (list.length) choose(list);
   };
@@ -3520,9 +3663,9 @@ function showStart() {
   $('startTitle').textContent = EXERCISE.title;
   $('startText').innerHTML = EXERCISE.intro;
   $('startPicture').innerHTML = EXERCISE.startPicture?.() ?? '';
-  const current = settings(); // with the choice of the previous series, if there was one
+  const current = settings(), untouched = !state.choice; // current has the choice of the previous series, if there was one
   state.choice = Object.fromEntries((EXERCISE.choices ?? []).map((k) => [k.setting, structuredClone(current[k.setting] ?? (k.multiple ? [] : null))]));
-  const wrap = $('startChoices'); wrap.replaceChildren(...(EXERCISE.choices ?? []).map(swChoiceGroup));
+  const wrap = $('startChoices'); wrap.replaceChildren(...(EXERCISE.choices ?? []).map((k) => swChoiceGroup(k, untouched)));
   // The speaker of the text. Only the setting 'voorlezen' gives each choice its own speaker, so otherwise this one reads the choices too.
   const choices = settings().voorlezen === true ? [] : (EXERCISE.choices ?? []).map((k) => `${k.label ?? 'Kies'} ${k.options.map((o) => o.label).join(', ')}.`);
   const spoken = [`${EXERCISE.title}.`, swPlain(EXERCISE.intro), ...choices].join(' ');
@@ -3538,7 +3681,7 @@ async function startSeries() {
   completed = false;
   model = await loadModel();
   await loadRepeat();
-  Object.assign(state, { step: 0, shown: 0, retry: [], asked: new Map(), attempts: new Map(), firstTryCorrect: 0, points: 0, correctStreak: 0, wrongIds: [], history: [], afterExample: null });
+  Object.assign(state, { step: 0, shown: 0, retry: [], asked: new Map(), attempts: new Map(), firstTryCorrect: 0, points: 0, answered: 0, correctStreak: 0, wrongIds: [], history: [], afterExample: null });
   if (SHOT && SHOT !== 'voorbeeld') for (const s of EXERCISE.skills) for (let n = 1; n <= N; n++) skillModel(s).seen.push(n); // test modes: no examples
   if (SHOT && SHOT_LEVEL) for (const s of EXERCISE.skills) skillModel(s).level = Math.min(N, SHOT_LEVEL);
   showScreen('practice');
@@ -3703,7 +3846,7 @@ function swReserveSpace(item, hint) {
   if (hint || tip) swHintBox(hint || tip, true, slot);
   // The second chance keeps the message from when the question showed. The first mistake changed the model, but the space stays that of
   // the question.
-  if (!hint || state.reserved?.item !== item) state.reserved = { item, messages: swMasteryMessages(item.skill) };
+  if (!hint || state.reserved?.item !== item) state.reserved = { item, messages: swMasteryMessages(item) };
   slot.append(swFeedbackBox(assessment, false, [], false, true));
   // A correct answer with an explanation (EXERCISE.afterCorrect, verdict.read, or the classroom) can be heavier than the feedback for a mistake.
   try {
@@ -3744,15 +3887,16 @@ async function handleAnswer(item, response, el) {
   state.hintFor = null;
   const exploring = Boolean(state.explore); // the teacher explores: nothing to Schoolwijs, the model stays
   let attempt = exploring ? 1 : state.attempts.get(item.id) ?? 0, messages = [];
+  const shown = assessment.shown === true; // the teacher (leerkracht) showed the answer: nobody answered
   if (!withHint && !exploring) {
     attempt++; state.attempts.set(item.id, attempt);
     state.step++; state.history.push(item.skill);
-    if (correct) { state.points++; state.correctStreak++; if (attempt === 1) state.firstTryCorrect++; }
-    else {
+    if (correct && !shown) { state.points++; state.correctStreak++; if (attempt === 1) state.firstTryCorrect++; }
+    else if (!shown) {
       state.correctStreak = 0; state.wrongIds.push(item.id);
       if (attempt <= retryMax()) state.retry.push({ item, dueAt: state.step + RETRY_AFTER });
     }
-    messages = updateModel(item, correct, attempt === 1);
+    if (!shown) { state.answered++; messages = updateModel(item, correct, attempt === 1, assessment.helped); }
   }
   // First alone, then a hint, then the explanation: at a first wrong attempt, the app shows a hint (if it has one).
   let hint = null;
@@ -3774,7 +3918,7 @@ async function handleAnswer(item, response, el) {
     if (advance) swAdvance(messages.length ? SW_WAIT_MESSAGE : SW_WAIT_CORRECT);
   }
   if (exploring) return;
-  reportAnswer({ item: item.id, skills: [item.skill], correct: correct, score: assessment.score, response: response, expected: EXERCISE.correctAnswer(item), errorType: correct ? undefined : (assessment.errorType ?? 'andere'), hints: withHint ? 1 : undefined, ms: time });
+  if (!shown) reportAnswer({ item: item.id, skills: [item.skill], correct: correct, score: assessment.score, response: response, expected: EXERCISE.correctAnswer(item), errorType: correct ? undefined : (assessment.errorType ?? 'andere'), hints: withHint || assessment.helped ? 1 : undefined, ms: time });
   sw.progress(state.step - (state.hintFor ? 1 : 0), questionCount()); // at the hint, the question is not finished
   for (const m of EXERCISE.milestones ?? []) if (m.check(stats())) reportMilestone(m.id);
   save();
@@ -3795,7 +3939,7 @@ function swReadExplanation(item, assessment) {
 }
 
 function stats() {
-  return { done: state.shown >= questionCount(), model, correctStreak: state.correctStreak, firstTryCorrect: state.firstTryCorrect, count: questionCount(), wrongIds: state.wrongIds, settings: settings() };
+  return { done: state.shown >= questionCount(), answered: state.answered, model, correctStreak: state.correctStreak, firstTryCorrect: state.firstTryCorrect, count: questionCount(), wrongIds: state.wrongIds, settings: settings() };
 }
 
 // After the last answer, the stage no longer reacts, until the next question (not at the hint: the second chance still comes).
@@ -3950,7 +4094,7 @@ async function finish() {
   // Without Schoolwijs, and in a live session (live sessie), no result card comes. The learner then reads everything here.
   const hasCard = ctx.mode !== 'standalone' && !sw.live;
   if (hasCard) swShowEnd(); else swShowEnd({ score, max, endText, skills });
-  const isSaved = await reportDone({ score, max, text: swCardText(endText), skills: skills.map(swCardSkill), color: swCardColor() });
+  const isSaved = await reportDone({ ...(state.answered ? { score, max } : {}), text: swCardText(endText), skills: skills.map(swCardSkill), color: swCardColor() });
   if (!hasCard) return;
   if (!isSaved) {
     swShowEnd({ score, max, endText, skills });

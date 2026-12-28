@@ -41,9 +41,9 @@ test('tafeltrainer generates balanced, exact-count drill cards and handles small
   const byTable = new Map();
   const keys = new Set();
   for (const it of items) {
-    const { a } = evalCard(it);
-    assert.ok([2, 3, 4, 5].includes(a));
-    byTable.set(a, (byTable.get(a) ?? 0) + 1);
+    const { b } = evalCard(it);
+    assert.ok([2, 3, 4, 5].includes(b));
+    byTable.set(b, (byTable.get(b) ?? 0) + 1);
     keys.add(it.key);
   }
   assert.equal(keys.size, 40, 'all 40 cards should be unique for 4 tables');
@@ -53,8 +53,8 @@ test('tafeltrainer generates balanced, exact-count drill cards and handles small
   const single = v.print.makeItems({ skills: ['tafel-7'] }, { count: 45, kind: 'cards', rnd: seeded(7) });
   assert.equal(single.length, 45);
   for (let i = 0; i < single.length; i++) {
-    const { a } = evalCard(single[i]);
-    assert.equal(a, 7);
+    const { b } = evalCard(single[i]);
+    assert.equal(b, 7);
     if (i > 0) assert.notEqual(single[i].key, single[i - 1].key, 'no adjacent duplicates');
   }
 });

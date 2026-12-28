@@ -5,7 +5,7 @@ Hoofdrekenen in korte reeksen, zonder tijdsdruk, van het 1ste leerjaar tot de 3d
 1. **Tafeltrainer** (`tafeltrainer`) — maaltafels van 1 tot 10 (2de–4de leerjaar, `lo:l4-2-2-17`)
 2. **Deeltafels** (`deeltafels`) — deeltafels van 1 tot 10 met altijd een geheel getal als uitkomst (2de–4de leerjaar, `lo:l4-2-2-17`)
 3. **Plus en min tot 20** (`plus-en-min-tot-20`) — optellen en aftrekken tot 5, tot 10 en tot 20 zonder en met brug (1ste–2de leerjaar, `lo:l4-2-2-16`)
-4. **Plus en min tot 100** (`plus-en-min-tot-100`) — tientallen naar analogie met tot 20 (`lo:l4-2-2-22`) en optellen/aftrekken tot 100 zonder brug, brug met eenheden en brug met T en E (2de–3de leerjaar, `lo:l4-2-2-18`)
+4. **Plus en min tot 100** (`plus-en-min-tot-100`) — tientallen naar analogie met tot 20 (`lo:l4-2-2-22`) en optellen/aftrekken tot 100 zonder brug, brug met een klein getal (`58 + 7`) en brug met een groot getal (`36 + 17`) (2de–3de leerjaar, `lo:l4-2-2-18`)
 5. **Tafels tot 100** (`tafels-tot-100`) — uit het hoofd vermenigvuldigen tot 100 × 100 (bv. `99 × 53`, `48 × 52`, `87 × 64`) met een aangepaste secundaire lay-out, splitsingshulp en 4-cijferig klavier (3de–6de middelbaar, `so2:doorstroom-sc6-06-03`, `so2:dubbele-sc6-06-03`)
 
 ![De Tafeltrainer op een Chromebook](screenshot.png)
@@ -16,15 +16,17 @@ levert de leerstof, de uitleg bij fouten en het uiterlijk: een rustige kaart ove
 
 ## Zo oefent een leerling
 
-1. **Kies wat je oefent**: tik op één of meer tafels of reeksen (en bij plus en min eventueel alleen `+`, alleen `−` of `+ en −`) en druk op *Start mijn reeks*. De leerkracht kan de keuze en het aantal vragen ook vooraf vastleggen bij het toewijzen.
+1. **Kies wat je oefent**: tik op één of meer tafels of onderdelen (en bij plus en min op *Plus*, *Min* of *Allebei*) en druk op *Start mijn reeks*. De leerkracht kan de keuze en het aantal vragen ook vooraf vastleggen bij het toewijzen.
 2. **Beantwoord de som.** De som staat groot in beeld. De leerling typt het antwoord op het toetsenbord van de app, of op een gewoon toetsenbord, en drukt op *Controleer*.
-3. **Meteen feedback.** Is het antwoord juist, dan staat er *Helemaal goed!*. Is het fout, dan volgt een vriendelijke, concrete uitleg (bv. de buurtafel, het verband met de maaltafel, de analogie bij tientallen of het splitsen van het tweede getal bij een brug). Een foute som komt na drie andere vragen één keer terug, in de plaats van een nieuwe som, en vroeg in de volgende reeks. Een reeks heeft dus altijd evenveel vragen als je koos.
+3. **Meteen feedback.** Is het antwoord juist, dan staat er *Helemaal goed!*. Is het fout, dan volgt een vriendelijke, concrete uitleg (bv. de buurtafel, het verband met de maaltafel of de analogie bij tientallen). Bij plus en min staat er een tekening bij: stippen in tienvakken tot 20, en twee beentjes onder het tweede getal bij een brug tot 100. De eerste som met een brug begint met een voorbeeld. Een foute som komt na drie andere vragen één keer terug, in de plaats van een nieuwe som, en vroeg in de volgende reeks. Een reeks heeft dus altijd evenveel vragen als je koos.
 4. **Resultaat**: de score en de sommen om nog eens te oefenen.
 
-Een vaardigheid is beheerst na drie juiste antwoorden op rij.
+In de tafel van 4 staat de 4 achteraan: `1 × 4`, `2 × 4`, `3 × 4`.
+
+Een vaardigheid is beheerst na drie juiste antwoorden op rij, met minstens acht verschillende sommen juist. Opende de leerling *Toon splitsing*, dan telt het antwoord daar niet voor mee.
 
 Op het digibord (modus `classroom`) staat de som nog groter. De leerkracht toont het antwoord met *Toon antwoord* en gaat
-met *Volgende* naar de volgende som.
+met *Volgende* naar de volgende som. Een getoond antwoord telt niet als antwoord van de klas.
 Een leerkracht die de app probeert, kan met **Verkennen** een vaardigheid en een scherm kiezen.
 
 De vier lagere-schoolvarianten (`tafeltrainer`, `deeltafels`, `plus-en-min-tot-20` en `plus-en-min-tot-100`) ondersteunen ook afdrukken op papier:

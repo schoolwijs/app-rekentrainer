@@ -19,7 +19,7 @@ test('a wrong answer has an error type and an explanation at once, without a tip
   const verdict = EXERCISE.assess(item('7x3'), '24');
   assert.equal(verdict.correct, false);
   assert.equal(verdict.errorType, 'buurtafel');
-  assert.match(verdict.explanation, /de buurtafel/);
+  assert.match(verdict.explanation, /uit de tafel van 8/);
   assert.equal(verdict.hint, undefined);
 });
 

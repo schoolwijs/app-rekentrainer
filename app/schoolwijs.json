@@ -409,7 +409,7 @@
       "settings": {
         "skills": {
           "type": "multi",
-          "label": "Welke reeksen?",
+          "label": "Welke onderdelen?",
           "options": [
             {
               "value": "tot-5",
@@ -462,8 +462,8 @@
         },
         "voorlezen": {
           "type": "boolean",
-          "label": "Vragen voorlezen",
-          "default": false
+          "label": "Voorlezen",
+          "default": true
         }
       }
     },
@@ -491,19 +491,19 @@
           ]
         },
         "tot-100-zonder-brug": {
-          "label": "Tot 100 zonder brug",
+          "label": "Zonder brug",
           "goals": [
             "lo:l4-2-2-18"
           ]
         },
         "tot-100-brug-e": {
-          "label": "Brug met eenheden",
+          "label": "Brug met een klein getal",
           "goals": [
             "lo:l4-2-2-18"
           ]
         },
         "tot-100-brug-te": {
-          "label": "Brug met TE",
+          "label": "Brug met een groot getal",
           "goals": [
             "lo:l4-2-2-18"
           ]
@@ -525,7 +525,7 @@
       "settings": {
         "skills": {
           "type": "multi",
-          "label": "Welke reeksen?",
+          "label": "Welke onderdelen?",
           "options": [
             {
               "value": "tientallen",
@@ -533,15 +533,15 @@
             },
             {
               "value": "tot-100-zonder-brug",
-              "label": "Tot 100 zonder brug"
+              "label": "Zonder brug"
             },
             {
               "value": "tot-100-brug-e",
-              "label": "Brug met eenheden"
+              "label": "Brug met een klein getal"
             },
             {
               "value": "tot-100-brug-te",
-              "label": "Brug met TE"
+              "label": "Brug met een groot getal"
             }
           ],
           "default": [
@@ -640,7 +640,7 @@
       "settings": {
         "skills": {
           "type": "multi",
-          "label": "Welke reeksen?",
+          "label": "Welke onderdelen?",
           "options": [
             {
               "value": "handige-factoren",
