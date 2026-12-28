@@ -11,6 +11,7 @@
 <script src="./check/sheet.js"></script>
 <script src="./check/scan.js"></script>
 <script src="./check/digit-model.js"></script>
+<script src="./check/camera.js"></script>
 <script src="./check/ui.js"></script>
 <style>
 /* ============================================================================
@@ -806,6 +807,10 @@ main.app:has(.tt-mode-groot) { --app-accent: var(--sw-deep); }
 .tt-check-answer.is-good span { color: var(--good); }
 .tt-check-answer.is-wrong { border-color: var(--wrong); background: var(--wrong-soft); }
 .tt-check-answer.is-wrong span { color: var(--wrong); }
+.tt-check > .tt-check-camera { position: fixed; inset: 0; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: .8rem; padding: 1rem; background: #111; color: #fff; }
+.tt-check-camera video { flex: 1; min-height: 0; width: 100%; object-fit: contain; border: 4px solid transparent; border-radius: 14px; }
+.tt-check-camera.is-taken video { border-color: #6fd08c; }
+.tt-check-camera p { font: 800 1.15rem/1.3 var(--app-font-header); text-align: center; min-height: 3rem; }
 .tt-check-sheets { display: flex; flex-direction: column; gap: .8rem; }
 .tt-check-sheets > li { display: flex; flex-direction: column; gap: .4rem; padding-top: .8rem; border-top: 1px solid var(--app-border); }
 .tt-check-sheets > li > canvas { width: min(100%, 22rem); }

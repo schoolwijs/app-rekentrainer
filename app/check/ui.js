@@ -24,7 +24,7 @@
   const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
   const newSeed = () => crypto.getRandomValues(new Uint32Array(1))[0] >>> 8;
 
-  let dialog = null, app = null, scores = {}, tab = 'print', kind = 'worksheet', isPersonal = true, choices = {}, sheets = [], busy = '', messages = [];
+  let dialog = null, app = null, scores = {}, tab = 'print', kind = 'worksheet', isPersonal = true, choices = {}, sheets = [], isCameraOff = false, busy = '', messages = [];
 
   // ---------- Print ----------
   const people = () => app.classmates ?? [];
@@ -182,6 +182,26 @@
     return { error: 'photo' };
   }
 
+  /** What the camera shows after it took a sheet. */
+  function takeSheet(image) {
+    const problem = add(read(image));
+    if (problem && problem !== 'who' && problem !== 'twice') return ERRORS[problem];
+    const sheet = sheets[sheets.length - 1], right = sheet.answers.filter(isRight).length, open = sheet.answers.filter(isOpen).length;
+    return `${nameOf(sheet.learner) || 'Blad gelezen'}: ${right} van ${sheet.answers.length} juist${open ? `, ${open} te bekijken` : ''}. Neem het volgende blad.`;
+  }
+
+  async function useCamera() {
+    messages = [];
+    try {
+      await globalThis.CheckCamera.run(dialog, takeSheet);
+    } catch (e) {
+      console.warn('camera', e);
+      isCameraOff = true;
+      messages = ['De camera kan hier niet open. Neem een foto van elk blad.'];
+    }
+    draw();
+  }
+
   async function check(files) {
     messages = [];
     for (const [i, file] of files.entries()) {
@@ -300,10 +320,11 @@
   }
 
   function checkPanel() {
+    const hasCamera = globalThis.CheckCamera.isPossible() && !isCameraOff;
     const photos = el('div', { className: 'tt-check-actions' },
-      photoButton('Neem een foto', { capture: true }, 'sw-button'),
+      hasCamera ? button('Scan de bladen', useCamera) : photoButton('Neem een foto', { capture: true }, 'sw-button'),
       photoButton('Kies foto’s', { multiple: true }, 'sw-button sw-button--secondary'));
-    const scan = el('section', { className: 'sw-card' }, photos, el('p', { textContent: 'Neem van elk invulblad één foto. De foto’s blijven op dit toestel.' }), status());
+    const scan = el('section', { className: 'sw-card' }, photos, el('p', { textContent: hasCamera ? 'Hou elk invulblad even stil voor je camera. De beelden blijven op dit toestel.' : 'Neem van elk invulblad één foto. De foto’s blijven op dit toestel.' }), status());
     if (!sheets.length) return [scan];
     return [scan, ...openAnswers(), el('section', { className: 'sw-card' }, el('h2', { textContent: plural(sheets.length, 'blad verbeterd', 'bladen verbeterd') }), el('ul', { className: 'tt-check-sheets' }, ...sheets.map(sheetCard))), ...savePanel()];
   }

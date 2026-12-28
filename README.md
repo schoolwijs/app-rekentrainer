@@ -43,7 +43,7 @@ De vier lagere-schoolvarianten hebben een leerkrachtkant (`teacher` in het manif
 
 **Verbeteren.** Dat doe je met je gsm:
 
-1. **Neem van elk invulblad één foto.** De app zoekt de vier zwarte blokjes, leest de code onderaan en leest het cijfer in elk vakje.
+1. **Tik op *Scan de bladen*.** Hou elk invulblad even stil voor de camera. De app zoekt de vier zwarte blokjes, leest de code onderaan en leest het cijfer in elk vakje. Krijgt de app geen camera, dan neem je van elk blad een foto.
 2. **Tik op wat fout is.** De app toont enkel wat ze niet zeker weet: links wat de leerling schreef, rechts het juiste antwoord. Tik daarna op *De rest is juist*. Elk antwoord blijft staan met een groen of rood kader, en je kunt het nog veranderen. Dat geldt ook voor wat de app zelf fout rekende.
 3. **Tik op *Zet in Resultaten*.** Pas dan gaan de antwoorden naar Schoolwijs, per som en per leerling. Hetzelfde blad telt één keer. Een som die niet is ingevuld, telt niet mee. Een leerling krijgt er geen XP voor.
 
@@ -55,7 +55,7 @@ Zo werkt het:
 - **De app beslist niet met AI of een antwoord juist is.** Een klein model leest de cijfers. Daarna vergelijkt de app het getal met de uitkomst.
 - **De code bevat geen naam.** Ze bevat de keuzes, de moeilijke sommen, een toevalsgetal en een getal van 20 bits dat enkel de app van die klas aan een leerling kan koppelen. Daarmee maakt de app dezelfde oefeningen opnieuw. Maakt een nieuwe versie andere oefeningen, dan weigert ze het oude blad.
 - **Een klasnummer op een blad zonder naam leest de app ook.** Je ziet het nummer naast de naam, en je kunt een andere leerling kiezen.
-- **De app gebruikt de camera-knop van de browser** (`<input type="file" capture>`). Het toestel beslist zelf of het dan meteen de camera opent. Een app in Schoolwijs krijgt zelf geen toegang tot de camera.
+- **Live scannen werkt nog niet in Schoolwijs.** Een app draait er in een afgeschermd venster (`sandbox` zonder `allow-same-origin`), en daar weigert Chrome de camera. Schoolwijs moet het camerabeeld dus zelf tonen en doorgeven. Tot dan toont de app *Neem een foto* (`<input type="file" capture>`). Het toestel beslist zelf of het dan meteen de camera opent.
 - **De resultaten van de klas** komen van `sw.evidence.ofClass()` en gaan terug met `sw.evidence.record()`. Daarvoor staat `results` in `uses`. Dat werkt enkel in de Schoolwijs-bibliotheek.
 
 ## Op Schoolwijs
@@ -99,6 +99,7 @@ app/check/personal.js         kiest de sommen per leerling en maakt antwoorden v
 app/check/sheet.js            het verbeterblad: de plaats van alles, de code en de PDF
 app/check/scan.js             leest een foto: de pagina, de code en de vakjes
 app/check/digit-model.js      het model dat één cijfer leest (gemaakt door tools/digit-model/)
+app/check/camera.js           leest een stapel bladen met de camera
 app/check/ui.js               het scherm voor de leerkracht
 app/cover.svg                 cover voor Tafeltrainer
 app/cover-deeltafels.svg      cover voor Deeltafels
