@@ -795,7 +795,11 @@ main.app:has(.tt-mode-groot) { --app-accent: var(--sw-deep); }
 .tt-check canvas { display: block; height: auto; border: 1px solid var(--app-border); border-radius: 8px; }
 .tt-check-list { display: flex; flex-direction: column; gap: .5rem; }
 .tt-check-list > li { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
-.tt-check-list canvas { width: 6.6rem; }
+.tt-check-list canvas { width: 6.6rem; border: 3px solid var(--app-border); }
+.tt-check canvas.is-good { border-color: var(--good); }
+.tt-check canvas.is-wrong { border-color: var(--wrong); }
+.tt-check-verdict .is-good[aria-pressed='true'] { border-color: var(--good); background: var(--good-soft); color: #24693f; }
+.tt-check-verdict .is-wrong[aria-pressed='true'] { border-color: var(--wrong); background: var(--wrong-soft); color: var(--wrong); }
 .tt-check-verdict { display: flex; gap: .35rem; }
 .tt-check-verdict .sw-tile { min-height: 2.75rem; padding: .35rem .6rem; font-size: .95rem; }
 .tt-check-sum { flex: 1 1 5.4rem; display: flex; flex-direction: column; font-variant-numeric: tabular-nums; }

@@ -170,6 +170,7 @@
     const isNamed = result.sheet.learnerRef !== 0;
     if (same >= 0 && isNamed && sheets[same].isSaved) return 'saved';
     if (same >= 0 && isNamed) sheets.splice(same, 1);
+    for (const answer of result.answers) answer.read = answer.verdict; // what the app thought, so an answer keeps its place when the teacher decides
     sheets.push({ ...result, learner: same >= 0 && !isNamed ? '' : learner });
     if (same < 0) return null;
     return isNamed ? 'twice' : 'who';
@@ -226,18 +227,32 @@
     return el('label', { className }, label, input);
   };
 
-  function answerRow(answer, ...buttons) {
+  /** One answer, with a green or a red frame. The teacher can change it until the sheet is in Resultaten. */
+  function answerRow(answer, { isSaved }) {
+    const crop = picture(answer.crop, `Wat er staat bij ${answer.prompt}`), isWrong = answer.verdict === 'wrong' || answer.verdict === 'marked';
+    if (isRight(answer) || isWrong) crop.classList.add(isRight(answer) ? 'is-good' : 'is-wrong');
+    const choice = (label, isChosen, verdict) => {
+      const node = button(label, judge(answer, verdict), `sw-tile ${verdict === 'right' ? 'is-good' : 'is-wrong'}`);
+      node.setAttribute('aria-pressed', String(isChosen));
+      return node;
+    };
+    // "Fout" brings back what the app read, so Resultaten keeps the number that the learner wrote.
+    const buttons = isSaved ? [] : [
+      choice('Juist', isRight(answer), 'right'),
+      choice('Fout', isWrong, answer.read === 'wrong' ? 'wrong' : 'marked'),
+    ];
     const text = el('div', { className: 'tt-check-sum' }, el('strong', { textContent: `${answer.prompt} ${answer.expected}` }));
-    if (answer.verdict === 'wrong') text.append(el('span', { textContent: `Gelezen: ${answer.text}` }));
-    if (answer.verdict === 'empty') text.append(el('span', { textContent: 'Niet ingevuld' }));
-    return el('li', {}, picture(answer.crop, `Wat er staat bij ${answer.prompt}`), text, el('div', { className: 'tt-check-verdict' }, ...buttons));
+    if (answer.read === 'wrong') text.append(el('span', { textContent: `Gelezen: ${answer.text}` }));
+    if (answer.read === 'empty') text.append(el('span', { textContent: 'Niet ingevuld' }));
+    return el('li', {}, crop, text, el('div', { className: 'tt-check-verdict' }, ...buttons));
   }
 
   function openAnswers() {
-    const open = sheets.flatMap((s) => s.answers).filter(isOpen);
-    if (!open.length) return [];
-    const rows = open.map((a) => answerRow(a, button('Juist', judge(a, 'right'), 'sw-tile'), button('Fout', judge(a, 'marked'), 'sw-tile')));
-    return [el('section', { className: 'sw-card' }, el('h2', { textContent: `Kijk jij even? (${open.length})` }), el('p', { textContent: 'Deze antwoorden zijn niet duidelijk genoeg. Het juiste antwoord staat ernaast.' }), el('ul', { className: 'tt-check-list' }, ...rows))];
+    const waiting = sheets.filter((s) => !s.isSaved).reverse(); // the newest photo first
+    const rows = waiting.flatMap((s) => s.answers.filter((a) => a.read === 'unsure').map((a) => answerRow(a, s)));
+    if (!rows.length) return [];
+    const open = waiting.flatMap((s) => s.answers).filter(isOpen).length;
+    return [el('section', { className: 'sw-card' }, el('h2', { textContent: open ? `Kijk jij even? (nog ${open})` : 'Alles is bekeken' }), el('p', { textContent: 'Deze antwoorden kon de app niet goed lezen. Het juiste antwoord staat ernaast.' }), el('ul', { className: 'tt-check-list' }, ...rows))];
   }
 
   const nameOf = (id) => {
@@ -258,13 +273,13 @@
 
   function sheetCard(sheet, i) {
     const right = sheet.answers.filter(isRight).length, open = sheet.answers.filter(isOpen).length;
-    const wrong = sheet.answers.filter((a) => !isRight(a) && !isOpen(a));
+    const wrong = sheet.answers.filter((a) => !isRight(a) && !isOpen(a)).length;
+    const shown = sheet.answers.filter((a) => a.read === 'wrong' || a.read === 'empty' || a.verdict === 'marked');
     const card = el('li', {}, ...owner(sheet, i),
       el('p', { className: 'tt-check-score' }, el('strong', { textContent: `${right} van ${sheet.answers.length} juist` }), open ? ` · nog ${open} te bekijken` : '', sheet.isSaved ? ` · ${sheet.wasThere ? 'stond al' : 'staat'} in Resultaten` : ''));
-    if (wrong.length) {
-      const change = (a) => (sheet.isSaved ? [] : [button('Toch juist', judge(a, 'right'), 'sw-tile')]);
-      const details = el('details', { open: sheet.unfolded ?? false }, el('summary', { textContent: `${wrong.length} fout of niet ingevuld` }),
-        el('ul', { className: 'tt-check-list' }, ...wrong.map((a) => answerRow(a, ...change(a)))));
+    if (shown.length) {
+      const details = el('details', { open: sheet.unfolded ?? false }, el('summary', { textContent: `${wrong} fout of niet ingevuld` }),
+        el('ul', { className: 'tt-check-list' }, ...shown.map((a) => answerRow(a, sheet))));
       details.ontoggle = () => { sheet.unfolded = details.open; };
       card.append(details);
     }
@@ -299,13 +314,14 @@
       node.setAttribute('aria-pressed', String(tab === value));
       return node;
     }));
-    const place = dialog.scrollTop, focus = document.activeElement?.textContent;
+    const place = dialog.scrollTop, focus = document.activeElement, position = [...dialog.querySelectorAll('button')].indexOf(focus);
     dialog.replaceChildren(el('h1', { id: 'checkTitle', className: 'sw-title', textContent: 'Oefen op papier' }), tabs, ...(tab === 'print' ? printPanel() : checkPanel()));
     dialog.toggleAttribute('data-busy', Boolean(busy));
     if (busy) for (const control of dialog.querySelectorAll('button, input, select')) control.disabled = true;
     dialog.scrollTop = place;
     // The new button takes over from the one that had the focus, for a teacher with a keyboard.
-    if (focus) [...dialog.querySelectorAll('button')].find((b) => b.textContent === focus)?.focus({ preventScroll: true });
+    const buttons = [...dialog.querySelectorAll('button')], isSame = (b) => b?.textContent === focus.textContent;
+    if (position >= 0) (isSame(buttons[position]) ? buttons[position] : buttons.find(isSame))?.focus({ preventScroll: true });
   }
 
   /** The sums that the class already practises, or the usual choice of the app. */
