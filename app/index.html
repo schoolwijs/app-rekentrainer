@@ -796,10 +796,11 @@ main.app:has(.tt-mode-groot) { --app-accent: var(--sw-deep); }
 .tt-check canvas { display: block; height: auto; border: 1px solid var(--app-border); border-radius: 8px; }
 .tt-check-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: .5rem; }
 /* A digit in a box is about 8 mm high and the crop 17 mm, so with this font the printed digit is as high as the written one. */
-.tt-check-answer { display: flex; align-items: center; gap: .8rem; width: 100%; padding: .3rem .7rem .3rem .3rem; border: 3px solid var(--app-border); border-radius: 14px; background: var(--sw-surface); color: inherit; cursor: pointer; text-align: left; }
+.tt-check-answer { display: flex; align-items: center; gap: 1.1rem; width: 100%; padding: .3rem .7rem .3rem .3rem; border: 3px solid var(--app-border); border-radius: 14px; background: var(--sw-surface); color: inherit; cursor: pointer; text-align: left; }
 .tt-check-answer:disabled { cursor: default; }
 .tt-check-answer:focus-visible { outline: 3px solid var(--sw-gold); outline-offset: 2px; }
-.tt-check-answer canvas { width: auto; height: 4.4rem; border: 0; }
+/* A picture with a correction beside the boxes is wider, so on a phone it becomes smaller. */
+.tt-check-answer canvas { flex: 0 1 auto; min-width: 0; width: auto; height: 4.4rem; border: 0; object-fit: contain; object-position: left; }
 .tt-check-answer strong { flex: 1; font: 700 2.9rem/1 var(--app-font); font-variant-numeric: tabular-nums; }
 .tt-check-answer small { display: block; margin-bottom: .1rem; color: var(--app-muted); font: 400 1rem/1.1 var(--app-font); }
 .tt-check-answer span { width: 1.6rem; font: 800 1.7rem/1 var(--app-font-header); text-align: center; }

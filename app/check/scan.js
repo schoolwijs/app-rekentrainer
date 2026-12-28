@@ -9,6 +9,8 @@
   const SEARCH = 2.4; // mm: paper that is not flat moves a box about this much
   const EDGE = 0.65; // mm: what is left out along the line of a box
   const FAINT = 0.13; // contrast below this is an empty box
+  const BESIDE = 20; // mm: what the app looks at to the right of the boxes, up to the next column or the margin
+  const INK_BESIDE = 0.3; // the contrast of ink there
   const SIDE = [3, 7]; // pixels from the line of a box, where the model leaves out what is there
   const DARK_SIDE = 0.25; // a line of the sheet stays below this contrast there, and a digit does not
   const UNEVEN_SIDE = 0.1; // a line is as dark along the whole side of a box, and a digit is shorter
@@ -170,8 +172,9 @@
     return null;
   }
 
+  /** The brightness of a part of the page. In bytes, because a whole class has about a thousand of them. */
   function crop(img, map, r) {
-    const w = Math.round(r.w * CROP), h = Math.round(r.h * CROP), data = new Float32Array(w * h);
+    const w = Math.round(r.w * CROP), h = Math.round(r.h * CROP), data = new Uint8ClampedArray(w * h);
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
       const [u, v] = map(r.x + (x + 0.5) / CROP, r.y + (y + 0.5) / CROP);
       data[y * w + x] = sample(img, u, v);
@@ -277,6 +280,27 @@
     return { text, verdict: isSame ? 'right' : 'wrong' };
   }
 
+  /** The last column with ink beside the boxes, from column `from`, or -1. */
+  function lastInk({ data, w, h }, from, pad) {
+    for (let x = w - 1; x >= from; x--) {
+      const column = Array.from({ length: h - 2 * pad }, (_, y) => data[(y + pad) * w + x]), paper = part(column, 0.5);
+      if (column.filter((v) => v < paper * (1 - INK_BESIDE)).length >= CROP / 2) return x;
+    }
+    return -1;
+  }
+
+  const narrow = ({ data, w, h }, width) => ({ data: Uint8ClampedArray.from({ length: width * h }, (_, i) => data[Math.floor(i / width) * w + (i % width)]), w: width, h });
+
+  /** One answer, and what the teacher (leerkracht) sees of it. That has a correction beside the boxes too, as the text on the sheet asks. */
+  function checkAnswer(img, map, item, i, boxes, model) {
+    const r = Sheet.answerRect(i, boxes), pad = 3;
+    const area = crop(img, map, { x: r.x - pad, y: r.y - pad, w: r.w + pad + BESIDE, h: r.h + 2 * pad });
+    const end = Math.round((r.w + 2 * pad) * CROP), last = lastInk(area, end - CROP, pad * CROP);
+    const found = judge(area, boxes, pad * CROP, item.back, model);
+    const verdict = last >= 0 && found.verdict !== 'right' ? 'unsure' : found.verdict;
+    return { key: item.key, prompt: item.worksheet, expected: item.back, ...found, verdict, crop: narrow(area, Math.min(area.w, Math.max(end, last + 2 * CROP))) };
+  }
+
   /** The class number (klasnummer) in the two boxes at the top, or null when it is not clear. The teacher (leerkracht) sees who it is. */
   function readNumber(img, map, model) {
     const { NUMBER } = Sheet, pad = 3;
@@ -296,11 +320,7 @@
     if (!page) return { error: 'no-page' };
     const { sheet, error } = Sheet.openSheet(page.bits, variantId, exercise);
     if (error) return { error };
-    const answers = sheet.items.map((item, i) => {
-      const r = Sheet.answerRect(i, sheet.boxes), pad = 3;
-      const area = crop(img, page.map, { x: r.x - pad, y: r.y - pad, w: r.w + 2 * pad, h: r.h + 2 * pad });
-      return { key: item.key, prompt: item.worksheet, expected: item.back, ...judge(area, sheet.boxes, pad * CROP, item.back, model), crop: area };
-    });
+    const answers = sheet.items.map((item, i) => checkAnswer(img, page.map, item, i, sheet.boxes, model));
     return { sheet, name: crop(img, page.map, Sheet.NAME), number: sheet.learnerRef ? null : readNumber(img, page.map, model), answers };
   }
 

@@ -44,7 +44,7 @@ De vier lagere-schoolvarianten hebben een leerkrachtkant (`teacher` in het manif
 **Verbeteren.** Dat doe je met je gsm:
 
 1. **Tik op *Scan de bladen*.** Hou elk invulblad even stil voor de camera. De app zoekt de vier zwarte blokjes, leest de code onderaan en leest het cijfer in elk vakje. Krijgt de app geen camera, dan neem je van elk blad een foto.
-2. **Tik op wat fout is.** De app toont enkel wat ze niet zeker weet: links wat de leerling schreef, rechts het juiste antwoord. Tik daarna op *De rest is juist*. Elk antwoord blijft staan met een groen of rood kader, en je kunt het nog veranderen. Dat geldt ook voor wat de app zelf fout rekende.
+2. **Tik op wat fout is.** De app toont enkel wat ze niet zeker weet: links wat de leerling schreef, rechts het juiste antwoord. Een verbetering naast de vakjes staat ook op het beeld. Tik daarna op *De rest is juist*. Elk antwoord blijft staan met een groen of rood kader, en je kunt het nog veranderen. Dat geldt ook voor wat de app zelf fout rekende.
 3. **Tik op *Zet in Resultaten*.** Pas dan gaan de antwoorden naar Schoolwijs, per som en per leerling. Hetzelfde blad telt één keer. Een som die niet is ingevuld, telt niet mee. Een leerling krijgt er geen XP voor.
 
 Drilkaartjes verbeter je niet met een foto.

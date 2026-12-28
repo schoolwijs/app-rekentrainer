@@ -18,8 +18,8 @@ const STROKES = {
   4: [[0.6, 0], [0.08, 0.65], [0.95, 0.65], [0.7, 0.65], [0.7, 0.35], [0.7, 1]],
 };
 
-/** A photo of a sheet: `write(answer, index)` gives the text in the boxes, and `shift(index, box)` how far a digit is to the right, in mm. `corners` are the pixels of the corner marks. */
-function photo(sheet, { write = () => '', shift = () => 0, corners = [[90, 80], [1010, 110], [1040, 1480], [60, 1450]], table = 60, light = () => 1, hide = -1 } = {}) {
+/** A photo of a sheet: `write(answer, index)` gives the text in the boxes, and `shift(index, box)` how far a digit is to the right, in mm. `beside(answer, index)` stands next to the boxes. `corners` are the pixels of the corner marks. */
+function photo(sheet, { write = () => '', beside = () => '', shift = () => 0, corners = [[90, 80], [1010, 110], [1040, 1480], [60, 1450]], table = 60, light = () => 1, hide = -1 } = {}) {
   const w = 1100, h = 1560, brightness = new Float32Array(w * h).fill(table);
   const { MARK, MARKS, CODE, PAGE, boxRect, cellCenter } = CheckSheet;
   const toPage = CheckScan.projection(corners, MARKS);
@@ -27,6 +27,10 @@ function photo(sheet, { write = () => '', shift = () => 0, corners = [[90, 80], 
   sheet.items.forEach((item, i) => [...write(item.back, i)].forEach((digit, b) => {
     const r = boxRect(i, b, sheet.boxes);
     const points = STROKES[digit].map(([x, y]) => [r.x + r.w * (0.25 + 0.5 * x) + shift(i, b), r.y + r.h * (0.17 + 0.66 * y)]);
+    for (let p = 1; p < points.length; p++) lines.push([...points[p - 1], ...points[p]]);
+  }));
+  sheet.items.forEach((item, i) => [...beside(item.back, i)].forEach((digit, d) => {
+    const { x, y, w, h } = CheckSheet.answerRect(i, sheet.boxes), points = STROKES[digit].map(([px, py]) => [x + w + 4 + d * 6 + 4 * px, y + h * (0.2 + 0.6 * py)]);
     for (let p = 1; p < points.length; p++) lines.push([...points[p - 1], ...points[p]]);
   }));
   const boxes = sheet.items.flatMap((_, i) => Array.from({ length: sheet.boxes }, (_, b) => boxRect(i, b, sheet.boxes)));
@@ -282,6 +286,18 @@ test('a checked sheet becomes answers that fit the manifest, without what was le
   assert.equal(wrongOne.response, answers[1].text);
   assert.equal(wrongOne.errorType, 'een-ernaast');
   assert.deepEqual([marked.correct, 'response' in marked, 'errorType' in marked], [false, false, false]);
+});
+
+test('a correction beside the boxes is on the picture for the teacher (leerkracht), who decides', () => {
+  const sheet = sheetOf('plus-en-min-tot-20'), at = sheet.items.findIndex((item) => item.back.length === 2);
+  const answersOf = (beside, digits) => read(photo(sheet, { write: (_, i) => (i === at ? '22' : ''), beside: (_, i) => (i === at ? beside : '') }), 'plus-en-min-tot-20', model(digits)).answers;
+  const other = sheet.items[at].back === '22' ? '11' : '22', wrong = [...other].map((d) => digit(+d)), right = [...sheet.items[at].back].map((d) => digit(+d));
+  const [plain, corrected] = [answersOf('', wrong), answersOf('12', wrong)];
+  assert.deepEqual([plain[at].verdict, corrected[at].verdict], ['wrong', 'unsure']);
+  assert.ok(corrected[at].crop.w - plain[at].crop.w > 12 * 6, 'the picture has both digits beside the boxes');
+  assert.ok(corrected.every((a, i) => i === at || a.crop.w === plain[at].crop.w), 'the pictures of the others stay small');
+  assert.ok(answersOf('12', wrong).every((a, i) => i === at || a.verdict === 'empty'));
+  assert.equal(answersOf('12', right)[at].verdict, 'right', 'a sum beside a right answer');
 });
 
 test('the class number (klasnummer) on a sheet without a name is read, or left to the teacher (leerkracht)', () => {
