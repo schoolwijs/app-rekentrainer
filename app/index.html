@@ -397,6 +397,7 @@ main.app:where([data-layout='podium']) #start .picture { background: var(--app-s
 .task { margin: 0; display: flex; align-items: center; gap: .4rem; align-self: center; text-align: center; padding: .1rem .2rem; color: var(--app-ink); font: 700 1rem/1.25 var(--app-font-header); }
 .task svg { flex: none; width: 1.2em; height: 1.2em; color: var(--app-accent); }
 .stage > .task + * { flex: 1 1 auto; min-height: 0; }
+#practice[data-phase='voorbeeld'] .stage > .task { display: none; } /* the controls of an example do not react */
 
 /* The Check row has a fixed height, so the feedback can take its place after the answer (see "Check and feedback" in the layouts). */
 :root { --check-height: 3rem; }
@@ -563,6 +564,18 @@ html[data-sw-reading='dyslexia'] :is(.question, .feedback, .feedback-reserve, .e
   .sort.is-rows .bin-title { flex: 0 0 auto; min-width: 4.5rem; max-width: 40%; text-align: left; }
   .sort.is-rows .bin-content { justify-content: flex-start; align-content: center; }
 }
+/* The choices of the start screen. The ✓ sits on the corner, so a tile keeps its size when it goes on or off. "Alles" is next to the
+   label, and its tap area reaches over the space around it. */
+#start .choice-head { flex-basis: 100%; display: flex; align-items: center; gap: .6rem; }
+#start .choice-head .choice-label { flex: 0 1 auto; }
+#start .choice-all { flex: none; margin: -.6rem 0; padding: .6rem .5rem; border: 0; background: none; color: var(--app-accent); font: 800 .95rem/1.2 var(--app-font-header); text-decoration: underline; text-underline-offset: .2em; cursor: pointer; }
+#start .sw-tile { position: relative; }
+#start .sw-tile[data-multiple][aria-pressed='true']::after { content: '✓'; position: absolute; top: -.4rem; right: -.4rem; display: grid; place-items: center; width: 1.25rem; height: 1.25rem; border-radius: 50%; background: var(--app-accent); color: var(--app-accent-ink); font: 900 .75rem/1 var(--app-font-header); }
+#start .sw-tile:has(> .choice-picture) { display: inline-flex; align-items: center; gap: .5rem; }
+.choice-picture { flex: none; display: inline-grid; place-items: center; width: 2rem; height: 2rem; }
+.choice-picture svg { width: 100%; height: 100%; }
+.choice-spoken { display: inline-flex; align-items: center; gap: .3rem; }
+.choice-spoken .read-aloud { margin: 0; }
 /* Print trigger on the start screen and the print screen (#printSheet, created by the engine when EXERCISE.print exists) */
 #start .actions .sw-print-trigger { min-height: 2.55rem; padding: .5rem 1rem; font-size: .95rem; }
 #printSheet { display: grid; place-items: center; min-height: 0; }
@@ -623,6 +636,8 @@ main.app:has(#start:not([hidden]), #end:not([hidden]), #printSheet:not([hidden])
 #start .picture { display: none; }
 #start .explanation { height: 100%; justify-content: space-between; overflow: visible; }
 #start .choices { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: center; gap: .75rem; }
+#start .choice-head { grid-column: 1 / -1; }
+#start .choice-head .choice-all { margin: 0; padding-left: 0; }
 #start .choice-label { grid-column: 1 / -1; margin: 0; color: var(--app-muted); font: 700 .88rem/1.2 var(--app-font); }
 .tt-hint { color: var(--app-muted); margin: 0; }
 #start:has(.tt-mode-tafels, .tt-mode-deeltafels) .choice-group { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .6rem; }
@@ -636,11 +651,11 @@ main.app:has(#start:not([hidden]), #end:not([hidden]), #printSheet:not([hidden])
 main.app:has(.tt-mode-groot) { --app-accent: var(--sw-deep); }
 #start:has(.tt-mode-groot) .choice-group { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem; }
 #start:has(.tt-mode-groot) .choice-group .sw-tile { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: .25rem; min-height: 4.8rem; padding: .75rem .95rem; border-radius: 14px; font: 700 1.05rem/1.2 var(--app-font-header); text-align: left; }
-#start:has(.tt-mode-groot) .choice-group .sw-tile::after { color: var(--app-muted); font: 600 .88rem/1.2 var(--app-font); font-variant-numeric: tabular-nums; }
-#start:has(.tt-mode-groot) .choice-group .sw-tile:nth-child(1)::after { content: 'bv. 99 × 53 of 25 × 48'; }
-#start:has(.tt-mode-groot) .choice-group .sw-tile:nth-child(2)::after { content: 'bv. 48 × 52 of 45 × 45'; }
-#start:has(.tt-mode-groot) .choice-group .sw-tile:nth-child(3)::after { content: 'bv. 34 × 27'; }
-#start:has(.tt-mode-groot) .choice-group .sw-tile:nth-child(4)::after { content: 'bv. 87 × 64'; }
+#start:has(.tt-mode-groot) .choice-group .sw-tile::before { order: 1; color: var(--app-muted); font: 600 .88rem/1.2 var(--app-font); font-variant-numeric: tabular-nums; }
+#start:has(.tt-mode-groot) .choice-group .sw-tile:nth-child(2)::before { content: 'bv. 99 × 53 of 25 × 48'; }
+#start:has(.tt-mode-groot) .choice-group .sw-tile:nth-child(3)::before { content: 'bv. 48 × 52 of 45 × 45'; }
+#start:has(.tt-mode-groot) .choice-group .sw-tile:nth-child(4)::before { content: 'bv. 34 × 27'; }
+#start:has(.tt-mode-groot) .choice-group .sw-tile:nth-child(5)::before { content: 'bv. 87 × 64'; }
 #start .actions .sw-button { width: 100%; min-height: 3.4rem; font-size: 1.1rem; }
 #start .actions .sw-print-trigger { min-height: 2.6rem; font-size: .96rem; padding: .45rem 1rem; }
 #start .actions { display: flex; flex-direction: column; gap: .45rem; margin-top: .4rem; }
@@ -1875,7 +1890,7 @@ const EXERCISE = {
      the skills that had too few get their turn, in the order of the learning path
    ============================================================================ */
 // The version of part 4 and TEMPLATE-COMPONENTS. An app takes it over with tools/upgrade_motor.mjs. Raise it when you change them.
-const SW_ENGINE_VERSION = 14;
+const SW_ENGINE_VERSION = 15;
 const LEVEL_UP = 3, LEVEL_DOWN = 2, MASTERED = 3, RETRY_AFTER = 3, MAX_RETRY = 2;
 // EXERCISE.retry = { max }: how often a wrong item comes back in the series (default 2).
 const retryMax = () => EXERCISE.retry?.max ?? MAX_RETRY;
@@ -1921,8 +1936,9 @@ function swSetLayout(skill = null, item = null) {
   (practice.closest('main') ?? document.querySelector('main'))?.setAttribute('data-layout', l);
   if (EXERCISE.questionOnTop) practice.dataset.questionOnTop = ''; else delete practice.dataset.questionOnTop;
 }
-// The focus ring only with the keyboard: a key sets data-sw-keyboard on <html>, a click or tap removes it.
-addEventListener('keydown', (e) => { if (!['Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) html.dataset.swKeyboard = ''; }, true);
+// The focus ring only for who walks through the page with the keyboard: Tab or an arrow key sets data-sw-keyboard on <html>, a click or tap
+// removes it. Another key does not: a learner with a mouse also presses Enter for Volgende, and then a choice looked chosen.
+addEventListener('keydown', (e) => { if (e.key === 'Tab' || e.key.startsWith('Arrow')) html.dataset.swKeyboard = ''; }, true);
 addEventListener('pointerdown', () => { delete html.dataset.swKeyboard; }, true);
 
 // Reading preference large (1.25×), dyslexia or the classroom screen (digibord, 1.5×): if a screen does not fit, the letters get
@@ -1996,6 +2012,7 @@ const SW_LETTERS = { large: [125, 100], dyslexia: [100, 90] }, SW_CLASSROOM = [1
 // The fitIn calls of the stage. At each letter size, they fit again first (and at once): so the result does not depend on the
 // size that came before it, and the letter size is the same for each screen of one question.
 const swFitters = new Set();
+const swRooms = new Map(); // the component → the function that measures and sets its room
 const swFitAgain = () => { for (const fit of swFitters) fit(); };
 function swSettledTooBig(settingLetters = false) { swFitAgain(); return swTooBig(settingLetters); }
 const swLetterRange = () => (matchMedia('(min-width: 1600px) and (min-height: 800px)').matches ? SW_CLASSROOM : SW_LETTERS[html.dataset.swReading] ?? []);
@@ -2051,6 +2068,20 @@ function swKeepStage() {
   if (swSettledTooBig()) { swFreeStage(); swFitAgain(); }
 }
 const swFreeStage = () => Object.assign($('stage').style, { marginTop: '', marginBottom: '' });
+// Under 800 px, the stage is above the panel, so the reserved space takes height from a drawing (or from cards that ui.fitIn made smaller).
+// A stage that is small because of that, gets the space until the answer: the learner must see the drawing well to answer. After the answer,
+// the drawing is as large as with the reserve. The stage then changes, which costs less than a drawing that nobody can read.
+const SW_STAGE_SMALL = 0.45, SW_DRAWING_GAIN = 1.35; // part of the height of the screen; how much larger the drawing must become
+const swDrawingSizes = () => [...$('stage').querySelectorAll('svg, canvas, img, [style*="zoom"]')]
+  .filter((el) => !el.ownerSVGElement && !el.closest('.task, .read-aloud, .piece, .node'))
+  .map((el) => (el.localName === 'svg' ? el.getScreenCTM()?.a ?? 0 : el.style.zoom ? Number(el.style.zoom) : el.getBoundingClientRect().height));
+function swGiveDrawingRoom() {
+  const practice = $('practice'), isSmall = $('stage').getBoundingClientRect().height < SW_STAGE_SMALL * innerHeight;
+  if (innerWidth >= 800 || !isSmall || !practice.querySelector('.feedback-slot')) return;
+  const before = swDrawingSizes();
+  practice.dataset.reserve = 'off'; swFitAgain();
+  if (!swDrawingSizes().some((size, i) => size > SW_DRAWING_GAIN * (before[i] ?? size))) { delete practice.dataset.reserve; swFitAgain(); }
+}
 // restart: false keeps the letter size of the question and only makes it smaller if needed (after the answer).
 // The reserved space (data-reserve) is part of the fit. If the question does not fit with it, even with the smallest letters
 // that the reading preference allows, the engine gives the reserve up for this question (data-reserve="off"). On a narrow screen, the
@@ -2064,6 +2095,7 @@ function measureOverflow(restart = true) {
   swFitSize = `${innerWidth}×${innerHeight}`;
   if (restart) { swFreeStage(); delete practice.dataset.reserve; delete practice.dataset.room; if (swRooms.size) practice.dataset.room = 'on'; }
   swFitLetters(restart);
+  if (restart && !practice.hidden) { swGiveDrawingRoom(); if (practice.dataset.reserve === 'off') swFitLetters(); }
   let fits = true;
   if (!practice.hidden && practice.dataset.reserve !== 'off' && practice.querySelector('.feedback-slot') && swSettledTooBig()) {
     practice.dataset.reserve = 'off';
@@ -2200,7 +2232,16 @@ async function swStore(key, value) {
   try { await sw.storage.set(key, value); } catch (e) { console.warn('storage', e); }
 }
 const saveModel = () => swStore('model', model);
-async function save() { await saveModel(); await swStore('repeat', [...new Set(state.wrongIds)].slice(-20)); }
+// The items that went wrong in the previous session: the last SW_REPEAT of the chosen skills come now, those of the other skills later.
+const SW_REPEAT = 3;
+async function loadRepeat() {
+  const ids = persist ? (await sw.storage.get('repeat').catch(() => null)) ?? [] : [];
+  state.repeated = null;
+  const skills = chosenSkills(), skillOf = new Map(ids.map((id) => [id, EXERCISE.itemFromId(id)?.skill]));
+  state.repeat = ids.filter((id) => skills.includes(skillOf.get(id))).slice(-SW_REPEAT);
+  state.repeatLater = ids.filter((id) => skillOf.get(id) && !skills.includes(skillOf.get(id)));
+}
+async function save() { await saveModel(); await swStore('repeat', [...new Set([...state.repeatLater, ...state.wrongIds])].slice(-20)); }
 // The message of the next answer, if it is correct and gives mastery (beheersing) of the skill (vaardigheid).
 function swMasteryMessages(skill) {
   const m = skillModel(skill);
@@ -2228,7 +2269,7 @@ function swNeedsExample(item) {
 }
 function chosenSkills() {
   const s = settings().skills;
-  const list = (Array.isArray(s) && s.length ? s : EXERCISE.skills).filter((k) => EXERCISE.skills.includes(k));
+  const list = Array.isArray(s) ? EXERCISE.skills.filter((k) => s.includes(k)) : []; // in the order of the learning path
   return list.length ? list : EXERCISE.skills;
 }
 // In an app without levels (niveaus), this many correct answers show that the learner can do a skill apart.
@@ -2381,7 +2422,6 @@ const swNoButton = { button: null, status: () => {} };
 // targets: the elements that hold the cards. pairs(answer) gives [card id, index of the target]. width: keep the width too.
 // The engine sets the room again at each letter size, and each ui.fitIn on or around the component does so before it measures.
 // data-room on #practice is 'on' while the engine keeps this room, and 'off' after it gave the room up (see measureOverflow).
-const swRooms = new Map(); // the component → the function that measures and sets its room
 const swAnswered = () => ['juist', 'feedback'].includes($('practice').dataset.phase) && !('try' in $('practice').dataset); // data-try: see swTryAnswer
 function swKeepRoom(w, answers, { cards: all, targets, tray, pairs, width = false }) {
   const order = all.map((k) => String(k.id)); // the order in the tray, also when an app builds the question again with cards in the bins
@@ -2691,7 +2731,8 @@ const ui = {
   },
   // Tap: tap words, numbers or pieces (tap again = remove). done(ids) gets the chosen ids.
   // The status counts neutrally and does not suggest an answer: "2 aangetikt", or "1 van 2 aangetikt" if the app gives count (how many there
-  // are to find). unit is the word after the number ('woorden': "1 van 2 woorden aangetikt"). Before min, it says "Nog 1 aan te tikken".
+  // are to find). unit is the word after the number ('woorden': "1 van 2 woorden aangetikt"). "Nog 1 aan te tikken" comes only when min is
+  // count: otherwise the learner thinks that min is the number to find.
   // min is how many pieces Check needs. Without min, it is count if the app gives it, otherwise 1.
   tap(el, { pieces, done, min = null, count = null, unit = '', multiple = true, buttonIn = el, buttonText = 'Controleer', start = [], readOnly = false }) {
     const minimum = min ?? count ?? 1;
@@ -2705,7 +2746,9 @@ const ui = {
       if (!button) return;
       const n = chosen().length;
       button.disabled = locked || n < minimum;
-      status(locked ? '' : n < minimum ? `Nog ${minimum - n} aan te tikken` : `${n}${count != null ? ` van ${count}` : ''}${unit ? ` ${unit}` : ''} aangetikt`);
+      status(locked ? '' : n < minimum && minimum === count ? `Nog ${minimum - n} aan te tikken`
+        : n < minimum && count == null ? `Tik er ${multiple ? 'minstens ' : ''}${minimum === 1 ? 'één' : minimum} aan`
+        : `${n}${count != null ? ` van ${count}` : ''}${unit ? ` ${unit}` : ''} aangetikt`);
     };
     w.addEventListener('click', (e) => {
       const b = e.target.closest('.piece'); if (!b || locked) return;
@@ -3245,7 +3288,7 @@ async function swBuildWorksheetPdf(PDFLib, { title, subtitle = '', presetId = '2
 /* <<< PRINT-PDF */
 
 // ---------- Series ----------
-const state = { step: 0, shown: 0, retry: [], asked: new Map(), attempts: new Map(), firstTryCorrect: 0, points: 0, correctStreak: 0, wrongIds: [], history: [], afterExample: null, current: null, shownAt: 0, awaiting: false, choice: null, repeat: [], hintFor: null, hint: null, phase: null, answers: 0 };
+const state = { step: 0, shown: 0, retry: [], asked: new Map(), attempts: new Map(), firstTryCorrect: 0, points: 0, correctStreak: 0, wrongIds: [], history: [], afterExample: null, current: null, shownAt: 0, awaiting: false, choice: null, repeat: [], repeatLater: [], repeated: null, hintFor: null, hint: null, phase: null, answers: 0 };
 // Stream (stroom) and finality (finaliteit): the settings 'stroom' ('a' or 'b') and 'finaliteit' ('doorstroom', 'dubbel' or 'arbeidsmarkt') have
 // the option 'klas' ("Zoals de klas") in the manifest, as the first option and as the default. The engine turns that value into the value of the
 // class (sw.context.class), as llms.txt advises. The app never sees 'klas'. Without a value in the class (a guest, standalone, a mixed group, a
@@ -3261,7 +3304,9 @@ function swResolveClassSettings(values) {
   }
   return values;
 }
-const settings = () => swResolveClassSettings({ ...EXERCISE.defaults, ...(ctx.settings ?? {}), ...(state.choice ?? {}), ...SHOT_SET });
+// The choices for the grade (leerjaar) of the class (klas). In an assignment (taak), the teacher (leerkracht) chose.
+const swGradeDefaults = () => (ctx.assignment ? {} : EXERCISE.gradeDefaults?.[ctx.class?.grade] ?? {});
+const settings = () => swResolveClassSettings({ ...EXERCISE.defaults, ...(ctx.settings ?? {}), ...swGradeDefaults(), ...(state.choice ?? {}), ...SHOT_SET });
 const questionCount = () => Math.max(1, Number(settings().aantal) || 8);
 
 // The phase is in data-phase on #practice and main.app, so an app can show something different per phase without :has() chains:
@@ -3423,46 +3468,76 @@ async function swDownloadPrintPdf() {
   }
 }
 
-function showStart({ focus = true } = {}) {
+// One group of choices on the start screen. With multiple, all parts are often on: the first tap then chooses only that part, because a
+// learner (leerling) taps what they want to practise. A next tap adds a part or takes it away, and "Alles" puts everything on again.
+const SW_START_LANGUAGE = 'nl-BE'; // also in an app that practises another language
+const swSpeaker = (text, label) => {
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'read-aloud'; b.setAttribute('aria-label', label); b.innerHTML = SW_SPEAKER;
+  b.addEventListener('click', () => swSpeak(text, SW_START_LANGUAGE));
+  return b;
+};
+function swChoiceGroup(k) {
+  const group = document.createElement('div'); group.className = 'choice-group'; group.setAttribute('role', 'group');
+  const values = k.options.map((o) => o.value), tiles = new Map();
+  const isOn = (value) => (k.multiple ? state.choice[k.setting].includes(value) : state.choice[k.setting] === value);
+  const isAll = () => values.every(isOn);
+  let all = null;
+  const choose = (value) => {
+    state.choice[k.setting] = value;
+    for (const [v, tile] of tiles) tile.setAttribute('aria-pressed', String(isOn(v)));
+    if (all) all.style.visibility = isAll() ? 'hidden' : '';
+  };
+  const tap = (value) => {
+    if (!k.multiple) return choose(value);
+    if (isAll()) return choose([value]);
+    const list = values.filter((v) => (v === value ? !isOn(v) : isOn(v)));
+    if (list.length) choose(list);
+  };
+  const head = document.createElement('div'); head.className = 'choice-head'; group.append(head);
+  if (k.label) { const l = document.createElement('p'); l.className = 'choice-label'; l.textContent = k.label; head.append(l); group.setAttribute('aria-label', k.label); }
+  if (k.multiple && values.length > 1) {
+    all = document.createElement('button'); all.type = 'button'; all.className = 'choice-all'; all.textContent = 'Alles';
+    all.addEventListener('click', () => choose([...values]));
+    head.append(all);
+  }
+  if (!head.firstChild) head.remove();
+  for (const o of k.options) {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'sw-tile'; b.textContent = o.label;
+    if (o.picture) { const p = document.createElement('span'); p.className = 'choice-picture'; p.setAttribute('aria-hidden', 'true'); p.innerHTML = o.picture; b.prepend(p); }
+    b.dataset.setting = k.setting;
+    if (k.multiple) b.dataset.multiple = '';
+    b.addEventListener('click', () => tap(o.value));
+    tiles.set(o.value, b);
+    if (settings().voorlezen === true && swCanSpeak(SW_START_LANGUAGE, o.label)) {
+      const pair = document.createElement('span'); pair.className = 'choice-spoken'; pair.append(b, swSpeaker(o.label, `Lees voor: ${o.label}`));
+      group.append(pair);
+    } else group.append(b);
+  }
+  choose(state.choice[k.setting]);
+  return group;
+}
+function showStart() {
   $('startTitle').textContent = EXERCISE.title;
   $('startText').innerHTML = EXERCISE.intro;
   $('startPicture').innerHTML = EXERCISE.startPicture?.() ?? '';
   const current = settings(); // with the choice of the previous series, if there was one
   state.choice = Object.fromEntries((EXERCISE.choices ?? []).map((k) => [k.setting, structuredClone(current[k.setting] ?? (k.multiple ? [] : null))]));
-  const wrap = $('startChoices'); wrap.replaceChildren();
-  for (const k of EXERCISE.choices ?? []) {
-    const group = document.createElement('div'); group.className = 'choice-group'; group.setAttribute('role', 'group');
-    if (k.label) { const l = document.createElement('p'); l.className = 'choice-label'; l.textContent = k.label; group.append(l); group.setAttribute('aria-label', k.label); }
-    wrap.append(group);
-    for (const o of k.options) {
-      const b = document.createElement('button'); b.type = 'button'; b.className = 'sw-tile'; b.textContent = o.label;
-      const isOn = () => (k.multiple ? state.choice[k.setting].includes(o.value) : state.choice[k.setting] === o.value);
-      b.setAttribute('aria-pressed', String(isOn()));
-      b.addEventListener('click', () => {
-        if (k.multiple) {
-          const list = state.choice[k.setting];
-          state.choice[k.setting] = isOn() ? (list.length > 1 ? list.filter((x) => x !== o.value) : list) : [...list, o.value];
-          b.setAttribute('aria-pressed', String(isOn()));
-        } else {
-          state.choice[k.setting] = o.value;
-          wrap.querySelectorAll(`[data-setting="${k.setting}"]`).forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-        }
-      });
-      b.dataset.setting = k.setting;
-      group.append(b);
-    }
-  }
+  const wrap = $('startChoices'); wrap.replaceChildren(...(EXERCISE.choices ?? []).map(swChoiceGroup));
+  // The speaker of the text. Only the setting 'voorlezen' gives each choice its own speaker, so otherwise this one reads the choices too.
+  const choices = settings().voorlezen === true ? [] : (EXERCISE.choices ?? []).map((k) => `${k.label ?? 'Kies'} ${k.options.map((o) => o.label).join(', ')}.`);
+  const spoken = [`${EXERCISE.title}.`, swPlain(EXERCISE.intro), ...choices].join(' ');
+  if (swReadAloud(SW_START_LANGUAGE, spoken)) ($('startText').querySelector('p') ?? $('startText')).prepend(swSpeaker(spoken, 'Lees dit voor'));
   swEnsurePrintUi();
   swPhase('start');
   showScreen('start');
-  if (focus) $('startButton').focus({ preventScroll: true });
+  $('startButton').focus({ preventScroll: true });
 }
 
 let completed = false;
 async function startSeries() {
   completed = false;
   model = await loadModel();
-  state.repeat = persist ? ((await sw.storage.get('repeat').catch(() => null)) ?? []).slice(-3) : [];
+  await loadRepeat();
   Object.assign(state, { step: 0, shown: 0, retry: [], asked: new Map(), attempts: new Map(), firstTryCorrect: 0, points: 0, correctStreak: 0, wrongIds: [], history: [], afterExample: null });
   if (SHOT && SHOT !== 'voorbeeld') for (const s of EXERCISE.skills) for (let n = 1; n <= N; n++) skillModel(s).seen.push(n); // test modes: no examples
   if (SHOT && SHOT_LEVEL) for (const s of EXERCISE.skills) skillModel(s).level = Math.min(N, SHOT_LEVEL);
@@ -3498,7 +3573,7 @@ function swNextItem() {
   const id = SHOT && SHOT_ITEM && state.shown === 0 ? SHOT_ITEM : state.repeat.shift();
   const repeated = (id && EXERCISE.itemFromId(id)) || null;
   if (SHOT && SHOT_ITEM && state.shown === 0 && !repeated) registerError(`itemFromId gaf niets voor ${SHOT_ITEM}`);
-  if (repeated && !state.asked.has(swKey(repeated))) return repeated;
+  if (repeated && !state.asked.has(swKey(repeated))) { if (!SHOT) state.repeated = repeated.id; return repeated; }
   // the chosen skill, or another chosen skill when everything of that one was asked
   const first = chooseSkill();
   for (const skill of [first, ...chosenSkills().filter((s) => s !== first)]) { const item = swNewItem(skill); if (item) return item; }
@@ -3511,9 +3586,12 @@ function nextStep() {
   const item = state.afterExample ?? swNextItem();
   state.afterExample = null;
   if (!item) return finish();
-  if (swNeedsExample(item)) {
-    const level = swLevelOf(item);
-    skillModel(item.skill).seen.push(level); state.afterExample = item;
+  const example = swNeedsExample(item);
+  if (example) {
+    const level = swLevelOf(item), shown = example.item ? EXERCISE.itemFromId(example.item) : null;
+    if (shown) state.asked.set(swKey(shown), shown); // the learner sees its answer now
+    skillModel(item.skill).seen.push(level);
+    state.afterExample = shown && swKey(shown) === swKey(item) ? swNewItem(item.skill) ?? item : item;
     saveModel(); // a learner who stops at the example does not get it again
     return showExample(item.skill, level);
   }
@@ -3550,10 +3628,18 @@ function swSetPill(el, visible, full) {
   const b = document.createElement('span'); b.className = 'sr-only'; b.textContent = full;
   el.replaceChildren(a, b); el.title = full;
 }
-function setPills(skill) {
+// again: the question went wrong before, in this series or in the previous session, and comes again.
+function setPills(skill, again = false) {
   const label = SW_HEADER.skill === false ? '' : (EXERCISE.skillLabel?.(skill) ?? '');
   $('levelPill').hidden = N <= 1 || !label;
   $('levelPill').textContent = $('levelPill').title = label;
+  $('againPill')?.remove();
+  if (again) {
+    const pill = document.createElement('p'); pill.className = 'sw-pill'; pill.id = 'againPill';
+    const text = 'Deze vraag krijg je nog eens';
+    swSetPill(pill, innerWidth < 800 ? 'Nog eens' : text, text);
+    $('levelPill').before(pill);
+  }
   const num = Math.min(state.shown, questionCount());
   $('progress').hidden = SW_HEADER.progress === false || swHasBar;
   swSetPill($('progress'), typeof SW_HEADER.progress === 'function' ? SW_HEADER.progress(num, questionCount()) : `${num} / ${questionCount()}`, `Vraag ${num} van ${questionCount()}`);
@@ -3569,7 +3655,7 @@ function showQuestion(item, hint = null, previous = hint ? state.previousRespons
   swPhase(hint ? 'tip' : 'vraag');
   stage.classList.remove('is-locked');
   stage.replaceChildren(); panel.replaceChildren();
-  setPills(item.skill);
+  setPills(item.skill, !hint && !state.explore && (state.attempts.has(item.id) || state.repeated === item.id));
   EXERCISE.show(item, { stage, panel, ui, answer: (r, el) => handleAnswer(item, r, el), settings: settings(), classroom, cleanup: (f) => cleanups.push(f), hint, previous, shot: SHOT, calm: swCalm() });
   if (hint) swHintBox(hint);
   swReserveSpace(item, hint);
@@ -3864,16 +3950,17 @@ async function finish() {
   // Without Schoolwijs, and in a live session (live sessie), no result card comes. The learner then reads everything here.
   const hasCard = ctx.mode !== 'standalone' && !sw.live;
   if (hasCard) swShowEnd(); else swShowEnd({ score, max, endText, skills });
-  const isSaved = await reportDone({ ...(classroom ? {} : { score, max }), text: swCardText(endText), skills: skills.map(swCardSkill), color: swCardColor() });
+  const isSaved = await reportDone({ score, max, text: swCardText(endText), skills: skills.map(swCardSkill), color: swCardColor() });
   if (!hasCard) return;
   if (!isSaved) {
     swShowEnd({ score, max, endText, skills });
     $('endLevels').after(swDoneButton());
     $('swDone').focus({ preventScroll: true });
-  } else if (!isAssignment) {
-    showStart({ focus: false }); // for "Verder spelen" on the card, and the card has the focus
   }
 }
+// "Verder spelen" on the result card (resultaatkaart). After a whole series, the next one starts at once, with the same choice. After
+// Stoppen, the learner (leerling) goes on where they were. A learner makes a task (taak) once.
+sw.on?.('continue', () => { if (completed && !isAssignment) startSeries(); });
 
 // Keyboard: 1–9 chooses a tile. Enter or space = Next (the focus is already on the button).
 addEventListener('keydown', (e) => {
@@ -3896,6 +3983,25 @@ async function swAnswer(item, r) {
   (tile ?? button)?.click();
   if (state.answers === n && state.awaiting && state.current === item) await handleAnswer(item, r, [...practice.querySelectorAll('[data-value]')].find(value));
   else if (state.previousAnswer !== r) console.warn(`swAnswer: via de bediening werd ${JSON.stringify(r)} ${JSON.stringify(state.previousAnswer)}`);
+}
+// For the checker: two items with the same parts in another order ask the same. Without a key that says so, one series can ask both.
+// Per skill and level, the first two ids. A few draws are enough: in a big pool, the same question seldom comes twice.
+function swSameQuestions() {
+  const sorted = (v) => (Array.isArray(v) ? v.map(sorted).sort((a, b) => (JSON.stringify(a) < JSON.stringify(b) ? -1 : 1)) : v);
+  const found = [];
+  for (const skill of EXERCISE.skills) for (let level = 1; level <= N; level++) {
+    const seen = new Map();
+    for (let i = 0; i < 30; i++) {
+      const item = EXERCISE.makeItem(skill, level, rnd, settings());
+      if (!item) break;
+      const parts = Object.entries(item).filter(([k]) => !['id', 'key', 'skill', 'level'].includes(k)).map(([k, v]) => [k, sorted(v)]);
+      if (!parts.length) break; // the parts are only in the id
+      const same = JSON.stringify(parts), other = seen.get(same);
+      if (other && swKey(other) !== swKey(item)) { found.push({ skill, level, ids: [other.id, item.id] }); break; }
+      seen.set(same, item);
+    }
+  }
+  return found;
 }
 async function playAuto() {
   // Plays the whole series: wrong at the first attempt of every fifth item, otherwise correct. So a level (niveau) also goes up.
@@ -4007,7 +4113,7 @@ else if (SHOT === 'juist') {
   await swAnswer(item, EXERCISE.wrongAnswer(item));
   if (state.phase === 'tip') await swAnswer(item, EXERCISE.wrongAnswer(item));
 }
-else if (SHOT === 'einde' || SHOT === 'automatisch') { await startSeries(); await playAuto(); }
+else if (SHOT === 'einde' || SHOT === 'automatisch') { await startSeries(); await playAuto(); html.dataset.swSameQuestions = JSON.stringify(swSameQuestions()); }
 else if (isAssignment || classroom) await startSeries();
 else showStart();
 // What the app has, for the checker and (later) the bar of the teacher: skills with their name, levels, the levels
