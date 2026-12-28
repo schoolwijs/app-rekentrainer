@@ -9,6 +9,9 @@
   const SEARCH = 2.4; // mm: paper that is not flat moves a box about this much
   const EDGE = 0.65; // mm: what is left out along the line of a box
   const FAINT = 0.13; // contrast below this is an empty box
+  const SIDE = [3, 7]; // pixels from the line of a box, where the model leaves out what is there
+  const DARK_SIDE = 0.25; // a line of the sheet stays below this contrast there, and a digit does not
+  const UNEVEN_SIDE = 0.1; // a line is as dark along the whole side of a box, and a digit is shorter
   const RIGHT_FROM = 0.6; // the chance that the digits are the right answer
   const WRONG_FROM = 0.95; // the chance that the digits are the number that the app read
 
@@ -222,18 +225,40 @@
     return { ink, w, h };
   }
 
+  /**
+   * True when a box that seems empty has a digit close to its line: the model leaves out what is that close, because a line can be there
+   * too. A line is as dark along the whole side, and paler than a pencil.
+   */
+  function hasInkAtSide(area, x0, y0) {
+    const at = (x, y) => area.data[Math.min(area.h - 1, Math.max(0, Math.round(y0) + y)) * area.w + Math.min(area.w - 1, Math.max(0, Math.round(x0) + x))];
+    const width = Math.round(BOX_W), rows = Array.from({ length: Math.round(BOX_H) - 2 * CROP }, (_, i) => i + CROP);
+    const paper = Math.max(1, part(rows.flatMap((y) => Array.from({ length: width - 2 * SIDE[1] }, (_, x) => at(x + SIDE[1], y))), 0.8));
+    const depths = Array.from({ length: SIDE[1] - SIDE[0] + 1 }, (_, i) => SIDE[0] + i);
+    return [(d) => d, (d) => width - d].some((place) => {
+      const contrast = rows.map((y) => Math.max(...depths.map((d) => (paper - at(place(d), y)) / paper)));
+      const most = part(contrast, 0.65);
+      return most > DARK_SIDE || most - part(contrast, 0.35) > UNEVEN_SIDE;
+    });
+  }
+
   const textOf = (digits) => digits.map((probs) => probs.indexOf(Math.max(...probs.slice(0, 10)))).join('');
 
-  /** The chances for each box with something in it. `isJoined` is false when an empty box comes between two of them. */
+  /**
+   * The chances for each box with something in it. `isWhole` is false when a digit can be missing: an empty box comes between two of
+   * them, or there is ink against the line of an empty box.
+   */
   function readDigits(area, boxes, pad, model) {
     const [dx, dy] = shiftOf(area, boxes, pad);
+    let hasLost = false;
     const all = Array.from({ length: boxes }, (_, b) => {
-      const found = inkOf(area, pad + b * STEP + dx, pad + dy);
+      const x = pad + b * STEP + dx, y = pad + dy, found = inkOf(area, x, y);
       const input = found && model.normalize(found.ink, found.w, found.h);
-      return input ? model.read(input).probs : null;
+      if (input) return model.read(input).probs;
+      hasLost ||= hasInkAtSide(area, x, y);
+      return null;
     });
     const used = all.flatMap((d, i) => (d ? [i] : []));
-    return { digits: used.map((i) => all[i]), isJoined: used[used.length - 1] - used[0] === used.length - 1 };
+    return { digits: used.map((i) => all[i]), isWhole: !hasLost && (!used.length || used[used.length - 1] - used[0] === used.length - 1) };
   }
 
   /**
@@ -241,12 +266,14 @@
    * exactly the right answer, but it easily turns a right answer into another number.
    */
   function judge(area, boxes, pad, expected, model) {
-    const { digits: read, isJoined } = readDigits(area, boxes, pad, model);
-    if (!read.length) return { text: '', verdict: 'empty' };
+    const { digits: read, isWhole } = readDigits(area, boxes, pad, model);
+    if (!read.length) return { text: '', verdict: isWhole ? 'empty' : 'unsure' };
     const text = textOf(read);
     const chance = read.reduce((all, probs, i) => all * probs[text[i]], 1);
     const isSame = Number(text) === Number(expected); // 04 is 4
-    if (!isJoined || chance < (isSame ? RIGHT_FROM : WRONG_FROM)) return { text, verdict: 'unsure' };
+    // A digit that the app missed gives a part of the answer, and a stray line gives a digit too many.
+    const isPart = !isSame && (expected.includes(text) || text.includes(expected));
+    if (!isWhole || isPart || chance < (isSame ? RIGHT_FROM : WRONG_FROM)) return { text, verdict: 'unsure' };
     return { text, verdict: isSame ? 'right' : 'wrong' };
   }
 
@@ -254,9 +281,9 @@
   function readNumber(img, map, model) {
     const { NUMBER } = Sheet, pad = 3;
     const area = crop(img, map, { x: NUMBER.x - pad, y: NUMBER.y - pad, w: NUMBER.w + 2 * pad, h: NUMBER.h + 2 * pad });
-    const { digits } = readDigits(area, 2, pad * CROP, model);
+    const { digits, isWhole } = readDigits(area, 2, pad * CROP, model);
     const chance = digits.reduce((all, probs) => all * Math.max(...probs.slice(0, 10)), 1);
-    return digits.length && chance >= WRONG_FROM ? Number(textOf(digits)) : null;
+    return digits.length && isWhole && chance >= WRONG_FROM ? Number(textOf(digits)) : null;
   }
 
   /**

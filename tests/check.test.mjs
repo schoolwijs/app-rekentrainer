@@ -13,19 +13,20 @@ const sheetOf = (id, seed = 7, settings = {}) => CheckSheet.createSheet(id, exer
 const STROKES = {
   0: [[0.5, 0], [0.15, 0.2], [0.1, 0.5], [0.15, 0.8], [0.5, 1], [0.85, 0.8], [0.9, 0.5], [0.85, 0.2], [0.5, 0]],
   1: [[0.25, 0.25], [0.55, 0], [0.55, 1]],
+  '|': [[0.5, 0], [0.5, 1]], // a straight 1
   2: [[0.1, 0.25], [0.3, 0.03], [0.65, 0.02], [0.85, 0.25], [0.7, 0.55], [0.1, 1], [0.9, 1]],
   4: [[0.6, 0], [0.08, 0.65], [0.95, 0.65], [0.7, 0.65], [0.7, 0.35], [0.7, 1]],
 };
 
-/** A photo of a sheet: `write(answer, index)` gives the text in the boxes. `corners` are the pixels of the corner marks. */
-function photo(sheet, { write = () => '', corners = [[90, 80], [1010, 110], [1040, 1480], [60, 1450]], table = 60, light = () => 1, hide = -1 } = {}) {
+/** A photo of a sheet: `write(answer, index)` gives the text in the boxes, and `shift(index, box)` how far a digit is to the right, in mm. `corners` are the pixels of the corner marks. */
+function photo(sheet, { write = () => '', shift = () => 0, corners = [[90, 80], [1010, 110], [1040, 1480], [60, 1450]], table = 60, light = () => 1, hide = -1 } = {}) {
   const w = 1100, h = 1560, brightness = new Float32Array(w * h).fill(table);
   const { MARK, MARKS, CODE, PAGE, boxRect, cellCenter } = CheckSheet;
   const toPage = CheckScan.projection(corners, MARKS);
   const lines = [];
   sheet.items.forEach((item, i) => [...write(item.back, i)].forEach((digit, b) => {
     const r = boxRect(i, b, sheet.boxes);
-    const points = STROKES[digit].map(([x, y]) => [r.x + r.w * (0.25 + 0.5 * x), r.y + r.h * (0.17 + 0.66 * y)]);
+    const points = STROKES[digit].map(([x, y]) => [r.x + r.w * (0.25 + 0.5 * x) + shift(i, b), r.y + r.h * (0.17 + 0.66 * y)]);
     for (let p = 1; p < points.length; p++) lines.push([...points[p - 1], ...points[p]]);
   }));
   const boxes = sheet.items.flatMap((_, i) => Array.from({ length: sheet.boxes }, (_, b) => boxRect(i, b, sheet.boxes)));
@@ -165,6 +166,26 @@ test('a zero in front does not make a right answer wrong', () => {
   const image = photo(sheet, { write: (answer, i) => (i === at ? `0${answer}` : '') });
   const answer = read(image, 'plus-en-min-tot-20').answers[at];
   assert.deepEqual([answer.text, answer.verdict], ['04', 'right']);
+});
+
+test('a digit against the line of its box never gets lost in silence', () => {
+  const sheet = sheetOf('tafeltrainer', 21, { skills: ['tafel-2', 'tafel-7'] });
+  const own = sheet.items.flatMap(({ back }, i) => (/^1[0124]$/.test(back) ? [i] : []));
+  assert.ok(own.length >= 5);
+  const toLine = (mm) => mm - CheckSheet.boxRect(0, 0, 3).w / 2; // brings the middle of the 1 this far from the left line
+  for (const mm of [0.5, 0.7, 0.9, 1.1, 1.3]) {
+    const { answers } = read(photo(sheet, { write: (answer, i) => (own.includes(i) ? answer.replace('1', '|') : ''), shift: (_, b) => (b === 0 ? toLine(mm) : 0) }));
+    for (const i of own) assert.ok(answers[i].verdict === 'unsure' || (answers[i].verdict === 'right' && answers[i].text === sheet.items[i].back), `${mm} mm, ${sheet.items[i].back}: ${answers[i].text} ${answers[i].verdict}`);
+  }
+});
+
+test('one digit of a longer answer, or more digits than the answer has, is for the teacher (leerkracht)', () => {
+  const sheet = sheetOf('plus-en-min-tot-20'), two = sheet.items.findIndex((item) => item.back.length === 2), one = sheet.items.findIndex((item) => /^[4-9]$/.test(item.back));
+  const verdict = (at, text) => read(photo(sheet, { write: (_, i) => (i === at ? '2'.repeat(text.length) : '') }), 'plus-en-min-tot-20', model([...text].map((d) => digit(+d)))).answers[at].verdict;
+  const { back } = sheet.items[two];
+  assert.equal(verdict(two, back[1]), 'unsure');
+  assert.equal(verdict(one, `1${sheet.items[one].back}`), 'unsure');
+  assert.equal(verdict(one, '33'), 'wrong');
 });
 
 test('the learner (leerling) may start in any box, but an empty box between two digits is unsure', () => {
