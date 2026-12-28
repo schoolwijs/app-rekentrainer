@@ -160,6 +160,13 @@ test('it takes less to call an answer right than to call it wrong', () => {
   assert.equal(verdict(expected, 0.4), 'unsure');
 });
 
+test('a zero in front does not make a right answer wrong', () => {
+  const sheet = sheetOf('plus-en-min-tot-20'), at = sheet.items.findIndex((item) => item.back === '4');
+  const image = photo(sheet, { write: (answer, i) => (i === at ? `0${answer}` : '') });
+  const answer = read(image, 'plus-en-min-tot-20').answers[at];
+  assert.deepEqual([answer.text, answer.verdict], ['04', 'right']);
+});
+
 test('the learner (leerling) may start in any box, but an empty box between two digits is unsure', () => {
   const sheet = sheetOf('tafeltrainer');
   const { boxRect } = CheckSheet;

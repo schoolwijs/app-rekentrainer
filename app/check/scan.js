@@ -244,10 +244,10 @@
     const { digits: read, isJoined } = readDigits(area, boxes, pad, model);
     if (!read.length) return { text: '', verdict: 'empty' };
     const text = textOf(read);
-    const chance = (number) => (number.length === read.length ? read.reduce((all, probs, i) => all * probs[number[i]], 1) : 0);
-    if (isJoined && text === expected && chance(text) >= RIGHT_FROM) return { text, verdict: 'right' };
-    if (isJoined && text !== expected && chance(text) >= WRONG_FROM) return { text, verdict: 'wrong' };
-    return { text, verdict: 'unsure' };
+    const chance = read.reduce((all, probs, i) => all * probs[text[i]], 1);
+    const isSame = Number(text) === Number(expected); // 04 is 4
+    if (!isJoined || chance < (isSame ? RIGHT_FROM : WRONG_FROM)) return { text, verdict: 'unsure' };
+    return { text, verdict: isSame ? 'right' : 'wrong' };
   }
 
   /** The class number (klasnummer) in the two boxes at the top, or null when it is not clear. The teacher (leerkracht) sees who it is. */
