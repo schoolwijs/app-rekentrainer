@@ -32,6 +32,21 @@ De vier lagere-schoolvarianten (`tafeltrainer`, `deeltafels`, `plus-en-min-tot-2
 - **Leerkrachtzijde**: via *Print drilkaartjes* in **Geef een taak**, met de instellingen van de taak. Schoolwijs opent de app dan met het verzoek `print`. De woorden op de knop komen uit `buttons.print` in het manifest.
 - **Twee formaten**: dubbelzijdige A4-drilkaartjes (voor- en achterkant horizontaal gespiegeld voor omslaan langs de lange zijde, in 5×9, 4×8 of 3×6) of een A4-invulblad met optionele verbetersleutel. De secundaire variant `tafels-tot-100` heeft geen drilkaartjes.
 
+## Bladen verbeteren met je gsm
+
+Op het afdrukscherm van de vier lagere-schoolvarianten staat de knop *Verbeter met je gsm*. Een leerling met een taak ziet de knop niet.
+
+1. **Druk af.** Je kiest één blad voor iedereen, of 25 verschillende bladen. Op elk blad staan 30 oefeningen, met één vakje per cijfer.
+2. **Neem van elk blad één foto.** De app zoekt de vier zwarte blokjes, leest de code onderaan en leest het cijfer in elk vakje.
+3. **Kijk na wat de app niet zeker weet.** Je ziet wat de leerling schreef, met het juiste antwoord ernaast. Je kunt elke fout ook zelf op juist zetten.
+
+Zo werkt het:
+
+- **Alles gebeurt op het toestel.** De foto's en de antwoorden gaan nergens naartoe. Sluit je de app, dan zijn ze weg. Ze komen dus ook niet in Resultaten.
+- **De app beslist niet met AI of een antwoord juist is.** Een klein model leest de cijfers. Daarna vergelijkt de app het getal met de uitkomst.
+- **De code bevat de keuzes en een toevalsgetal, geen naam.** Daarmee maakt de app dezelfde oefeningen opnieuw. Maakt een nieuwe versie andere oefeningen, dan weigert ze het oude blad.
+- **De app gebruikt de camera-knop van de browser** (`<input type="file" capture>`). Een app in Schoolwijs krijgt zelf geen toegang tot de camera.
+
 ## Op Schoolwijs
 
 Het bundelmanifest (`schemaVersion: 2`, id `rekentrainer`) staat in [`app/schoolwijs.json`](app/schoolwijs.json).
@@ -69,6 +84,10 @@ Past een antwoord bij meer dan één patroon, dan wint het eerste uit de lijst v
 ```
 app/index.html                de app: deel 3 bevat de 5 varianten, de rest is de motor van het sjabloon
 app/schoolwijs.json           het bundelmanifest (schemaVersion 2)
+app/check/sheet.js            het verbeterblad: de plaats van alles, de code en de PDF
+app/check/scan.js             leest een foto: de pagina, de code en de vakjes
+app/check/digit-model.js      het model dat één cijfer leest (gemaakt door tools/digit-model/)
+app/check/ui.js               het scherm voor de leerkracht
 app/cover.svg                 cover voor Tafeltrainer
 app/cover-deeltafels.svg      cover voor Deeltafels
 app/cover-plus-min-20.svg     cover voor Plus en min tot 20
@@ -107,3 +126,8 @@ Het script vervangt de motor en de componenten. De leerstof blijft zoals ze was.
 ## Licentie
 
 [CC BY-NC 4.0](LICENSE), © Schoolwijs.
+
+`app/check/digit-model.js` leest de cijfers op een verbeterblad. Het is onder meer getraind met
+[UCI Pendigits](https://archive.ics.uci.edu/dataset/81) van Alpaydin en Alimoglu en
+[Quick, Draw!](https://github.com/googlecreativelab/quickdraw-dataset) van Google, allebei CC BY 4.0. Alle bronnen staan in
+[`tools/digit-model/README.md`](tools/digit-model/README.md).

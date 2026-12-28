@@ -12,6 +12,8 @@ This repository is the worked-out Hero App, next to the template. It keeps its o
 
 `app/index.html` has the four parts of the template. Part 3 (`EXERCISE`) is the Tafeltrainer and its variants. The rest is the motor.
 
+`app/check/` checks a printed sheet (verbeterblad) with a photo. It has no part of the motor. Do you move something on the sheet, or change the code on it? Then raise `VERSION` in `sheet.js`, so the app refuses the old sheets. The app finds out by itself when a sheet has other exercises than it makes now.
+
 When you change the app:
 
 - Change only part 3 and the own CSS of block 2b. Part 4 and the block `TEMPLATE-COMPONENTS` come from the template. Update them with `tools/upgrade_motor.mjs`. A change that is good for every app goes to `template-app`, in a pull request there.
