@@ -1920,7 +1920,7 @@ for (const [variant, own] of Object.entries(PRINT_VARIANTS)) {
     if (mode === 'teacher' && globalThis.CheckUi) {
       globalThis.CheckUi.open({
         variant, exercise: EXERCISE, exercises: PRINT_VARIANTS, settings, classmates, className: group?.name,
-        ofClass: sw.evidence.ofClass, record: sw.evidence.record, pdf: sw.print.pdf,
+        ofClass: sw.evidence.ofClass, record: sw.evidence.record, camera: sw.camera, pdf: sw.print.pdf,
         buildCards: swBuildCardsPdf, accent: getComputedStyle(document.documentElement).getPropertyValue('--app-accent').trim(), drawBrand: swDrawSchoolwijsBrand, pdfText: swPdfText,
       });
     }

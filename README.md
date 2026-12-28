@@ -55,7 +55,7 @@ Zo werkt het:
 - **De app beslist niet met AI of een antwoord juist is.** Een klein model leest de cijfers. Daarna vergelijkt de app het getal met de uitkomst.
 - **De code bevat geen naam.** Ze bevat de keuzes, de moeilijke sommen, een toevalsgetal en een getal van 20 bits dat enkel de app van die klas aan een leerling kan koppelen. Daarmee maakt de app dezelfde oefeningen opnieuw. Maakt een nieuwe versie andere oefeningen, dan weigert ze het oude blad.
 - **Een klasnummer op een blad zonder naam leest de app ook.** Je ziet het nummer naast de naam, en je kunt een andere leerling kiezen.
-- **Live scannen werkt nog niet in Schoolwijs.** Een app draait er in een afgeschermd venster (`sandbox` zonder `allow-same-origin`), en daar weigert Chrome de camera. Schoolwijs moet het camerabeeld dus zelf tonen en doorgeven. Tot dan toont de app *Neem een foto* (`<input type="file" capture>`). Het toestel beslist zelf of het dan meteen de camera opent.
+- **Schoolwijs toont de camera** en geeft het beeld door met `sw.camera`, want een browser geeft geen camera aan een app in een sandbox. Daarvoor staat `camera` in `uses`. Schoolwijs bewaart geen beelden. Krijgt de app geen camera, dan toont ze *Neem een foto* (`<input type="file" capture>`). Het toestel beslist zelf of het dan meteen de camera opent.
 - **De resultaten van de klas** komen van `sw.evidence.ofClass()` en gaan terug met `sw.evidence.record()`. Daarvoor staat `results` in `uses`. Dat werkt enkel in de Schoolwijs-bibliotheek.
 
 ## Op Schoolwijs

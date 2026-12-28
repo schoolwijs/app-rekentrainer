@@ -3,9 +3,11 @@
   const PAUSE = 150; // ms between two looks at the camera, so the screen stays quick
   const STILL = 0.012; // how far the page may move between two looks, as a part of the width of the image
   const AWAY = 3; // looks without a page before the next sheet: the whole class can have the same code
-  const LONG = 2400; // the long side of an image, the same as for a photo
+  const LONG = 1920; // the long side of an image, the same as in Schoolwijs
+  const START = 'Hou een blad stil in beeld.';
 
-  const isPossible = () => Boolean(navigator.mediaDevices?.getUserMedia);
+  /** `camera` is `sw.camera`: null when Schoolwijs gives none, and undefined on a page without Schoolwijs, such as a demo. */
+  const isPossible = (camera) => Boolean(camera) || (camera === undefined && Boolean(navigator.mediaDevices?.getUserMedia));
 
   /** Where the page is on an image, or null: its center and two corners. */
   function placeOf(image) {
@@ -17,14 +19,31 @@
 
   const isStill = (now, before, width) => Boolean(before) && now.every(([x, y], i) => Math.hypot(x - before[i][0], y - before[i][1]) < STILL * width);
 
-  /**
-   * Shows the camera over `host` until the teacher (leerkracht) stops. `onSheet` gets the image of each sheet, and gives the text to show.
-   * Throws when the browser gives no camera.
-   */
-  async function run(host, onSheet) {
-    const stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 3840 }, height: { ideal: 2160 } } });
+  /** Looks at one image after the other. Gives the text to show when it takes a sheet, and nothing in between. */
+  function createLook(onSheet) {
+    let before = null, isTaken = false, away = 0;
+    return (image) => {
+      const place = placeOf(image);
+      if (!place) {
+        before = null;
+        away++;
+        if (away >= AWAY) isTaken = false;
+        return undefined;
+      }
+      away = 0;
+      const isNew = !isTaken && isStill(place, before, image.width);
+      before = place;
+      if (!isNew) return undefined;
+      isTaken = true;
+      return onSheet(image);
+    };
+  }
+
+  /** The camera of the browser itself, over `host`, for the app outside Schoolwijs. A browser gives none to an app in a sandbox. */
+  async function runOwn(host, look) {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } } });
     const video = Object.assign(document.createElement('video'), { muted: true, playsInline: true, srcObject: stream });
-    const text = Object.assign(document.createElement('p'), { textContent: 'Hou een blad stil in beeld.' });
+    const text = Object.assign(document.createElement('p'), { textContent: START });
     text.setAttribute('role', 'status');
     const stop = Object.assign(document.createElement('button'), { type: 'button', className: 'sw-button', textContent: 'Klaar' });
     const view = Object.assign(document.createElement('div'), { className: 'tt-check-camera' });
@@ -40,7 +59,7 @@
     for (const track of stream.getTracks()) track.onended = end;
 
     const canvas = document.createElement('canvas'), pen = canvas.getContext('2d', { willReadFrequently: true });
-    const look = () => {
+    const see = () => {
       const scale = Math.min(1, LONG / Math.max(video.videoWidth, video.videoHeight));
       canvas.width = Math.round(video.videoWidth * scale);
       canvas.height = Math.round(video.videoHeight * scale);
@@ -51,28 +70,15 @@
 
     try {
       await video.play();
-      let before = null, isTaken = false, away = 0;
       while (isRunning) {
         await wait(PAUSE);
         if (!isRunning || !video.videoWidth) continue;
-        const image = look(), place = placeOf(image);
-        if (!place) {
-          before = null;
-          away++;
-          if (away >= AWAY) isTaken = false;
-          continue;
-        }
-        away = 0;
-        if (!isTaken && isStill(place, before, image.width)) {
-          text.textContent = 'Even lezen…';
-          await wait(30); // lets the browser show the text first
-          view.classList.add('is-taken');
-          text.textContent = onSheet(image);
-          isTaken = true;
-          await wait(400);
-          view.classList.remove('is-taken');
-        }
-        before = place;
+        const said = look(see());
+        if (!said) continue;
+        text.textContent = said;
+        view.classList.add('is-taken');
+        await wait(400);
+        view.classList.remove('is-taken');
       }
     } finally {
       document.removeEventListener('visibilitychange', onHide);
@@ -81,5 +87,21 @@
     }
   }
 
-  globalThis.CheckCamera = { isPossible, run };
+  /** Schoolwijs shows its own camera. The first image already gives a text, so that the teacher knows what to do. */
+  function runInSchoolwijs(camera, look) {
+    let isFirst = true;
+    return camera.open((image) => {
+      const said = look(image) ?? (isFirst ? START : undefined);
+      isFirst = false;
+      return said;
+    });
+  }
+
+  /**
+   * Shows the camera until the teacher (leerkracht) stops. `onSheet` gets the image of each sheet, and gives the text to show.
+   * Throws when there is no camera.
+   */
+  const run = ({ host, camera, onSheet }) => (camera ? runInSchoolwijs(camera, createLook(onSheet)) : runOwn(host, createLook(onSheet)));
+
+  globalThis.CheckCamera = { isPossible, createLook, run };
 })();

@@ -27,7 +27,8 @@
   ],
   "uses": [
     "storage",
-    "results"
+    "results",
+    "camera"
   ],
   "authors": [
     "Schoolwijs"

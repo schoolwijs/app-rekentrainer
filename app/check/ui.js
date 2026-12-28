@@ -193,7 +193,7 @@
   async function useCamera() {
     messages = [];
     try {
-      await globalThis.CheckCamera.run(dialog, takeSheet);
+      await globalThis.CheckCamera.run({ host: dialog, camera: app.camera, onSheet: takeSheet });
     } catch (e) {
       console.warn('camera', e);
       isCameraOff = true;
@@ -320,7 +320,7 @@
   }
 
   function checkPanel() {
-    const hasCamera = globalThis.CheckCamera.isPossible() && !isCameraOff;
+    const hasCamera = globalThis.CheckCamera.isPossible(app.camera) && !isCameraOff;
     const photos = el('div', { className: 'tt-check-actions' },
       hasCamera ? button('Scan de bladen', useCamera) : photoButton('Neem een foto', { capture: true }, 'sw-button'),
       photoButton('Kies foto’s', { multiple: true }, 'sw-button sw-button--secondary'));
