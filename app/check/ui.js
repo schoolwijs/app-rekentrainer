@@ -164,7 +164,6 @@
   /** Adds a checked sheet, and says what is wrong. The whole class can have the same sheet without a name, so a number that comes twice is misread. */
   function add(result) {
     if (result.error) return result.error;
-    if (result.sheet.variant !== app.variant) return 'variant';
     const learner = learnerOf(result);
     const same = learner ? sheets.findIndex((s) => s.sheet.id === result.sheet.id && s.learner === learner) : -1;
     const isNamed = result.sheet.learnerRef !== 0;
@@ -176,7 +175,7 @@
     return isNamed ? 'twice' : 'who';
   }
 
-  const read = (image) => globalThis.CheckScan.checkPhoto(image, { ...app.exercises, [app.variant]: app.exercise }, globalThis.SwDigitModel);
+  const read = (image) => globalThis.CheckScan.checkPhoto(image, app.variant, app.exercise, globalThis.SwDigitModel);
   function notReadable(e) {
     console.warn('check', e);
     return { error: 'photo' };
@@ -193,7 +192,7 @@
   async function useCamera() {
     messages = [];
     try {
-      await globalThis.CheckCamera.run({ host: dialog, camera: app.camera, onSheet: takeSheet });
+      await globalThis.CheckCamera.run({ camera: app.camera, onSheet: takeSheet });
     } catch (e) {
       console.warn('camera', e);
       isCameraOff = true;
@@ -249,7 +248,7 @@
     const isWrong = answer.verdict === 'wrong' || answer.verdict === 'marked';
     if (answer.read === 'unsure' && !answer.isDecided) answer.verdict = isWrong ? 'unsure' : 'marked';
     // What the app read comes back, so Resultaten keeps the number that the learner wrote.
-    else answer.verdict = isRight(answer) ? (answer.read === 'unsure' || answer.read === 'right' ? 'marked' : answer.read) : 'right';
+    else answer.verdict = isRight(answer) ? (answer.read === 'unsure' ? 'marked' : answer.read) : 'right';
     draw();
   }
 
@@ -320,7 +319,7 @@
   }
 
   function checkPanel() {
-    const hasCamera = globalThis.CheckCamera.isPossible(app.camera) && !isCameraOff;
+    const hasCamera = Boolean(app.camera) && !isCameraOff;
     const photos = el('div', { className: 'tt-check-actions' },
       hasCamera ? button('Scan de bladen', useCamera) : photoButton('Neem een foto', { capture: true }, 'sw-button'),
       photoButton('Kies foto’s', { multiple: true }, 'sw-button sw-button--secondary'));
@@ -357,8 +356,8 @@
 
   /**
    * Shows the teacher side over the start screen of the app.
-   * @param {{ variant: string, exercise: object, exercises: object, settings: object, classmates: { id: string, alias: string, number?: number | null }[] | null, className?: string,
-   *   ofClass: Function, record: Function, pdf: Function, buildCards: Function, accent: string, drawBrand: Function, pdfText: Function }} options
+   * @param {{ variant: string, exercise: object, settings: object, classmates: { id: string, alias: string, number?: number | null }[] | null, className?: string,
+   *   ofClass: Function, record: Function, camera: object | null, pdf: Function, buildCards: Function, accent: string, drawBrand: Function, pdfText: Function }} options
    */
   async function open(options) {
     if (dialog) return;

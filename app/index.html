@@ -807,10 +807,6 @@ main.app:has(.tt-mode-groot) { --app-accent: var(--sw-deep); }
 .tt-check-answer.is-good span { color: var(--good); }
 .tt-check-answer.is-wrong { border-color: var(--wrong); background: var(--wrong-soft); }
 .tt-check-answer.is-wrong span { color: var(--wrong); }
-.tt-check > .tt-check-camera { position: fixed; inset: 0; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: .8rem; padding: 1rem; background: #111; color: #fff; }
-.tt-check-camera video { flex: 1; min-height: 0; width: 100%; object-fit: contain; border: 4px solid transparent; border-radius: 14px; }
-.tt-check-camera.is-taken video { border-color: #6fd08c; }
-.tt-check-camera p { font: 800 1.15rem/1.3 var(--app-font-header); text-align: center; min-height: 3rem; }
 .tt-check-sheets { display: flex; flex-direction: column; gap: .8rem; }
 .tt-check-sheets > li { display: flex; flex-direction: column; gap: .4rem; padding-top: .8rem; border-top: 1px solid var(--app-border); }
 .tt-check-sheets > li > canvas { width: min(100%, 22rem); }
@@ -1912,14 +1908,13 @@ const EXERCISE = {
 
 // The teacher side (leerkrachtkant) "Oefen op papier" (app/check/). The engine has no place for it, but it draws the picture of the start
 // screen each time it shows that screen: then the teacher side comes over it.
-const PRINT_VARIANTS = Object.fromEntries(Object.entries(EXERCISE.variants).filter(([, v]) => v.print));
-for (const [variant, own] of Object.entries(PRINT_VARIANTS)) {
+for (const [variant, own] of Object.entries(EXERCISE.variants).filter(([, v]) => v.print)) {
   const startPicture = own.startPicture ?? EXERCISE.startPicture;
   own.startPicture = () => {
     const { mode, settings, classmates, class: group } = sw.context;
     if (mode === 'teacher' && globalThis.CheckUi) {
       globalThis.CheckUi.open({
-        variant, exercise: EXERCISE, exercises: PRINT_VARIANTS, settings, classmates, className: group?.name,
+        variant, exercise: EXERCISE, settings, classmates, className: group?.name,
         ofClass: sw.evidence.ofClass, record: sw.evidence.record, camera: sw.camera, pdf: sw.print.pdf,
         buildCards: swBuildCardsPdf, accent: getComputedStyle(document.documentElement).getPropertyValue('--app-accent').trim(), drawBrand: swDrawSchoolwijsBrand, pdfText: swPdfText,
       });

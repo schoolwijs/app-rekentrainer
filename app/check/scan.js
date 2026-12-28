@@ -260,14 +260,14 @@
   }
 
   /**
-   * Checks one photo. `image` is ImageData, `exercises` are the variants of the app and `model` reads one digit.
-   * @returns {{ error: 'no-page' | 'version' }} or {{ sheet, name, number, answers }}. The crops hold brightness, for the screen of the teacher.
+   * Checks one photo. `image` is ImageData, and `model` reads one digit.
+   * @returns {{ error: 'no-page' | 'version' | 'variant' }} or {{ sheet, name, number, answers }}. The crops hold brightness, for the screen of the teacher.
    * `number` is what a learner wrote: a sheet with a printed name has the learner in its code.
    */
-  function checkPhoto(image, exercises, model) {
+  function checkPhoto(image, variantId, exercise, model) {
     const img = toGray(image), page = findPage(img);
     if (!page) return { error: 'no-page' };
-    const { sheet, error } = Sheet.openSheet(page.bits, exercises);
+    const { sheet, error } = Sheet.openSheet(page.bits, variantId, exercise);
     if (error) return { error };
     const answers = sheet.items.map((item, i) => {
       const r = Sheet.answerRect(i, sheet.boxes), pad = 3;

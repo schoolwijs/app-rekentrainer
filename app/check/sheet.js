@@ -124,14 +124,15 @@
   }
 
   /**
-   * The sheet that belongs to the bits: { sheet }, or { error }. A sheet of an older app can give other exercises for the same
-   * seed. Then the check in the code differs, and the app must not check it with the wrong answers.
+   * The sheet of this variant that belongs to the bits: { sheet }, or { error }. A sheet of an older app can give other exercises for
+   * the same seed. Then the check in the code differs, and the app must not check it with the wrong answers.
    */
-  function openSheet(bits, exercises) {
+  function openSheet(bits, variantId, exercise) {
     const code = decode(bits);
     if (!code) return { error: 'unreadable' };
-    const variant = VARIANTS[code.variant], exercise = variant && exercises[variant.id];
-    if (code.version !== VERSION || !exercise) return { error: 'version' };
+    const variant = VARIANTS[code.variant];
+    if (code.version !== VERSION || !variant) return { error: 'version' };
+    if (variant.id !== variantId) return { error: 'variant' };
     const settings = { skills: exercise.skills.filter((_, i) => code.skills & (1 << i)), bewerking: OPERATIONS[code.operation] };
     const pool = Personal.poolOf(exercise, settings), hard = readHard(code, pool.length);
     if (hard.some((place) => place >= pool.length)) return { error: 'version' };
@@ -139,7 +140,7 @@
     if (checkOf(items) !== code.check) return { error: 'version' };
     // Two marks before the hexadecimal digits: a code of 204 bits fits in the 64 characters that Schoolwijs takes.
     const id = `v${VERSION}-${Array.from({ length: bits.length / 4 }, (_, i) => fromBits(bits.slice(i * 4, i * 4 + 4)).toString(16)).join('')}`;
-    return { sheet: { id, variant: variant.id, title: exercise.title, boxes: variant.boxes, settings, items, learnerRef: code.learner } };
+    return { sheet: { id, boxes: variant.boxes, settings, items, learnerRef: code.learner } };
   }
 
   /** A name with letters that the font of the PDF does not have comes as a picture: never leave a letter out of a name. */
@@ -209,5 +210,5 @@
     return doc.save();
   }
 
-  globalThis.CheckSheet = { PAGE, MARK, MARKS, CODE, NAME, NUMBER, COUNT, VARIANTS, answerRect, boxRect, cellCenter, encode, decode, learnerRef, createSheet, openSheet, drawName, buildPdf };
+  globalThis.CheckSheet = { PAGE, MARK, MARKS, CODE, NAME, NUMBER, VARIANTS, answerRect, boxRect, cellCenter, decode, learnerRef, createSheet, openSheet, drawName, buildPdf };
 })();

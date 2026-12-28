@@ -63,14 +63,15 @@ function turned({ data, width, height }) {
   return { data: out, width: height, height: width };
 }
 
-const read = (image, model = SwDigitModel) => CheckScan.checkPhoto(image, exercises, model);
+/** Opens a sheet as the app of `id` does. */
+const open = (bits, id, own = exercises) => CheckSheet.openSheet(bits, id, own[id]);
+const read = (image, id = 'tafeltrainer', model = SwDigitModel) => CheckScan.checkPhoto(image, id, exercises[id], model);
 
 test('the code on a sheet (verbeterblad) brings back the same exercises, for each variant with a print screen', () => {
   assert.deepEqual(CheckSheet.VARIANTS.map((v) => v.id), Object.keys(exercises));
   for (const id of Object.keys(exercises)) for (let seed = 0; seed < 50; seed++) {
     const made = sheetOf(id, seed * 99991);
-    const { sheet } = CheckSheet.openSheet(made.bits, exercises);
-    assert.equal(sheet.variant, id);
+    const { sheet } = open(made.bits, id);
     assert.deepEqual(sheet.items, made.items);
   }
 });
@@ -78,7 +79,11 @@ test('the code on a sheet (verbeterblad) brings back the same exercises, for eac
 test('a sheet keeps the choices of the teacher (leerkracht)', () => {
   const made = sheetOf('plus-en-min-tot-100', 3, { skills: ['tot-100-brug-e'], bewerking: 'min' });
   assert.ok(made.items.every((it) => it.worksheet.includes('−')));
-  assert.deepEqual(CheckSheet.openSheet(made.bits, exercises).sheet.items, made.items);
+  assert.deepEqual(open(made.bits, 'plus-en-min-tot-100').sheet.items, made.items);
+});
+
+test('a sheet of another variant is refused', () => {
+  assert.equal(open(sheetOf('deeltafels').bits, 'tafeltrainer').error, 'variant');
 });
 
 test('every answer fits in the boxes of its sheet', () => {
@@ -93,14 +98,14 @@ test('one or two wrong bits never open another sheet', () => {
     const wrong = [...bits];
     wrong[a] ^= 1;
     if (b !== a) wrong[b] ^= 1;
-    assert.equal(CheckSheet.openSheet(wrong, exercises).error, 'unreadable');
+    assert.equal(open(wrong, 'deeltafels').error, 'unreadable');
   }
 });
 
 test('a sheet of an app that now makes other exercises is refused, not checked with the wrong answers', () => {
   const { bits } = sheetOf('tafeltrainer');
   const changed = { ...exercises, tafeltrainer: { ...exercises.tafeltrainer, print: { ...exercises.tafeltrainer.print, makeItems: (...args) => exercises.tafeltrainer.print.makeItems(...args).reverse() } } };
-  assert.equal(CheckSheet.openSheet(bits, changed).error, 'version');
+  assert.equal(open(bits, 'tafeltrainer', changed).error, 'version');
 });
 
 test('a photo from an angle, with a shadow, gives the sheet and the answers', () => {
@@ -121,7 +126,7 @@ test('the photo can be turned', () => {
   const sheet = sheetOf('deeltafels');
   let image = photo(sheet);
   for (let i = 0; i < 4; i++) {
-    assert.deepEqual(read(image).sheet?.items, sheet.items, `${i * 90} degrees`);
+    assert.deepEqual(read(image, 'deeltafels').sheet?.items, sheet.items, `${i * 90} degrees`);
     image = turned(image);
   }
 });
@@ -138,7 +143,7 @@ test('a digit that is not clear makes the whole answer unsure, also when the oth
   const sheet = sheetOf('plus-en-min-tot-20');
   const first = sheet.items[0].back, other = first === '22' ? '11' : '22';
   const image = photo(sheet, { write: (_, i) => (i === 0 ? '22' : '') });
-  const verdict = (...digits) => read(image, model(digits)).answers[0].verdict;
+  const verdict = (...digits) => read(image, 'plus-en-min-tot-20', model(digits)).answers[0].verdict;
   assert.equal(verdict(...[...other].map((d) => digit(+d))), 'wrong');
   assert.equal(verdict(digit(+other[0]), digit(+other[1], 0.7)), 'unsure');
   assert.equal(verdict(digit(+other[0]), digit(10)), 'unsure', 'something that is no digit');
@@ -148,7 +153,7 @@ test('it takes less to call an answer right than to call it wrong', () => {
   const sheet = sheetOf('plus-en-min-tot-20');
   const at = sheet.items.findIndex((item) => item.back.length === 1), expected = Number(sheet.items[at].back);
   const image = photo(sheet, { write: (_, i) => (i === at ? '2' : '') });
-  const verdict = (value, chance) => read(image, model([digit(value, chance)])).answers[at].verdict;
+  const verdict = (value, chance) => read(image, 'plus-en-min-tot-20', model([digit(value, chance)])).answers[at].verdict;
   assert.equal(verdict(expected, 0.8), 'right');
   assert.equal(verdict((expected + 1) % 10, 0.8), 'unsure');
   assert.equal(verdict((expected + 1) % 10, 0.99), 'wrong');
@@ -169,7 +174,7 @@ test('the learner (leerling) may start in any box, but an empty box between two 
         image.data.fill(40, (v * image.width + u) * 4, (v * image.width + u) * 4 + 3);
       }
     }
-    return read(image, model([digit(1)])).answers[0];
+    return read(image, 'tafeltrainer', model([digit(1)])).answers[0];
   };
   assert.equal(at(0).text, '1');
   assert.equal(at(2).text, '1');
@@ -202,7 +207,7 @@ test('a sheet with a name has mostly the hard sums of that learner (leerling), a
     const own = CheckPersonal.poolOf(exercises[id], settings).filter((_, i) => i % 5 === 0).slice(0, 30).map((sum) => sum.id);
     const made = CheckSheet.createSheet(id, exercises[id], settings, 12345, learner(wrong(...own)));
     assert.equal(made.bits.length, CheckSheet.CODE.cols * CheckSheet.CODE.rows);
-    const { sheet } = CheckSheet.openSheet(made.bits, exercises);
+    const { sheet } = open(made.bits, id);
     assert.deepEqual(sheet.items, made.items, id);
     assert.equal(sheet.learnerRef, CheckSheet.learnerRef('3f0a61'));
     assert.ok(sheet.id.length <= 64);
@@ -234,12 +239,12 @@ test('a sheet is always full, also when every sum of one table is hard', () => {
 test('a learner without results gets the same mix as a sheet without a name', () => {
   const made = CheckSheet.createSheet('deeltafels', exercises.deeltafels, exercises.deeltafels.defaults, 9, learner());
   assert.deepEqual(made.items, sheetOf('deeltafels', 9).items);
-  assert.equal(CheckSheet.openSheet(sheetOf('deeltafels', 9).bits, exercises).sheet.learnerRef, 0);
+  assert.equal(open(sheetOf('deeltafels', 9).bits, 'deeltafels').sheet.learnerRef, 0);
 });
 
 test('a checked sheet becomes answers that fit the manifest, without what was left open', () => {
   const settings = { skills: ['tot-20-met-brug'], bewerking: 'plus' };
-  const { sheet } = CheckSheet.openSheet(CheckSheet.createSheet('plus-en-min-tot-20', exercises['plus-en-min-tot-20'], settings, 3).bits, exercises);
+  const { sheet } = open(CheckSheet.createSheet('plus-en-min-tot-20', exercises['plus-en-min-tot-20'], settings, 3).bits, 'plus-en-min-tot-20');
   const verdicts = [['right', '?'], ['wrong', null], ['empty', ''], ['marked', '4']];
   const answers = sheet.items.slice(0, 4).map((item, i) => ({ key: item.key, expected: item.back, verdict: verdicts[i][0], text: verdicts[i][1] ?? String(Number(item.back) + 1) }));
   const [right, wrongOne, marked, ...rest] = CheckPersonal.answersOf(exercises['plus-en-min-tot-20'], sheet, answers);
@@ -258,10 +263,10 @@ test('the class number (klasnummer) on a sheet without a name is read, or left t
     const [u, v] = map(NUMBER.x + NUMBER.w * x, NUMBER.y + NUMBER.h * y).map(Math.round);
     image.data.fill(40, (v * image.width + u) * 4, (v * image.width + u) * 4 + 3);
   }
-  assert.equal(read(image, model([digit(1)])).number, 1);
-  assert.equal(read(image, model([digit(1, 0.4)])).number, null);
-  assert.equal(read(photo(sheet)).number, null);
-  assert.equal(read(photo(CheckSheet.createSheet('deeltafels', exercises.deeltafels, {}, 1, learner()))).number, null);
+  assert.equal(read(image, 'deeltafels', model([digit(1)])).number, 1);
+  assert.equal(read(image, 'deeltafels', model([digit(1, 0.4)])).number, null);
+  assert.equal(read(photo(sheet), 'deeltafels').number, null);
+  assert.equal(read(photo(CheckSheet.createSheet('deeltafels', exercises.deeltafels, {}, 1, learner())), 'deeltafels').number, null);
 });
 
 test('the camera takes a sheet one time, when it is still, and the next one after the table is empty', () => {
@@ -275,12 +280,6 @@ test('the camera takes a sheet one time, when it is still, and the next one afte
 
 test('Schoolwijs shows its camera, and the first image already says what to do', async () => {
   const said = [], blank = photo(sheetOf('tafeltrainer', 5), { light: () => 0 });
-  await CheckCamera.run({ host: null, onSheet: () => '', camera: { open: async (onImage) => { for (let i = 0; i < 2; i++) said.push(await onImage(blank)); } } });
+  await CheckCamera.run({ onSheet: () => '', camera: { open: async (onImage) => { for (let i = 0; i < 2; i++) said.push(await onImage(blank)); } } });
   assert.deepEqual(said, ['Hou een blad stil in beeld.', undefined]);
-});
-
-test('the scan button is only there with a camera', () => {
-  assert.equal(CheckCamera.isPossible({ open() {} }), true);
-  assert.equal(CheckCamera.isPossible(null), false);
-  assert.equal(CheckCamera.isPossible(undefined), false); // node has no camera
 });
