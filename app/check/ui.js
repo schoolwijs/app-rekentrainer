@@ -349,8 +349,9 @@
     if (position >= 0) (isSame(buttons[position]) ? buttons[position] : buttons.find(isSame))?.focus({ preventScroll: true });
   }
 
-  /** The sums that the class already practises, or the usual choice of the app. */
-  function firstChoices({ exercise, settings }) {
+  /** What the task (taak) of the class asks, or the sums that the class already practises, or the usual choice of the app. */
+  function firstChoices({ exercise, settings, hasTask }) {
+    if (hasTask) return { ...exercise.defaults, ...settings };
     const seen = new Set(Object.values(scores).flatMap((items) => Object.keys(items)));
     const skills = exercise.skills.filter((skill) => globalThis.CheckPersonal.poolOf(exercise, { skills: [skill] }).some((sum) => seen.has(sum.id)));
     return { ...exercise.defaults, ...settings, ...(skills.length ? { skills } : {}) };
@@ -370,9 +371,11 @@
     dialog = el('dialog', { className: 'tt-check', oncancel: (e) => e.preventDefault(), onclose: () => dialog.showModal() });
     dialog.setAttribute('aria-labelledby', 'checkTitle');
     document.body.append(dialog);
+    // The results decide the first choices and the sheets, so the teacher waits for them.
+    busy = people().length ? 'De resultaten van de klas komen eraan…' : '';
     draw();
     dialog.showModal();
-    if (!people().length) return;
+    if (!busy) return;
     try {
       scores = await app.ofClass();
       choices = firstChoices(app);
@@ -380,6 +383,7 @@
       console.warn('ofClass', e);
       messages = ['De resultaten van de klas zijn er nu niet. Elke leerling krijgt een gewone mix.'];
     }
+    busy = '';
     draw();
   }
 
