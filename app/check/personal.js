@@ -67,7 +67,7 @@
     return separate([...top, ...half(chosen.slice(first), middle - first, count - middle)]);
   }
 
-  /** The answers for `sw.evidence.record`. An empty answer says nothing about the sum, so it does not count. */
+  /** The answers for `sw.evidence.add`. An empty answer says nothing about the sum, so it does not count. */
   function answersOf(exercise, sheet, answers) {
     const pool = new Map(poolOf(exercise, sheet.settings).map((sum) => [sum.key, sum]));
     return answers.filter((a) => a.verdict !== 'empty').map((a) => {

@@ -234,11 +234,11 @@
     let isFailed = false;
     for (const s of sheets.filter(isReady)) {
       try {
-        const { added } = await app.record({ learner: s.learner, id: s.sheet.id, answers: globalThis.CheckPersonal.answersOf(app.exercise, s.sheet, s.answers) });
+        const { added } = await app.add({ learner: s.learner, id: s.sheet.id, medium: 'paper', answers: globalThis.CheckPersonal.answersOf(app.exercise, s.sheet, s.answers) });
         s.isSaved = true;
         s.wasThere = !added;
       } catch (e) {
-        console.warn('record', e);
+        console.warn('evidence.add', e);
         isFailed = true;
       }
     }
@@ -381,7 +381,7 @@
   /**
    * Shows the teacher side over the start screen of the app.
    * @param {{ variant: string, exercise: object, settings: object, hasTask: boolean, classmates: { id: string, alias: string, number?: number | null }[] | null, className?: string,
-   *   ofClass: Function, record: Function, camera: object | null, pdf: Function, buildCards: Function, accent: string, drawBrand: Function, pdfText: Function }} options
+   *   ofClass: Function, add: Function, camera: object | null, pdf: Function, buildCards: Function, accent: string, drawBrand: Function, pdfText: Function }} options
    */
   async function open(options) {
     if (dialog) return;

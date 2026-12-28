@@ -1917,7 +1917,7 @@ function openTeacherSide(variant) {
   const { settings, assignment, classmates, class: group } = sw.context;
   globalThis.CheckUi.open({
     variant, exercise: EXERCISE, settings, hasTask: assignment !== null, classmates, className: group?.name,
-    ofClass: sw.evidence.ofClass, record: sw.evidence.record, camera: sw.camera, pdf: sw.print.pdf,
+    ofClass: sw.evidence.ofClass, add: sw.evidence.add, camera: sw.camera, pdf: sw.print.pdf,
     buildCards: swBuildCardsPdf, accent: getComputedStyle(document.documentElement).getPropertyValue('--app-accent').trim(), drawBrand: swDrawSchoolwijsBrand, pdfText: swPdfText,
   });
 }

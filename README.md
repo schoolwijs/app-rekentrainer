@@ -56,7 +56,7 @@ Zo werkt het:
 - **De code bevat geen naam.** Ze bevat de keuzes, de moeilijke sommen, een toevalsgetal en een getal van 20 bits dat enkel de app van die klas aan een leerling kan koppelen. Daarmee maakt de app dezelfde oefeningen opnieuw. Maakt een nieuwe versie andere oefeningen, dan weigert ze het oude blad.
 - **Een klasnummer op een blad zonder naam leest de app ook.** Je ziet het nummer naast de naam, en je kunt een andere leerling kiezen.
 - **Schoolwijs toont de camera** en geeft het beeld door met `sw.camera`, want een browser geeft geen camera aan een app in een sandbox. Daarvoor staat `camera` in `uses`. Schoolwijs bewaart geen beelden. Krijgt de app geen camera, dan toont ze *Neem een foto* (`<input type="file" capture>`). Het toestel beslist zelf of het dan meteen de camera opent.
-- **De resultaten van de klas** komen van `sw.evidence.ofClass()` en gaan terug met `sw.evidence.record()`. Daarvoor staat `results` in `uses`. Dat werkt enkel in de Schoolwijs-bibliotheek.
+- **De resultaten van de klas** komen van `sw.evidence.ofClass()`. De antwoorden van een blad voegt de app toe aan het leerbewijs met `sw.evidence.add()` en `medium: 'paper'`, zodat Resultaten zegt dat ze op papier zijn gemaakt. Daarvoor staat `results` in `uses`. Dat werkt enkel in de Schoolwijs-bibliotheek.
 
 ## Op Schoolwijs
 
