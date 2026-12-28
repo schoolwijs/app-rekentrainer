@@ -1,0 +1,7 @@
+tensorflow-cpu==2.22.1
+numpy==2.5.5
+numba==0.68.1
+scipy==1.18.1
+pillow==13.0.0
+pandas==3.1.2
+pyreadr==0.5.9
