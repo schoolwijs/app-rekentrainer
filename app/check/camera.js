@@ -1,35 +1,35 @@
 // Checks a pile of sheets (verbeterbladen) with the live camera: hold a sheet still, and the app takes it by itself.
 (() => {
   const STILL = 0.012; // how far the page may move between two looks, as a part of the width of the image
-  const AWAY = 3; // looks without a page before the next sheet: the whole class can have the same code
+  const AWAY = 3; // looks without a page before the app takes the same code again: the whole class can have the same sheet without a name
   const START = 'Hou een blad stil in beeld.';
 
-  /** Where the page is on an image, or null: its center and two corners. */
-  function placeOf(image) {
+  /** The page on an image, or null: its code, and where its center and two corners are. */
+  function pageOn(image) {
     const page = globalThis.CheckScan.findPage(globalThis.CheckScan.toGray(image));
     if (!page) return null;
     const { w, h } = globalThis.CheckSheet.PAGE;
-    return [page.map(w / 2, h / 2), page.map(0, 0), page.map(w, h)];
+    return { code: page.bits.join(''), place: [page.map(w / 2, h / 2), page.map(0, 0), page.map(w, h)] };
   }
 
-  const isStill = (now, before, width) => Boolean(before) && now.every(([x, y], i) => Math.hypot(x - before[i][0], y - before[i][1]) < STILL * width);
+  const isStill = (now, before, width) => before?.code === now.code && now.place.every(([x, y], i) => Math.hypot(x - before.place[i][0], y - before.place[i][1]) < STILL * width);
 
   /** Looks at one image after the other. Gives the text to show when it takes a sheet, and nothing in between. */
   function createLook(onSheet) {
-    let before = null, isTaken = false, away = 0;
+    let before = null, taken = null, away = 0;
     return (image) => {
-      const place = placeOf(image);
-      if (!place) {
+      const page = pageOn(image);
+      if (!page) {
         before = null;
         away++;
-        if (away >= AWAY) isTaken = false;
+        if (away >= AWAY) taken = null;
         return undefined;
       }
       away = 0;
-      const isNew = !isTaken && isStill(place, before, image.width);
-      before = place;
+      const isNew = page.code !== taken && isStill(page, before, image.width);
+      before = page;
       if (!isNew) return undefined;
-      isTaken = true;
+      taken = page.code;
       return onSheet(image);
     };
   }

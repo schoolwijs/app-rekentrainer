@@ -306,6 +306,14 @@ test('the camera takes a sheet one time, when it is still, and the next one afte
   assert.deepEqual(said, ['', '', 'blad 1', '', '', '', '', '', '', '', '', '', 'blad 2']);
 });
 
+test('the camera takes the next sheet of a pile at once, because its code differs', () => {
+  const of = (id, seed) => photo(CheckSheet.createSheet('tafeltrainer', exercises.tafeltrainer, {}, seed, { ...learner(), id }));
+  const [first, second] = [of('a1', 1), of('b2', 2)];
+  let n = 0;
+  const look = CheckCamera.createLook(() => `blad ${++n}`);
+  assert.deepEqual([first, first, second, second, second, first, first].map((image) => look(image) ?? ''), ['', 'blad 1', '', 'blad 2', '', '', 'blad 3']);
+});
+
 test('Schoolwijs shows its camera, and the first image already says what to do', async () => {
   const said = [], blank = photo(sheetOf('tafeltrainer', 5), { light: () => 0 });
   await CheckCamera.run({ onSheet: () => '', camera: { open: async (onImage) => { for (let i = 0; i < 2; i++) said.push(await onImage(blank)); } } });
