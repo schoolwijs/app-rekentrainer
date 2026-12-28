@@ -788,6 +788,8 @@ main.app:has(.tt-mode-groot) { --app-accent: var(--sw-deep); }
 .is-classroom #panel :is(.tt-big, .feedback .next) { width: auto; min-width: 15rem; min-height: 4rem; font-size: 1.4rem; align-self: center; }
 /* Next (Volgende) comes in the place of the button that shows the answer (Toon antwoord), with the same height. */
 .is-classroom #panel .feedback .next { margin-top: 0; }
+/* The question with its speaker stands above that button, so the place is at the bottom of the panel. */
+.is-classroom #panel > .feedback-slot > .feedback { align-self: flex-end; }
 .is-classroom #practice:is([data-phase='juist'], [data-phase='feedback']) #panel > .tt-big { visibility: hidden; }
 
 @media (max-height: 700px) {
