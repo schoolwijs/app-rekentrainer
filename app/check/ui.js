@@ -366,7 +366,8 @@
     app = options;
     tab = matchMedia(PHONE).matches ? 'check' : 'print';
     choices = firstChoices(app);
-    dialog = el('dialog', { className: 'tt-check', oncancel: (e) => e.preventDefault() });
+    // A browser lets a page stop Escape only once, so the dialog also opens again: the sheets that are not saved are only here.
+    dialog = el('dialog', { className: 'tt-check', oncancel: (e) => e.preventDefault(), onclose: () => dialog.showModal() });
     dialog.setAttribute('aria-labelledby', 'checkTitle');
     document.body.append(dialog);
     draw();
