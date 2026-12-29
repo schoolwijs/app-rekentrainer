@@ -1259,15 +1259,16 @@ function drawSum(item) {
 }
 
 /** The worked example (voorbeeld) before the first sum with a bridge (brug). */
-const PM_EXAMPLES = { 'tot-20-met-brug': 'tot-20-met-brug_8+5', 'tot-100-brug-e': 'tot-100-brug-e_58+7', 'tot-100-brug-te': 'tot-100-brug-te_36+17' };
-function plusMinExample(skill) {
-  const item = PM_EXAMPLES[skill] && makePlusMinItemFromId(PM_EXAMPLES[skill], [skill]);
+const PM_EXAMPLES = { 'tot-20-met-brug': ['8+5', '13-5'], 'tot-100-brug-e': ['58+7', '63-7'], 'tot-100-brug-te': ['36+17', '52-17'] };
+function plusMinExample(skill, level, settings) {
+  const isMinus = settings?.bewerking === 'min';
+  const item = PM_EXAMPLES[skill] && makePlusMinItemFromId(`${skill}_${PM_EXAMPLES[skill][isMinus ? 1 : 0]}`, [skill]);
   if (!item) return null;
-  const { a, b } = item, { parts: [first, rest], steps } = splitSum(item);
-  const say = `Splits ${b} in ${first} en ${rest}. ${skill === 'tot-100-brug-te' ? 'Tel er eerst het tiental bij.' : `Zo maak je eerst ${steps[0][2]}.`} Doe dan de rest erbij.`;
+  const { a, op, b } = item, { parts: [first, rest], steps } = splitSum(item);
+  const say = `Splits ${b} in ${first} en ${rest}. ${skill === 'tot-100-brug-te' ? (isMinus ? 'Doe eerst het tiental eraf.' : 'Tel er eerst het tiental bij.') : `Zo maak je eerst ${steps[0][2]}.`} Doe dan de rest ${isMinus ? 'eraf' : 'erbij'}.`;
   return {
     item: item.id,
-    stage: `<div class="tt-worked"><p class="tt-sum">${a} <span class="tt-op">+</span> ${b} <span class="tt-op">=</span> <span class="tt-right tt-unknown">${item.correct}</span></p>${drawSum(item)}</div>`,
+    stage: `<div class="tt-worked"><p class="tt-sum">${a} <span class="tt-op">${signOf(op)}</span> ${b} <span class="tt-op">=</span> <span class="tt-right tt-unknown">${item.correct}</span></p>${drawSum(item)}</div>`,
     html: `<div class="example"><strong>Zo reken je over de brug</strong><p>${say}</p></div>`,
     after: ({ panel, ui, settings }) => { if (settings.voorlezen) addSpeaker(panel.querySelector('.example p'), say, ui); },
   };
@@ -2084,13 +2085,14 @@ function addTeacherButton(variant) {
   document.querySelector('#start .actions').append(button);
 }
 for (const [variant, own] of Object.entries(EXERCISE.variants).filter(([, v]) => v.print)) {
-  const startPicture = own.startPicture ?? EXERCISE.startPicture, { show } = own;
+  const startPicture = own.startPicture ?? EXERCISE.startPicture, { show, example } = own;
   own.startPicture = () => {
     if (isTeacherSide()) openTeacherSide(variant);
     if (sw.context.mode === 'preview') queueMicrotask(() => addTeacherButton(variant)); // after the buttons of the engine
     return startPicture?.() ?? '';
   };
   // The question stays empty, so it does not read itself aloud and no key answers it.
+  if (example) own.example = (...args) => (isTeacherSide() ? null : example(...args)); // it would come before the first question
   own.show = (item, env) => (isTeacherSide() ? openTeacherSide(variant) : show(item, env));
 }
 

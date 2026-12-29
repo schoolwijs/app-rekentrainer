@@ -1,4 +1,4 @@
-import { test } from 'node:test';
+import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   variant,
@@ -296,4 +296,27 @@ test('an estimate (schatting) stays close to the answer', () => {
 
 test('the end text gives no praise when the teacher (leerkracht) showed every answer', () => {
   for (const v of VARIANTS) assert.equal(v.endText({ wrongIds: [], answered: 0 }), '');
+});
+
+describe('the worked example (voorbeeld) of a sum with a bridge (brug)', () => {
+  const example = (id, skill, settings, mode = 'learner') => {
+    const { context } = globalThis.sw;
+    globalThis.sw.context = { mode };
+    try { return variant(id).example(skill, 1, settings); } finally { globalThis.sw.context = context; }
+  };
+  const BRIDGES = [['plus-en-min-tot-20', 'tot-20-met-brug'], ['plus-en-min-tot-100', 'tot-100-brug-e'], ['plus-en-min-tot-100', 'tot-100-brug-te']];
+
+  for (const [id, skill] of BRIDGES) {
+    test(`${skill} shows a minus sum to who practises only minus`, () => {
+      assert.match(example(id, skill, { bewerking: 'min' }).item, /_\d+-\d+$/);
+      assert.match(example(id, skill, { bewerking: 'min' }).html, /eraf/);
+      assert.match(example(id, skill, { bewerking: 'beide' }).item, /_\d+\+\d+$/);
+      assert.match(example(id, skill, { bewerking: 'plus' }).item, /_\d+\+\d+$/);
+    });
+
+    // The teacher side opens from the first question. An example would come before it.
+    test(`${skill} has no example on the teacher side (leerkrachtkant)`, () => {
+      assert.equal(example(id, skill, { bewerking: 'beide' }, 'teacher'), null);
+    });
+  }
 });

@@ -6,6 +6,7 @@ const start = html.indexOf('3. APP-SPECIFIC');
 const end = html.indexOf('4. ENGINE');
 const code = html.slice(html.indexOf('*/', start) + 2, html.lastIndexOf('/*', end));
 
+globalThis.sw = { context: { mode: 'learner' } }; // part 3 asks the engine for it
 export const {
   EXERCISE,
   classifyError,
