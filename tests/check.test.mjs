@@ -1,9 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { EXERCISE, variant } from './exercise.mjs';
 
-for (const name of ['personal', 'sheet', 'scan', 'digit-model']) new Function(readFileSync(new URL(`../app/check/${name}.js`, import.meta.url), 'utf8'))();
 const { CheckSheet, CheckScan, CheckPersonal, SwDigitModel } = globalThis;
 
 const exercises = Object.fromEntries(Object.entries(EXERCISE.variants).filter(([, v]) => v.print).map(([id]) => [id, variant(id)]));
@@ -216,11 +214,12 @@ test('the learner (leerling) may start in any box, but an empty box between two 
 
 const learner = (scores = {}) => ({ id: '3f0a61', name: 'Noor', number: 7, scores });
 const wrong = (...ids) => Object.fromEntries(ids.map((id) => [id, [0]]));
+const seeded = (seed) => () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 2 ** 32; };
 const countOf = (items) => items.reduce((n, { key }) => n.set(key, (n.get(key) ?? 0) + 1), new Map());
 
 test('every sum of the print screen is an item (opgave) of the app, with the same answer', () => {
   for (const [id, exercise] of Object.entries(exercises)) {
-    const settings = { skills: exercise.skills, bewerking: 'beide' }, pool = CheckPersonal.poolOf(exercise, settings);
+    const settings = { skills: exercise.skills, bewerking: 'beide' }, pool = CheckPersonal.poolOf(exercise.print, settings);
     const keys = new Set(pool.map((sum) => sum.key));
     for (const sum of pool) assert.equal(exercise.itemFromId(sum.id)?.correct, sum.back, `${id}: ${sum.id}`);
     for (const { key } of exercise.print.makeItems(settings, { count: 500, kind: 'worksheet', rnd: Math.random })) assert.ok(keys.has(key), key);
@@ -228,15 +227,29 @@ test('every sum of the print screen is an item (opgave) of the app, with the sam
 });
 
 test('a sum is hard when it went wrong, until it goes well again', () => {
-  const pool = CheckPersonal.poolOf(exercises.tafeltrainer, { skills: ['tafel-7'] });
+  const pool = CheckPersonal.poolOf(exercises.tafeltrainer.print, { skills: ['tafel-7'] });
   const hard = CheckPersonal.hardSums(pool, { '7x8': [0, 0], '7x6': [1, 0], '7x3': [0, 1, 1, 1], '7x2': [1], '9x9': [0] });
   assert.deepEqual(hard.map((place) => pool[place].id), ['7x8', '7x6']);
+});
+
+test('the cards (drilkaartjes) of one learner have each hard sum, and then the usual sums', () => {
+  for (const [id, { print, skills }] of Object.entries(exercises)) for (const count of [18, 45, 90]) {
+    const settings = { skills, bewerking: 'beide' }, own = CheckPersonal.poolOf(print, settings).filter((_, i) => i % 13 === 0).slice(0, 9).map((sum) => sum.id);
+    const keys = own.map((o) => o.replace(/^.*_/, '')), rnd = seeded(5);
+    const items = print.makeItems(settings, { count, kind: 'cards', rnd, scores: wrong(...own) });
+    assert.equal(items.length, count, id);
+    for (const key of keys) assert.ok(items.some((item) => item.key === key), `${id}: ${key}`);
+    items.forEach((item, i) => assert.notEqual(item.key, items[i - 1]?.key));
+    // Without a hard sum, a learner gets the same mix as the class.
+    const usual = (how) => print.makeItems(settings, { count, kind: 'cards', rnd: seeded(5), ...how });
+    assert.deepEqual(usual({ scores: { [own[0]]: [1, 1] } }), usual());
+  }
 });
 
 test('a sheet with a name has mostly the hard sums of that learner (leerling), and the code brings them back', () => {
   for (const id of Object.keys(exercises)) for (const skills of [exercises[id].skills, exercises[id].skills.slice(-1)]) {
     const settings = { skills, bewerking: 'beide' };
-    const own = CheckPersonal.poolOf(exercises[id], settings).filter((_, i) => i % 5 === 0).slice(0, 30).map((sum) => sum.id);
+    const own = CheckPersonal.poolOf(exercises[id].print, settings).filter((_, i) => i % 5 === 0).slice(0, 30).map((sum) => sum.id);
     const made = CheckSheet.createSheet(id, exercises[id], settings, 12345, learner(wrong(...own)));
     assert.equal(made.bits.length, CheckSheet.CODE.cols * CheckSheet.CODE.rows);
     const { sheet } = open(made.bits, id);
@@ -261,7 +274,7 @@ test('a hard sum comes at most twice when there are enough others, and never twi
 });
 
 test('a sheet is always full, also when every sum of one table is hard', () => {
-  const all = CheckPersonal.poolOf(exercises.tafeltrainer, { skills: ['tafel-7'] }).map((sum) => sum.id);
+  const all = CheckPersonal.poolOf(exercises.tafeltrainer.print, { skills: ['tafel-7'] }).map((sum) => sum.id);
   for (const own of [all, all.slice(1), all.slice(0, 1)]) {
     const { items } = CheckSheet.createSheet('tafeltrainer', exercises.tafeltrainer, { skills: ['tafel-7'] }, 5, learner(wrong(...own)));
     assert.equal(items.filter(Boolean).length, 30);

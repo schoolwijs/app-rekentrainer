@@ -3,9 +3,9 @@
   const KNOWN_FROM = 0.8;
 
   /** Each sum of the choices of the teacher (leerkracht) once, always in the same order: the code on a sheet counts in this list. */
-  function poolOf(exercise, settings) {
+  function poolOf(print, settings) {
     const seen = new Set();
-    return exercise.print.pool(settings).filter((sum) => !seen.has(sum.key) && seen.add(sum.key));
+    return print.pool(settings).filter((sum) => !seen.has(sum.key) && seen.add(sum.key));
   }
 
   /** A later answer weighs more, so a sum that now goes well is no longer hard. */
@@ -48,14 +48,16 @@
   }
 
   /**
-   * At most two thirds are hard sums, and the others come from the same choices. A sum comes at most `repeat` times, and a hard
-   * sum comes the second time in the other half. When the choices have too few sums for that, they all come again.
+   * The sums for one learner. `hard` are places in the pool: at most two thirds are hard sums, and the others come from the same choices.
+   * A sum comes at most `repeat` times, and a hard sum comes the second time in the other half. When the choices have too few sums for
+   * that, they all come again.
    */
-  function mixItems(exercise, settings, { hard, count, repeat, rnd }) {
-    const isHard = new Set(hard.map((sum) => sum.key)), used = new Map();
-    const chosen = Array.from({ length: repeat }, () => hard).flat().slice(0, Math.floor((count * 2) / 3));
-    const all = shuffle(poolOf(exercise, settings), rnd);
-    const rounds = exercise.print.makeItems(settings, { count: Math.max(count, all.length) * repeat, kind: 'worksheet', rnd });
+  function mixItems(print, settings, { hard, count, repeat, rnd }) {
+    if (!hard.length) return print.makeItems(settings, { count, rnd });
+    const pool = poolOf(print, settings), sums = hard.map((place) => pool[place]), isHard = new Set(sums.map(({ key }) => key)), used = new Map();
+    const chosen = Array.from({ length: repeat }, () => sums).flat().slice(0, Math.floor((count * 2) / 3));
+    const all = shuffle(pool, rnd);
+    const rounds = print.makeItems(settings, { count: Math.max(count, all.length) * repeat, rnd });
     const others = rounds.filter(({ key }) => {
       used.set(key, (used.get(key) ?? 0) + 1);
       return !isHard.has(key) && used.get(key) <= repeat;
@@ -69,7 +71,7 @@
 
   /** The answers for `sw.evidence.add`. An empty answer says nothing about the sum, so it does not count. */
   function answersOf(exercise, sheet, answers) {
-    const pool = new Map(poolOf(exercise, sheet.settings).map((sum) => [sum.key, sum]));
+    const pool = new Map(poolOf(exercise.print, sheet.settings).map((sum) => [sum.key, sum]));
     return answers.filter((a) => a.verdict !== 'empty').map((a) => {
       const item = exercise.itemFromId(pool.get(a.key).id);
       const answer = { item: item.id, skills: [item.skill], expected: a.expected, correct: a.verdict === 'right' };

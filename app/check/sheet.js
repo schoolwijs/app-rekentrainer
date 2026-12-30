@@ -92,10 +92,8 @@
     return Array.from({ length: hardCount }, (_, i) => fromBits(hardBits.slice(i * size, (i + 1) * size)));
   }
 
-  function makeItems(exercise, settings, pool, hard, seed) {
-    const rnd = makeRnd(seed);
-    if (!hard.length) return exercise.print.makeItems(settings, { count: COUNT, kind: 'worksheet', rnd });
-    return Personal.mixItems(exercise, settings, { hard: hard.map((place) => pool[place]), count: COUNT, repeat: 2, rnd });
+  function makeItems(exercise, settings, hard, seed) {
+    return Personal.mixItems(exercise.print, settings, { hard, count: COUNT, repeat: 2, rnd: makeRnd(seed) });
   }
   const checkOf = (items) => hash(items.map((it) => it.front).join('|'), 14);
 
@@ -111,9 +109,9 @@
    */
   function createSheet(variantId, exercise, choices, seed, learner = null) {
     const variant = VARIANTS.findIndex((v) => v.id === variantId), settings = settingsOf(exercise, choices);
-    const pool = Personal.poolOf(exercise, settings);
+    const pool = Personal.poolOf(exercise.print, settings);
     const hard = learner ? Personal.hardSums(pool, learner.scores).slice(0, hardLimit(pool.length)) : [];
-    const items = makeItems(exercise, settings, pool, hard, seed);
+    const items = makeItems(exercise, settings, hard, seed);
     const fields = {
       version: VERSION, variant, seed, check: checkOf(items), hard, hardCount: hard.length,
       skills: exercise.skills.reduce((n, s, i) => (settings.skills.includes(s) ? n | (1 << i) : n), 0),
@@ -134,9 +132,9 @@
     if (code.version !== VERSION || !variant) return { error: 'version' };
     if (variant.id !== variantId) return { error: 'variant' };
     const settings = { skills: exercise.skills.filter((_, i) => code.skills & (1 << i)), bewerking: OPERATIONS[code.operation] };
-    const pool = Personal.poolOf(exercise, settings), hard = readHard(code, pool.length);
+    const pool = Personal.poolOf(exercise.print, settings), hard = readHard(code, pool.length);
     if (hard.some((place) => place >= pool.length)) return { error: 'version' };
-    const items = makeItems(exercise, settings, pool, hard, code.seed);
+    const items = makeItems(exercise, settings, hard, code.seed);
     if (checkOf(items) !== code.check) return { error: 'version' };
     // Two marks before the hexadecimal digits: a code of 204 bits fits in the 64 characters that Schoolwijs takes.
     const id = `v${VERSION}-${Array.from({ length: bits.length / 4 }, (_, i) => fromBits(bits.slice(i * 4, i * 4 + 4)).toString(16)).join('')}`;

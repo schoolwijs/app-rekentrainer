@@ -180,14 +180,19 @@
           "label": "Aantal vragen",
           "min": 5,
           "max": 30,
-          "default": 10
+          "default": 10,
+          "onPaper": false
         },
         "voorlezen": {
           "type": "boolean",
           "label": "Vragen voorlezen",
-          "default": false
+          "default": false,
+          "onPaper": false
         }
-      }
+      },
+      "requests": [
+        "print"
+      ]
     },
     {
       "id": "deeltafels",
@@ -332,14 +337,19 @@
           "label": "Aantal vragen",
           "min": 5,
           "max": 30,
-          "default": 10
+          "default": 10,
+          "onPaper": false
         },
         "voorlezen": {
           "type": "boolean",
           "label": "Vragen voorlezen",
-          "default": false
+          "default": false,
+          "onPaper": false
         }
-      }
+      },
+      "requests": [
+        "print"
+      ]
     },
     {
       "id": "plus-en-min-tot-20",
@@ -441,14 +451,19 @@
           "label": "Aantal vragen",
           "min": 5,
           "max": 30,
-          "default": 10
+          "default": 10,
+          "onPaper": false
         },
         "voorlezen": {
           "type": "boolean",
           "label": "Voorlezen",
-          "default": true
+          "default": true,
+          "onPaper": false
         }
-      }
+      },
+      "requests": [
+        "print"
+      ]
     },
     {
       "id": "plus-en-min-tot-100",
@@ -551,14 +566,19 @@
           "label": "Aantal vragen",
           "min": 5,
           "max": 30,
-          "default": 10
+          "default": 10,
+          "onPaper": false
         },
         "voorlezen": {
           "type": "boolean",
           "label": "Vragen voorlezen",
-          "default": false
+          "default": false,
+          "onPaper": false
         }
-      }
+      },
+      "requests": [
+        "print"
+      ]
     },
     {
       "id": "tafels-tot-100",

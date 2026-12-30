@@ -33,9 +33,16 @@ test('the bundle declares the 5 expected variants with tafeltrainer first', () =
   assert.equal(manifestIds[0], 'tafeltrainer');
 });
 
-test('only the 4 primary-school variants can print', () => {
-  const printable = new Set(['tafeltrainer', 'deeltafels', 'plus-en-min-tot-20', 'plus-en-min-tot-100']);
-  for (const { id } of manifest.variants) assert.equal(typeof variant(id).print?.makeItems, printable.has(id) ? 'function' : 'undefined', id);
+test('the 4 primary-school variants promise Schoolwijs to print, and tafels-tot-100 does not', () => {
+  const printable = ['tafeltrainer', 'deeltafels', 'plus-en-min-tot-20', 'plus-en-min-tot-100'];
+  assert.deepEqual(manifest.variants.filter(({ requests }) => requests).map(({ id }) => id), printable);
+  for (const { id, requests, settings } of manifest.variants) {
+    assert.equal(typeof variant(id).print?.makeItems, requests ? 'function' : 'undefined', id);
+    if (!requests) continue;
+    assert.deepEqual(requests, ['print'], id);
+    // What changes nothing on paper: how many questions, and the voice.
+    assert.deepEqual(Object.keys(settings).filter((key) => settings[key].onPaper === false), ['aantal', 'voorlezen'], id);
+  }
 });
 
 test('the skills of each variant match the manifest, each with its curriculum goal', () => {

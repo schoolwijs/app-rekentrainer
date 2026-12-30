@@ -1471,6 +1471,17 @@ function plusMinPrintItems(settings, { allSkills, fallback, count, rnd }) {
   return pickBalancedPrintItems(buckets, count, rnd);
 }
 
+/** The fields of a variant that has sums on paper. With the scores of one learner (leerling), what they find hard comes on the cards (app/check/). */
+const onPaper = (print) => ({
+  print: {
+    ...print,
+    makeItems(settings, { count, rnd, scores = {} }) {
+      const { poolOf, hardSums, mixItems } = globalThis.CheckPersonal;
+      return mixItems(print, settings, { hard: hardSums(poolOf(print, settings), scores), count, repeat: 1, rnd });
+    },
+  },
+});
+
 // --- Variant definitions ---
 const VARIANT_TAFELTRAINER = {
   title: 'Welke tafels wil je oefenen?',
@@ -1520,7 +1531,7 @@ const VARIANT_TAFELTRAINER = {
     { id: 'drie-tafels-beheerst', check: (s) => Object.values(s.model).filter((m) => m.mastered).length >= 3 },
     { id: 'foutloze-vijf', check: (s) => s.correctStreak >= 5 },
   ],
-  print: {
+  ...onPaper({
     title: 'Tafeltrainer — Printen',
     pdfTitle: 'Tafeltrainer',
     buttonLabel: 'Print drilkaartjes',
@@ -1532,10 +1543,9 @@ const VARIANT_TAFELTRAINER = {
     defaultWorksheetPreset: '3x15',
     maxSheets: 2,
     describe: (s) => tablesLabel(activeSkills(s?.skills, SKILLS, DEFAULT_SKILLS)),
-    filename: (s, kind) => `tafeltrainer-${kind === 'cards' ? 'drilkaartjes' : 'invulblad'}.pdf`,
     pool: (s) => tablePrintBuckets(s).flat(),
     makeItems: (s, { count, rnd }) => pickBalancedPrintItems(tablePrintBuckets(s), count, rnd),
-  },
+  }),
 };
 
 const VARIANT_DEELTAFELS = {
@@ -1593,7 +1603,7 @@ const VARIANT_DEELTAFELS = {
     { id: 'drie-deeltafels-beheerst', check: (s) => Object.values(s.model).filter((m) => m.mastered).length >= 3 },
     { id: 'foutloze-vijf', check: (s) => s.correctStreak >= 5 },
   ],
-  print: {
+  ...onPaper({
     title: 'Deeltafels — Printen',
     pdfTitle: 'Deeltafels',
     buttonLabel: 'Print drilkaartjes',
@@ -1605,10 +1615,9 @@ const VARIANT_DEELTAFELS = {
     defaultWorksheetPreset: '3x15',
     maxSheets: 2,
     describe: (s) => tablesLabel(activeSkills(s?.skills, DIV_SKILLS, DEFAULT_DIV_SKILLS), ['Deeltafel van', 'Deeltafels van'], divSkillOf),
-    filename: (s, kind) => `deeltafels-${kind === 'cards' ? 'drilkaartjes' : 'invulblad'}.pdf`,
     pool: (s) => divisionPrintBuckets(s).flat(),
     makeItems: (s, { count, rnd }) => pickBalancedPrintItems(divisionPrintBuckets(s), count, rnd),
-  },
+  }),
 };
 
 // A picture for each choice, for a learner (leerling) of the 1st grade who cannot read well yet: the last sum of each kind in dots.
@@ -1658,7 +1667,7 @@ const VARIANT_PLUS_MIN_20 = {
     { id: 'tot-20-beheerst', check: (s) => PM20_SKILLS.every((k) => s.model[k]?.mastered) },
     { id: 'foutloze-vijf', check: (s) => s.correctStreak >= 5 },
   ],
-  print: {
+  ...onPaper({
     title: 'Plus en min tot 20 — Printen',
     pdfTitle: 'Plus en min tot 20',
     buttonLabel: 'Print drilkaartjes',
@@ -1670,10 +1679,9 @@ const VARIANT_PLUS_MIN_20 = {
     defaultWorksheetPreset: '2x15',
     maxSheets: 2,
     describe: (s) => skillsPillLabel(activeSkills(s?.skills, PM20_SKILLS, DEFAULT_PM20_SKILLS), PM20_SKILLS, PM20_LABELS, s?.bewerking),
-    filename: (s, kind) => `plus-en-min-tot-20-${kind === 'cards' ? 'drilkaartjes' : 'invulblad'}.pdf`,
     pool: (s) => plusMinPrintPool(s, { allSkills: PM20_SKILLS, fallback: DEFAULT_PM20_SKILLS }),
     makeItems: (s, { count, rnd }) => plusMinPrintItems(s, { allSkills: PM20_SKILLS, fallback: DEFAULT_PM20_SKILLS, count, rnd }),
-  },
+  }),
 };
 
 const VARIANT_PLUS_MIN_100 = {
@@ -1715,7 +1723,7 @@ const VARIANT_PLUS_MIN_100 = {
     { id: 'tot-100-beheerst', check: (s) => PM100_SKILLS.every((k) => s.model[k]?.mastered) },
     { id: 'foutloze-vijf', check: (s) => s.correctStreak >= 5 },
   ],
-  print: {
+  ...onPaper({
     title: 'Plus en min tot 100 — Printen',
     pdfTitle: 'Plus en min tot 100',
     buttonLabel: 'Print drilkaartjes',
@@ -1727,10 +1735,9 @@ const VARIANT_PLUS_MIN_100 = {
     defaultWorksheetPreset: '2x15',
     maxSheets: 2,
     describe: (s) => skillsPillLabel(activeSkills(s?.skills, PM100_SKILLS, DEFAULT_PM100_SKILLS), PM100_SKILLS, PM100_LABELS, s?.bewerking),
-    filename: (s, kind) => `plus-en-min-tot-100-${kind === 'cards' ? 'drilkaartjes' : 'invulblad'}.pdf`,
     pool: (s) => plusMinPrintPool(s, { allSkills: PM100_SKILLS, fallback: DEFAULT_PM100_SKILLS }),
     makeItems: (s, { count, rnd }) => plusMinPrintItems(s, { allSkills: PM100_SKILLS, fallback: DEFAULT_PM100_SKILLS, count, rnd }),
-  },
+  }),
 };
 
 // --- Variant 5: Tafels tot 100 (2de/3de graad SO: handig rekenen en producten tot 100 × 100) ---
