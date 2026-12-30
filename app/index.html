@@ -1421,7 +1421,8 @@ const activeSkills = (chosen, all, fallback) => {
   return list.length ? list : fallback;
 };
 
-// The sums of the print screen, one list for each chosen skill (vaardigheid). `id` is the item (opgave) in the evidence (leerbewijs).
+// The sums on paper, one list for each chosen skill (vaardigheid). `id` is the item (opgave) in the evidence (leerbewijs).
+// `boxes` in `print` is the longest answer of the variant, so the number of boxes on a sheet does not give the answer away.
 const tablePrintBuckets = (settings) => activeSkills(settings?.skills, SKILLS, DEFAULT_SKILLS).map((skill) => {
   const t = Number(skill.slice(6));
   return TABLES.map((f) => ({ id: `${t}x${f}`, key: `${t}x${f}`, front: `${f} × ${t} = .`, worksheet: `${f} × ${t} =`, back: String(t * f) }));
@@ -1471,7 +1472,10 @@ function plusMinPrintItems(settings, { allSkills, fallback, count, rnd }) {
   return pickBalancedPrintItems(buckets, count, rnd);
 }
 
-/** The fields of a variant that has sums on paper. With the scores of one learner (leerling), what they find hard comes on the cards (app/check/). */
+/**
+ * The fields of a variant with sums on paper (app/check/): cards (drilkaartjes), a worksheet (invulblad), and a sheet (blad) for each learner
+ * that the app marks (nakijken). With the scores of one learner (leerling), what they find hard comes on the cards and on the sheet.
+ */
 const onPaper = (print) => ({
   print: {
     ...print,
@@ -1479,7 +1483,9 @@ const onPaper = (print) => ({
       const { poolOf, hardSums, mixItems } = globalThis.CheckPersonal;
       return mixItems(print, settings, { hard: hardSums(poolOf(print, settings), scores), count, repeat: 1, rnd });
     },
+    sheet: (options) => globalThis.CheckSheet.drawSheet(print, options),
   },
+  marking(options) { return globalThis.CheckScan.markSheet(this, options); },
 });
 
 // --- Variant definitions ---
@@ -1534,6 +1540,7 @@ const VARIANT_TAFELTRAINER = {
   ...onPaper({
     title: 'Tafeltrainer — Printen',
     pdfTitle: 'Tafeltrainer',
+    boxes: 3,
     buttonLabel: 'Print drilkaartjes',
     kinds: ['cards', 'worksheet'],
     defaultKind: 'cards',
@@ -1606,6 +1613,7 @@ const VARIANT_DEELTAFELS = {
   ...onPaper({
     title: 'Deeltafels — Printen',
     pdfTitle: 'Deeltafels',
+    boxes: 2,
     buttonLabel: 'Print drilkaartjes',
     kinds: ['cards', 'worksheet'],
     defaultKind: 'cards',
@@ -1670,6 +1678,7 @@ const VARIANT_PLUS_MIN_20 = {
   ...onPaper({
     title: 'Plus en min tot 20 — Printen',
     pdfTitle: 'Plus en min tot 20',
+    boxes: 2,
     buttonLabel: 'Print drilkaartjes',
     kinds: ['cards', 'worksheet'],
     defaultKind: 'cards',
@@ -1726,6 +1735,7 @@ const VARIANT_PLUS_MIN_100 = {
   ...onPaper({
     title: 'Plus en min tot 100 — Printen',
     pdfTitle: 'Plus en min tot 100',
+    boxes: 3,
     buttonLabel: 'Print drilkaartjes',
     kinds: ['cards', 'worksheet'],
     defaultKind: 'cards',
@@ -1948,6 +1958,7 @@ const VARIANT_TAFELS_TOT_100 = {
   title: 'Tafels tot 100',
   eyebrow: 'Tafels tot 100',
   print: null,
+  marking: null,
   intro: '<p class="tt-hint tt-mode-groot">Kies hoe je wilt rekenen. Alles gaat uit het hoofd.</p>',
   choices: [
     { setting: 'skills', multiple: true, options: BIGMUL_SKILLS.map((s) => ({ value: s, label: BIGMUL_LABELS[s] })) },

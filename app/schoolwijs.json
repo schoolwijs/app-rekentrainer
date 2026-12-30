@@ -191,7 +191,8 @@
         }
       },
       "requests": [
-        "print"
+        "print",
+        "marking"
       ]
     },
     {
@@ -348,7 +349,8 @@
         }
       },
       "requests": [
-        "print"
+        "print",
+        "marking"
       ]
     },
     {
@@ -462,7 +464,8 @@
         }
       },
       "requests": [
-        "print"
+        "print",
+        "marking"
       ]
     },
     {
@@ -577,7 +580,8 @@
         }
       },
       "requests": [
-        "print"
+        "print",
+        "marking"
       ]
     },
     {

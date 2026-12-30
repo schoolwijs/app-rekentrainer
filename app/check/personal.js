@@ -1,8 +1,8 @@
-// Chooses the sums (oefeningen) for one learner (leerling), and turns a checked sheet (verbeterblad) into answers for Resultaten. No DOM, so the tests load it in Node.
+// Chooses the sums (oefeningen) for one learner (leerling), for the cards (drilkaartjes) and the sheet (blad). No DOM, so the tests load it in Node.
 (() => {
   const KNOWN_FROM = 0.8;
 
-  /** Each sum of the choices of the teacher (leerkracht) once, always in the same order: the code on a sheet counts in this list. */
+  /** Each sum of the choices of the teacher (leerkracht) once, always in the same order: the data of a sheet counts in this list. */
   function poolOf(print, settings) {
     const seen = new Set();
     return print.pool(settings).filter((sum) => !seen.has(sum.key) && seen.add(sum.key));
@@ -69,18 +69,5 @@
     return separate([...top, ...half(chosen.slice(first), middle - first, count - middle)]);
   }
 
-  /** The answers for `sw.evidence.add`. An empty answer says nothing about the sum, so it does not count. */
-  function answersOf(exercise, sheet, answers) {
-    const pool = new Map(poolOf(exercise.print, sheet.settings).map((sum) => [sum.key, sum]));
-    return answers.filter((a) => a.verdict !== 'empty').map((a) => {
-      const item = exercise.itemFromId(pool.get(a.key).id);
-      const answer = { item: item.id, skills: [item.skill], expected: a.expected, correct: a.verdict === 'right' };
-      if (answer.correct) return { ...answer, response: a.expected };
-      if (a.verdict !== 'wrong') return answer; // the app could not read it, so it does not say what is there
-      const { errorType } = exercise.assess(item, a.text);
-      return { ...answer, response: a.text, ...(errorType ? { errorType } : {}) };
-    });
-  }
-
-  globalThis.CheckPersonal = { poolOf, hardSums, mixItems, answersOf };
+  globalThis.CheckPersonal = { poolOf, hardSums, mixItems };
 })();
