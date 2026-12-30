@@ -27,8 +27,7 @@
   ],
   "uses": [
     "storage",
-    "results",
-    "camera"
+    "results"
   ],
   "authors": [
     "Schoolwijs"
@@ -188,9 +187,6 @@
           "label": "Vragen voorlezen",
           "default": false
         }
-      },
-      "teacher": {
-        "button": "Oefen op papier"
       }
     },
     {
@@ -343,9 +339,6 @@
           "label": "Vragen voorlezen",
           "default": false
         }
-      },
-      "teacher": {
-        "button": "Oefen op papier"
       }
     },
     {
@@ -455,9 +448,6 @@
           "label": "Voorlezen",
           "default": true
         }
-      },
-      "teacher": {
-        "button": "Oefen op papier"
       }
     },
     {
@@ -568,9 +558,6 @@
           "label": "Vragen voorlezen",
           "default": false
         }
-      },
-      "teacher": {
-        "button": "Oefen op papier"
       }
     },
     {

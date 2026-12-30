@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { EXERCISE, variant } from './exercise.mjs';
 
-for (const name of ['personal', 'sheet', 'scan', 'digit-model', 'camera', 'demo']) new Function(readFileSync(new URL(`../app/check/${name}.js`, import.meta.url), 'utf8'))();
-const { CheckCamera, CheckSheet, CheckScan, CheckPersonal, CheckDemo, SwDigitModel } = globalThis;
+for (const name of ['personal', 'sheet', 'scan', 'digit-model']) new Function(readFileSync(new URL(`../app/check/${name}.js`, import.meta.url), 'utf8'))();
+const { CheckSheet, CheckScan, CheckPersonal, SwDigitModel } = globalThis;
 
 const exercises = Object.fromEntries(Object.entries(EXERCISE.variants).filter(([, v]) => v.print).map(([id]) => [id, variant(id)]));
 const sheetOf = (id, seed = 7, settings = {}) => CheckSheet.createSheet(id, exercises[id], { ...exercises[id].defaults, ...settings }, seed);
@@ -312,38 +312,4 @@ test('the class number (klasnummer) on a sheet without a name is read, or left t
   assert.equal(read(image, 'deeltafels', model([digit(1, 0.4)])).number, null);
   assert.equal(read(photo(sheet), 'deeltafels').number, null);
   assert.equal(read(photo(CheckSheet.createSheet('deeltafels', exercises.deeltafels, {}, 1, learner())), 'deeltafels').number, null);
-});
-
-test('the camera takes a sheet one time, when it is still, and the next one after the table is empty', () => {
-  const sheet = sheetOf('tafeltrainer', 5), taken = [];
-  const still = photo(sheet), moved = photo(sheet, { corners: [[190, 80], [1090, 110], [1095, 1480], [160, 1450]] });
-  const empty = photo(sheet, { corners: [[90, 80], [1010, 110], [1040, 1480], [60, 1450]], light: () => 0 });
-  const look = CheckCamera.createLook(() => `blad ${taken.push(1)}`);
-  const said = [moved, still, still, still, still, empty, still, still, empty, empty, empty, still, still].map((image) => look(image) ?? '');
-  assert.deepEqual(said, ['', '', 'blad 1', '', '', '', '', '', '', '', '', '', 'blad 2']);
-});
-
-test('the camera takes the next sheet of a pile at once, because its code differs', () => {
-  const of = (id, seed) => photo(CheckSheet.createSheet('tafeltrainer', exercises.tafeltrainer, {}, seed, { ...learner(), id }));
-  const [first, second] = [of('a1', 1), of('b2', 2)];
-  let n = 0;
-  const look = CheckCamera.createLook(() => `blad ${++n}`);
-  assert.deepEqual([first, first, second, second, second, first, first].map((image) => look(image) ?? ''), ['', 'blad 1', '', 'blad 2', '', '', 'blad 3']);
-});
-
-test('Schoolwijs shows its camera, and the first image already says what to do', async () => {
-  const said = [], blank = photo(sheetOf('tafeltrainer', 5), { light: () => 0 });
-  await CheckCamera.run({ onSheet: () => '', camera: { open: async (onImage) => { for (let i = 0; i < 2; i++) said.push(await onImage(blank)); } } });
-  assert.deepEqual(said, ['Hou een blad stil in beeld.', undefined]);
-});
-
-test('the invented class gives each learner (leerling) own hard sums, and stores nothing', async () => {
-  for (const [id, exercise] of Object.entries(exercises)) {
-    const { classmates, ofClass, add } = CheckDemo.classOf(exercise), scores = await ofClass(), pool = CheckPersonal.poolOf(exercise, exercise.defaults);
-    const hard = classmates.map((one) => CheckPersonal.hardSums(pool, scores[one.id]).join());
-    assert.ok(hard.every(Boolean), id);
-    assert.ok(new Set(hard).size >= 4, id);
-    assert.deepEqual(await add({ learner: classmates[0].id }), { added: true });
-    assert.deepEqual(await ofClass(), scores);
-  }
 });

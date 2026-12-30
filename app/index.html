@@ -11,9 +11,6 @@
 <script src="./check/sheet.js"></script>
 <script src="./check/scan.js"></script>
 <script src="./check/digit-model.js"></script>
-<script src="./check/camera.js"></script>
-<script src="./check/demo.js"></script>
-<script src="./check/ui.js"></script>
 <style>
 /* ============================================================================
    1. Fallback for the Schoolwijs UI kit (same tokens as /_sdk/v1/theme.css)
@@ -819,55 +816,6 @@ main.app:has(.tt-mode-groot) { --app-accent: var(--sw-deep); }
   #practice:has(.tt-mode-groot) .tt-key { min-height: 3rem; font-size: 1.6rem; }
   #practice:has(.tt-mode-groot) .tt-big { min-height: 2.85rem; }
 }
-/* checking sheets (verbeterbladen) with a phone: a dialog of its own that scrolls, over the print screen (app/check/ui.js) */
-.tt-check { width: min(46rem, 100vw); max-width: none; height: 100%; max-height: none; margin: 0 auto; padding: 1rem; border: 0; background: var(--app-bg, var(--sw-bg)); color: var(--app-ink); overflow-y: auto; }
-.tt-check:focus { outline: none; }
-.tt-check[open] { display: flex; flex-direction: column; gap: .8rem; }
-.tt-check > * { flex: none; }
-.tt-check-tabs, .tt-check-tiles { display: flex; flex-wrap: wrap; gap: .4rem; }
-.tt-check-tabs > * { flex: 1; }
-.tt-check-group { display: flex; flex-direction: column; gap: .4rem; }
-.tt-check-group > p { font-weight: 700; }
-.tt-check-tiles > * { flex: 1 1 auto; min-width: 2.75rem; min-height: 2.75rem; padding: .4rem .7rem; font-size: 1rem; }
-.tt-check-who { min-height: 2.75rem; padding: 0 .6rem; border: 1px solid var(--app-border); border-radius: 10px; background: var(--sw-surface); color: inherit; font: inherit; }
-.tt-check :is(h1, h2, h3, p, ul) { margin: 0; }
-.tt-check h1 { font-size: 1.4rem; }
-.tt-check-top { display: flex; align-items: center; justify-content: space-between; gap: .8rem; }
-.tt-check-top button { min-height: 2.75rem; padding: .3rem 1.1rem; }
-.tt-check-demo { color: var(--app-muted); }
-.tt-check :is(h2, h3) { font: 800 1.15rem/1.2 var(--app-font-header); }
-.tt-check section { display: flex; flex-direction: column; gap: .6rem; }
-.tt-check section > p { color: var(--app-muted); }
-.tt-check-actions { display: flex; flex-wrap: wrap; gap: .6rem; }
-.tt-check-actions > * { position: relative; flex: 1 1 14rem; text-align: center; cursor: pointer; }
-.tt-check-file { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
-.tt-check-actions > :is(:focus-visible, :has(:focus-visible)) { outline: 3px solid var(--sw-gold); outline-offset: 2px; }
-.tt-check[data-busy] .tt-check-actions { opacity: .5; }
-.tt-check-status { font-weight: 700; color: var(--app-accent); }
-.tt-check-status:empty { display: none; }
-.tt-check ul { padding: 0; list-style: none; }
-.tt-check canvas { display: block; height: auto; border: 1px solid var(--app-border); border-radius: 8px; }
-.tt-check-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: .5rem; }
-/* A digit in a box is about 8 mm high and the crop 17 mm, so with this font the printed digit is as high as the written one. */
-.tt-check-answer { display: flex; align-items: center; gap: 1.1rem; width: 100%; padding: .3rem .7rem .3rem .3rem; border: 3px solid var(--app-border); border-radius: 14px; background: var(--sw-surface); color: inherit; cursor: pointer; text-align: left; }
-.tt-check-answer:disabled { cursor: default; }
-.tt-check-answer:focus-visible { outline: 3px solid var(--sw-gold); outline-offset: 2px; }
-/* A picture with a correction beside the boxes is wider, so on a phone it becomes smaller. */
-.tt-check-answer canvas { flex: 0 1 auto; min-width: 0; width: auto; height: 4.4rem; border: 0; object-fit: contain; object-position: left; }
-.tt-check-answer strong { flex: 1; font: 700 2.9rem/1 var(--app-font); font-variant-numeric: tabular-nums; }
-.tt-check-answer small { display: block; margin-bottom: .1rem; color: var(--app-muted); font: 400 1rem/1.1 var(--app-font); }
-.tt-check-answer span { width: 1.6rem; font: 800 1.7rem/1 var(--app-font-header); text-align: center; }
-.tt-check-answer.is-good { border-color: var(--good); background: var(--good-soft); }
-.tt-check-answer.is-good span { color: var(--good); }
-.tt-check-answer.is-wrong { border-color: var(--wrong); background: var(--wrong-soft); }
-.tt-check-answer.is-wrong span { color: var(--wrong); }
-.tt-check-sheets { display: flex; flex-direction: column; gap: .8rem; }
-.tt-check-sheets > li { display: flex; flex-direction: column; gap: .4rem; padding-top: .8rem; border-top: 1px solid var(--app-border); }
-.tt-check-sheets > li > canvas { width: min(100%, 22rem); }
-.tt-check-stranger { color: var(--wrong); font-weight: 700; }
-.tt-check-score strong { font: 800 1.2rem/1.3 var(--app-font-header); }
-.tt-check summary { min-height: 2.75rem; display: list-item; padding: .6rem 0; font-weight: 700; cursor: pointer; }
-.tt-check-remove { align-self: flex-start; min-height: 2.75rem; padding: 0; border: 0; background: none; color: var(--app-muted); font: 400 .9rem var(--app-font); text-decoration: underline; cursor: pointer; }
 </style>
 </head>
 <body>
@@ -2065,36 +2013,6 @@ const EXERCISE = {
     'tafels-tot-100': VARIANT_TAFELS_TOT_100,
   },
 };
-
-// The teacher side (leerkrachtkant) "Oefen op papier" (app/check/). The engine has no place for it, but it always starts with one of two
-// functions of the app: the picture of the start screen, or the first question when the class has a task (taak). Then the teacher side
-// comes over it. Who tries the app gets a button for it, and an invented class.
-const isTeacherSide = () => sw.context.mode === 'teacher' || (sw.context.mode === 'standalone' && PARAMS.get('scherm') === 'leerkracht');
-function openTeacherSide(variant) {
-  const { mode, settings, assignment, classmates, class: group } = sw.context, isDemo = mode !== 'teacher';
-  const own = isDemo ? globalThis.CheckDemo.classOf(EXERCISE) : { classmates, className: group?.name, ofClass: sw.evidence.ofClass, add: sw.evidence.add };
-  globalThis.CheckUi.open({
-    ...own, isDemo, variant, exercise: EXERCISE, settings, hasTask: Boolean(assignment), camera: sw.camera ?? null, pdf: sw.print.pdf,
-    buildCards: swBuildCardsPdf, accent: getComputedStyle(document.documentElement).getPropertyValue('--app-accent').trim(), drawBrand: swDrawSchoolwijsBrand, pdfText: swPdfText,
-  });
-}
-function addTeacherButton(variant) {
-  if ($('teacherSideButton')) return;
-  const button = Object.assign(document.createElement('button'), { id: 'teacherSideButton', type: 'button', className: 'sw-button sw-button--secondary sw-print-trigger', textContent: 'Oefen op papier (voor de leerkracht)' });
-  button.addEventListener('click', () => openTeacherSide(variant));
-  document.querySelector('#start .actions').append(button);
-}
-for (const [variant, own] of Object.entries(EXERCISE.variants).filter(([, v]) => v.print)) {
-  const startPicture = own.startPicture ?? EXERCISE.startPicture, { show, example } = own;
-  own.startPicture = () => {
-    if (isTeacherSide()) openTeacherSide(variant);
-    if (sw.context.mode === 'preview') queueMicrotask(() => addTeacherButton(variant)); // after the buttons of the engine
-    return startPicture?.() ?? '';
-  };
-  // The question stays empty, so it does not read itself aloud and no key answers it.
-  if (example) own.example = (...args) => (isTeacherSide() ? null : example(...args)); // it would come before the first question
-  own.show = (item, env) => (isTeacherSide() ? openTeacherSide(variant) : show(item, env));
-}
 
 /* ============================================================================
    4. ENGINE. Do not change unless needed (send improvements to schoolwijs/template-app).

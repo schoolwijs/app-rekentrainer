@@ -33,20 +33,9 @@ test('the bundle declares the 5 expected variants with tafeltrainer first', () =
   assert.equal(manifestIds[0], 'tafeltrainer');
 });
 
-test('the 4 primary-school variants have a teacher side (leerkrachtkant) to practise on paper, and tafels-tot-100 has none', () => {
+test('only the 4 primary-school variants can print', () => {
   const printable = new Set(['tafeltrainer', 'deeltafels', 'plus-en-min-tot-20', 'plus-en-min-tot-100']);
-  for (const mv of manifest.variants) {
-    const cv = variant(mv.id);
-    if (printable.has(mv.id)) {
-      assert.deepEqual(mv.teacher, { button: 'Oefen op papier' }, mv.id);
-      assert.equal(typeof cv.print?.makeItems, 'function', `${mv.id} should define print.makeItems`);
-    } else {
-      assert.equal(mv.teacher ?? manifest.teacher, undefined, `${mv.id} should not have a teacher side`);
-      assert.ok(!cv.print, `${mv.id} should not define print config`);
-    }
-    // "Geef een taak" has no print button: all paper is on the teacher side.
-    assert.equal(mv.requests ?? manifest.requests, undefined, mv.id);
-  }
+  for (const { id } of manifest.variants) assert.equal(typeof variant(id).print?.makeItems, printable.has(id) ? 'function' : 'undefined', id);
 });
 
 test('the skills of each variant match the manifest, each with its curriculum goal', () => {
