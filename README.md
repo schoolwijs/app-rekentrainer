@@ -37,7 +37,7 @@ De vier lagere-schoolvarianten (`tafeltrainer`, `deeltafels`, `plus-en-min-tot-2
 - **Een invulblad**, met de verbetersleutel erachter.
 - **Een blad voor elke leerling** van een taak op papier. De naam en het klasnummer staan er al op. De app kijkt het na op een foto.
 
-Een leerkracht kiest in Schoolwijs wat er op papier komt, voor welke klas en met welke sommen. Schoolwijs toont ook de camera en de twijfels, en bewaart het resultaat. De app heeft daarvoor geen eigen scherm: ze maakt enkel de PDF, en leest de bladen. Een leerling drukt zelf kaartjes of een invulblad af met *Print drilkaartjes*, onder *Start mijn reeks*.
+Een leerkracht kiest in Schoolwijs wat er op papier komt, voor welke klas en met welke sommen. Schoolwijs toont ook de camera en de twijfels, en bewaart het resultaat. De app heeft daarvoor geen eigen scherm: ze maakt enkel de PDF, en leest de bladen.
 
 **Elke leerling apart.** Bij de bladen, en bij kaartjes als de leerkracht dat kiest, komen de sommen die bij die leerling onlangs vaak fout gingen eerst aan bod. Ze vullen hoogstens twee derde. Op een blad komt zo'n som meestal twee keer, en er passen er 8 tot 15 in de code. De andere sommen komen uit dezelfde keuze. Zonder resultaten krijgt een leerling een gewone mix. Op het papier staat niet dat een som moeilijk is.
 

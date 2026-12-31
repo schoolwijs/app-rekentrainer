@@ -71,9 +71,9 @@ Voeg een rij toe voor elke nieuwe term.
 | sleutels | `sw-keys` | De lijst met sleutels die de code gebruikt. Ze moet gelijk zijn aan de sleutels in `schoolwijs.json`. |
 | sjabloon | `template-app` | Deze repository. De meeste apps starten ervan. |
 | bibliotheek (map) | `libraries/` | De map met de JavaScript-bestanden van andere makers, zoals three.js. Het is geen bibliotheek met apps, zoals de Schoolwijs-bibliotheek van het platform. |
-| pakje | `set` | De drilkaartjes of invulbladen van één leerling, met de naam erop. Krijgt iedereen hetzelfde, dan is er één pakje zonder naam. |
+| pakje | `set` | De drilkaartjes van één leerling, met de naam erop. Krijgt iedereen hetzelfde, dan is er één pakje zonder naam. |
 | verbetersleutel | `includeKey` | Een tweede pagina bij een invulblad, met de ingevulde antwoorden in dezelfde volgorde. Niet verplicht. |
 | dubbelzijdig | `back` | Printen op twee kanten, met *omslaan langs lange zijde*. Zo passen de voorkant en de achterkant van de kaartjes op elkaar. |
 | vakje | `box` | De plaats voor één cijfer op een blad |
-| niet zeker | `unsure` | De app kan een antwoord niet goed genoeg lezen. De leerkracht beslist. |
+| twijfel | `unsure` | De app kan een antwoord niet goed genoeg lezen. De leerkracht beslist. |
 | moeilijke som | `hard` | Een som die bij een leerling onlangs vaak fout ging. Ze krijgt voorrang op de kaartjes en het blad van die leerling. |

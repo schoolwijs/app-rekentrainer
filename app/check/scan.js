@@ -11,7 +11,7 @@
   const SIDE = [3, 7]; // pixels from the line of a box, where the model leaves out what is there
   const DARK_SIDE = 0.25; // a line of the sheet stays below this contrast there, and a digit does not
   const UNEVEN_SIDE = 0.1; // a line is as dark along the whole side of a box, and a digit is shorter
-  const RIGHT_FROM = 0.6; // the chance that the digits are the right answer
+  const CORRECT_FROM = 0.6; // the chance that the digits are the right answer
   const WRONG_FROM = 0.95; // the chance that the digits are the number that the app read
 
   /** @returns {{ data: Float32Array, w: number, h: number }} the brightness, 0 to 255 */
@@ -131,8 +131,8 @@
     const isSame = Number(text) === Number(expected); // 04 is 4
     // A digit that the app missed gives a part of the answer, and a stray line gives a digit too many.
     const isPart = !isSame && (expected.includes(text) || text.includes(expected));
-    if (!isWhole || isPart || chance < (isSame ? RIGHT_FROM : WRONG_FROM)) return { text, verdict: 'unsure' };
-    return { text, verdict: isSame ? 'right' : 'wrong' };
+    if (!isWhole || isPart || chance < (isSame ? CORRECT_FROM : WRONG_FROM)) return { text, verdict: 'unsure' };
+    return { text, verdict: isSame ? 'correct' : 'wrong' };
   }
 
   /** The last column with ink beside the boxes, from column `from`, or -1. */
@@ -150,7 +150,7 @@
     const around = { x: x - PAD, y: y - PAD, w: w + PAD + BESIDE, h: h + 2 * PAD }, seen = crop(img, pixelAt, around);
     const end = Math.round((w + 2 * PAD) * CROP), last = lastInk(seen, end - CROP), { text, verdict } = judge(seen, boxes, back, model);
     const area = { ...around, w: Math.min(seen.w, Math.max(end, last + 2 * CROP)) / CROP };
-    return { text, verdict: last >= 0 && verdict !== 'right' ? 'unsure' : verdict, area };
+    return { text, verdict: last >= 0 && verdict !== 'correct' ? 'unsure' : verdict, area };
   }
 
   /** An answer as Schoolwijs wants it. The item (opgave) and the skill (vaardigheid) are those of the same sum on the screen. */
