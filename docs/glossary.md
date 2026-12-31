@@ -34,10 +34,10 @@ Voeg een rij toe voor elke nieuwe term.
 | leerling | `learner` | |
 | leerkracht | `teacher` | |
 | gast | `guest` | Speelt zonder account |
-| verzoek | `request` | Een vraag aan een app of aan de modules. Aan een app vraagt Schoolwijs groepen op maat, iets om af te drukken, of wat de klas oefent. De app start daarvoor in de modus `teacher`, en antwoordt met `sw.reply` of met een PDF (ADR 0030). Het platform of een module vraagt iets aan alle modules, zoals XP voor een antwoord. Daarop komt geen, één of meer antwoorden (ADR 0033). |
+| verzoek | `request` | Een vraag aan een app of aan de modules. Aan een app vraagt Schoolwijs groepen op maat, een PDF om af te drukken, om ingevulde bladen na te kijken, of wat de klas oefent. De app start daarvoor in de modus `teacher`, en antwoordt met `sw.reply` of met een PDF (ADR 0030). Het platform of een module vraagt iets aan alle modules, zoals XP voor een antwoord. Daarop komt geen, één of meer antwoorden (ADR 0033). |
 | op papier | `paper` | De pagina waar iemand een app iets laat afdrukken, met de knop **Op papier** op de pagina van de app. Een leerkracht en een bezoeker kunnen dat. De filter met dezelfde naam vindt de apps die het kunnen (ADR 0041). |
-| drilkaartjes | `cards` | Kaartjes om uit te knippen, met de vraag op de voorkant en het antwoord op de achterkant. Een van de twee soorten die een app maakt bij het verzoek `print` (ADR 0041). |
-| invulblad | `worksheet` | Een blad om in te vullen, met de oplossingen erbij. De andere soort bij het verzoek `print` (ADR 0041). |
+| drilkaartjes | `cards` | Kaartjes om uit te knippen, met de vraag op de voorkant en het antwoord op de achterkant. Een van de twee soorten op de pagina Op papier (ADR 0041). |
+| invulblad | `worksheet` | Een blad om in te vullen, met de oplossingen erbij. Iedereen krijgt hetzelfde, op de pagina Op papier of bij een taak op papier (ADR 0041). |
 | blad | `sheet` | Eén bladzijde op papier voor één leerling van een taak, met een blokcode. De app maakt het blad, en leest het terug als de leerling het invulde (ADR 0042). |
 | blokcode | `sheetCode` | De zwarte vakjes onderaan een blad, met vier hoeken errond. Schoolwijs leest er de taak uit, en de app vindt er haar oefeningen mee terug (ADR 0042). |
 | nakijken | `marking` | Een app leest wat een leerling op een blad schreef, en zegt bij elk antwoord of het juist, fout, leeg of twijfel is. De leerkracht beslist (ADR 0042). |
