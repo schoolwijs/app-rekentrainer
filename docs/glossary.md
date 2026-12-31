@@ -72,7 +72,7 @@ Voeg een rij toe voor elke nieuwe term.
 | sjabloon | `template-app` | Deze repository. De meeste apps starten ervan. |
 | bibliotheek (map) | `libraries/` | De map met de JavaScript-bestanden van andere makers, zoals three.js. Het is geen bibliotheek met apps, zoals de Schoolwijs-bibliotheek van het platform. |
 | pakje | `set` | De drilkaartjes van één leerling, met de naam erop. Krijgt iedereen hetzelfde, dan is er één pakje zonder naam. |
-| verbetersleutel | `includeKey` | Een tweede pagina bij een invulblad, met de ingevulde antwoorden in dezelfde volgorde. Niet verplicht. |
+| verbetersleutel | `isKey` | De laatste pagina's van de PDF met invulbladen: de antwoorden, in dezelfde volgorde. |
 | dubbelzijdig | `back` | Printen op twee kanten, met *omslaan langs lange zijde*. Zo passen de voorkant en de achterkant van de kaartjes op elkaar. |
 | vakje | `box` | De plaats voor één cijfer op een blad |
 | twijfel | `unsure` | De app kan een antwoord niet goed genoeg lezen. De leerkracht beslist. |
