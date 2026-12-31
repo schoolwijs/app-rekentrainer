@@ -69,9 +69,9 @@ test('a photo from an angle, with a shadow, gives the answers of the sheet', () 
   answers.forEach(({ prompt, expected, verdict, response }, i) => {
     assert.equal(expected, sheet.items[i].back);
     if (!canWrite(expected)) return assert.equal(verdict, 'empty', prompt);
-    assert.ok(verdict === 'right' || verdict === 'unsure', `${prompt} ${expected}: ${verdict} ${response}`);
+    assert.ok(verdict === 'correct' || verdict === 'unsure', `${prompt} ${expected}: ${verdict} ${response}`);
   });
-  assert.ok(answers.filter(({ verdict }) => verdict === 'right').length >= 8);
+  assert.ok(answers.filter(({ verdict }) => verdict === 'correct').length >= 8);
 });
 
 test('an answer has the item (opgave), the skill (vaardigheid) and the kind of mistake (fouttype) of the same sum on the screen', () => {
@@ -89,7 +89,7 @@ test('an answer has the item (opgave), the skill (vaardigheid) and the kind of m
   // Only a wrong answer says what the learner (leerling) wrote.
   const right = mark(sheet, picture, { model: model(sheet.items.flatMap(({ back }) => digits(back))) }).answers;
   for (const answer of right) assert.deepEqual(Object.keys(answer), ['item', 'skills', 'prompt', 'expected', 'verdict', 'area']);
-  assert.ok(right.every(({ verdict }) => verdict === 'right'));
+  assert.ok(right.every(({ verdict }) => verdict === 'correct'));
 });
 
 test('a sheet of someone who is not in the class (klas), or of one of two that it cannot tell apart, has no learner (leerling)', () => {
@@ -115,7 +115,7 @@ test('it takes less to call an answer right than to call it wrong', () => {
   const at = sheet.items.findIndex((item) => item.back.length === 1), expected = Number(sheet.items[at].back);
   const image = photo(sheet, { write: (_, i) => (i === at ? '2' : '') });
   const verdict = (value, chance) => mark(sheet, image, { model: model([digit(value, chance)]) }).answers[at].verdict;
-  assert.equal(verdict(expected, 0.8), 'right');
+  assert.equal(verdict(expected, 0.8), 'correct');
   assert.equal(verdict((expected + 1) % 10, 0.8), 'unsure');
   assert.equal(verdict((expected + 1) % 10, 0.99), 'wrong');
   assert.equal(verdict(expected, 0.4), 'unsure');
@@ -124,7 +124,7 @@ test('it takes less to call an answer right than to call it wrong', () => {
 test('a zero in front does not make a right answer wrong', () => {
   const sheet = sheetOf('plus-en-min-tot-20'), at = sheet.items.findIndex((item) => item.back === '4');
   const image = photo(sheet, { write: (answer, i) => (i === at ? `0${answer}` : '') });
-  assert.equal(mark(sheet, image).answers[at].verdict, 'right');
+  assert.equal(mark(sheet, image).answers[at].verdict, 'correct');
 });
 
 test('a digit against the line of its box never gets lost in silence', () => {
@@ -134,7 +134,7 @@ test('a digit against the line of its box never gets lost in silence', () => {
   const toLine = (mm) => mm - CheckSheet.boxRect(0, 0, 3).w / 2; // brings the middle of the 1 this far from the left line
   for (const mm of [0.5, 0.7, 0.9, 1.1, 1.3]) {
     const { answers } = mark(sheet, photo(sheet, { write: (answer, i) => (own.includes(i) ? answer.replace('1', '|') : ''), shift: (_, b) => (b === 0 ? toLine(mm) : 0) }));
-    for (const i of own) assert.ok(['unsure', 'right'].includes(answers[i].verdict), `${mm} mm, ${sheet.items[i].back}: ${answers[i].response} ${answers[i].verdict}`);
+    for (const i of own) assert.ok(['unsure', 'correct'].includes(answers[i].verdict), `${mm} mm, ${sheet.items[i].back}: ${answers[i].response} ${answers[i].verdict}`);
   }
 });
 
@@ -226,7 +226,7 @@ test('the picture of an answer has a correction beside the boxes, and the teache
   assert.deepEqual([plain[at].verdict, corrected[at].verdict], ['wrong', 'unsure']);
   assert.ok(corrected[at].area.w - plain[at].area.w > 12, 'the picture has both digits beside the boxes');
   assert.ok(corrected.every((a, i) => i === at || (a.verdict === 'empty' && a.area.w === plain[at].area.w)), 'the pictures of the others stay small');
-  assert.equal(answersOf('12', back)[at].verdict, 'right', 'a sum beside a right answer');
+  assert.equal(answersOf('12', back)[at].verdict, 'correct', 'a sum beside a right answer');
 });
 
 test('a sheet has a name, a number (klasnummer) and all sums, and stays off the paper that the code of Schoolwijs needs', async () => {
