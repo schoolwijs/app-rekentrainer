@@ -99,7 +99,6 @@ test('end-to-end PDF generation produces valid duplex cards and worksheets with 
     subtitle: pm20.print.describe({ skills: ['tot-10', 'tot-20-met-brug'], bewerking: 'beide' }),
     presetId: '2x15',
     items: wsItems,
-    includeKey: true,
   });
   assert.equal(new TextDecoder().decode(wsBytes.slice(0, 5)), '%PDF-');
   assert.equal((await PDFLib.PDFDocument.load(wsBytes)).getPageCount(), 2);
