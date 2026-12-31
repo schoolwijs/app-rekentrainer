@@ -34,6 +34,14 @@ Voeg een rij toe voor elke nieuwe term.
 | leerling | `learner` | |
 | leerkracht | `teacher` | |
 | gast | `guest` | Speelt zonder account |
+| verzoek | `request` | Een vraag aan een app of aan de modules. Aan een app vraagt Schoolwijs groepen op maat, een PDF om af te drukken, om ingevulde bladen na te kijken, of wat de klas oefent. De app start daarvoor in de modus `teacher`, en antwoordt met `sw.reply` of met een PDF (ADR 0030). Het platform of een module vraagt iets aan alle modules, zoals XP voor een antwoord. Daarop komt geen, één of meer antwoorden (ADR 0033). |
+| op papier | `paper` | De pagina waar iemand een app iets laat afdrukken, met de knop **Op papier** op de pagina van de app. Een leerkracht en een bezoeker kunnen dat. De filter met dezelfde naam vindt de apps die het kunnen (ADR 0041). |
+| drilkaartjes | `cards` | Kaartjes om uit te knippen, met de vraag op de voorkant en het antwoord op de achterkant. Een van de twee soorten op de pagina Op papier (ADR 0041). |
+| invulblad | `worksheet` | Een blad om in te vullen, met de oplossingen erbij. Iedereen krijgt hetzelfde, op de pagina Op papier of bij een taak op papier (ADR 0041). |
+| blad | `sheet` | Eén bladzijde op papier voor één leerling van een taak, met een blokcode. De app maakt het blad, en leest het terug als de leerling het invulde (ADR 0042). |
+| blokcode | `sheetCode` | De zwarte vakjes onderaan een blad, met vier hoeken errond. Schoolwijs leest er de taak uit, en de app vindt er haar oefeningen mee terug (ADR 0042). |
+| nakijken | `marking` | Een app leest wat een leerling op een blad schreef, en zegt bij elk antwoord of het juist, fout, leeg of twijfel is. De leerkracht beslist (ADR 0042). |
+| klasnummer | `number` | Het nummer van een leerling in de klas, van 1 tot 99 |
 | onderwijsdoel | `goal` | Een doel dat de Vlaamse overheid per decreet vastlegt. onderwijsdoelen.be publiceert ze allemaal. |
 | doelcode | `goal id` | De set en de blok-id van één doel, zoals `lo:l6-2-1-5`. De officiële code van dat doel is `LO 6 · 2.1.5`. |
 | doelencatalogus | `goal catalog` | De onderwijsdoelen die een app in `goals` kan zetten. Schoolwijs publiceert ze op `/doelen/llms.txt`. |
@@ -63,13 +71,9 @@ Voeg een rij toe voor elke nieuwe term.
 | sleutels | `sw-keys` | De lijst met sleutels die de code gebruikt. Ze moet gelijk zijn aan de sleutels in `schoolwijs.json`. |
 | sjabloon | `template-app` | Deze repository. De meeste apps starten ervan. |
 | bibliotheek (map) | `libraries/` | De map met de JavaScript-bestanden van andere makers, zoals three.js. Het is geen bibliotheek met apps, zoals de Schoolwijs-bibliotheek van het platform. |
-| drilkaartjes | `cards` | Dubbelzijdige oefenkaartjes om te printen op A4, met de vraag op de voorkant en het gespiegelde antwoord op de achterkant. |
-| invulblad | `worksheet` | Een A4-blad met oefeningen om te printen, met lijnen voor naam en datum en met schrijfruimte. |
+| pakje | `set` | De drilkaartjes of invulbladen van één leerling, met de naam erop. Krijgt iedereen hetzelfde, dan is er één pakje zonder naam. |
 | verbetersleutel | `includeKey` | Een tweede pagina bij een invulblad, met de ingevulde antwoorden in dezelfde volgorde. Niet verplicht. |
 | dubbelzijdig | `back` | Printen op twee kanten, met *omslaan langs lange zijde*. Zo passen de voorkant en de achterkant van de kaartjes op elkaar. |
-| verbeterblad | `sheet` | Een invulblad met één vakje per cijfer, vier zwarte blokjes en een code. De app verbetert het met een foto. |
-| verbeteren | `check` | De app leest de antwoorden op een verbeterblad en vergelijkt ze met de uitkomst. |
-| blokje | `mark` | Een zwart vierkant in een hoek van een verbeterblad. De app vindt er de pagina mee op een foto. |
-| vakje | `box` | De plaats voor één cijfer op een verbeterblad |
+| vakje | `box` | De plaats voor één cijfer op een blad |
 | niet zeker | `unsure` | De app kan een antwoord niet goed genoeg lezen. De leerkracht beslist. |
-| moeilijke som | `hard` | Een som die bij een leerling onlangs vaak fout ging. Ze komt vaker op het eigen blad van die leerling. |
+| moeilijke som | `hard` | Een som die bij een leerling onlangs vaak fout ging. Ze krijgt voorrang op de kaartjes en het blad van die leerling. |

@@ -12,7 +12,7 @@ This repository is the worked-out Hero App, next to the template. It keeps its o
 
 `app/index.html` has the four parts of the template. Part 3 (`EXERCISE`) is the Tafeltrainer and its variants. The rest is the motor.
 
-`app/check/` is the teacher side (leerkrachtkant) "Oefen op papier": it prints sheets (verbeterbladen) and checks them with a photo. It has no part of the motor. Do you move something on the sheet, or change the code on it? Then raise `VERSION` in `sheet.js`, so the app refuses the old sheets. The app finds out by itself when a sheet has other exercises than it makes now.
+`app/check/` has the code for paper: it chooses the sums for one learner (leerling), draws the sheet (blad) and marks it (nakijken). Schoolwijs has every screen for it, finds the sheet on a photo and saves the result. The engine calls these functions through `print` and `marking` of a variant. Keep the paper white around the corners and the code of Schoolwijs: `tests/check.test.mjs` says where. The data of a sheet has a check on its sums and on the place of the boxes. So the app refuses an old sheet by itself when one of them changes.
 
 When you change the app:
 

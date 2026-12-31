@@ -1,28 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { variant } from './exercise.mjs';
-
-const html = readFileSync(new URL('../app/index.html', import.meta.url), 'utf8');
-const pdfLibSource = readFileSync(new URL('../app/vendor/pdf-lib.min.js', import.meta.url), 'utf8');
+import { loadPdfLib, pdfHelpers } from './pdf.mjs';
 
 const seeded = (seed) => {
   let s = seed >>> 0;
   return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
 };
-
-function loadPdfHelpers() {
-  const m = html.match(/\/\* >>> PRINT-PDF \*\/([\s\S]*?)\/\* <<< PRINT-PDF \*\//);
-  assert.ok(m, 'PRINT-PDF helpers missing from app/index.html');
-  return new Function(`${m[1]}\nreturn { SW_CARD_PRESETS, SW_WORKSHEET_PRESETS, swCardCellRect, swBuildCardsPdf, swBuildWorksheetPdf };`)();
-}
-
-function loadPdfLib() {
-  const host = {};
-  new Function('window', 'self', 'globalThis', pdfLibSource).call(host, host, host, host);
-  assert.ok(host.PDFLib?.PDFDocument, 'app/vendor/pdf-lib.min.js did not expose PDFLib');
-  return host.PDFLib;
-}
 
 function evalCard(item) {
   const m = /^(\d+)\s*([×:+\u2212-])\s*(\d+)\s*=\s*\.$/.exec(item.front);
@@ -94,7 +78,7 @@ test('plus-en-min-tot-20 and plus-en-min-tot-100 respect bewerking and skill sel
 });
 
 test('end-to-end PDF generation produces valid duplex cards and worksheets with vendor pdf-lib', async () => {
-  const { swBuildCardsPdf, swBuildWorksheetPdf } = loadPdfHelpers();
+  const { swBuildCardsPdf, swBuildWorksheetPdf } = pdfHelpers();
   const PDFLib = loadPdfLib();
 
   const tafels = variant('tafeltrainer');

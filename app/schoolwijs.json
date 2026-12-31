@@ -27,8 +27,7 @@
   ],
   "uses": [
     "storage",
-    "results",
-    "camera"
+    "results"
   ],
   "authors": [
     "Schoolwijs"
@@ -181,17 +180,20 @@
           "label": "Aantal vragen",
           "min": 5,
           "max": 30,
-          "default": 10
+          "default": 10,
+          "onPaper": false
         },
         "voorlezen": {
           "type": "boolean",
           "label": "Vragen voorlezen",
-          "default": false
+          "default": false,
+          "onPaper": false
         }
       },
-      "teacher": {
-        "button": "Oefen op papier"
-      }
+      "requests": [
+        "print",
+        "marking"
+      ]
     },
     {
       "id": "deeltafels",
@@ -336,17 +338,20 @@
           "label": "Aantal vragen",
           "min": 5,
           "max": 30,
-          "default": 10
+          "default": 10,
+          "onPaper": false
         },
         "voorlezen": {
           "type": "boolean",
           "label": "Vragen voorlezen",
-          "default": false
+          "default": false,
+          "onPaper": false
         }
       },
-      "teacher": {
-        "button": "Oefen op papier"
-      }
+      "requests": [
+        "print",
+        "marking"
+      ]
     },
     {
       "id": "plus-en-min-tot-20",
@@ -448,17 +453,20 @@
           "label": "Aantal vragen",
           "min": 5,
           "max": 30,
-          "default": 10
+          "default": 10,
+          "onPaper": false
         },
         "voorlezen": {
           "type": "boolean",
           "label": "Voorlezen",
-          "default": true
+          "default": true,
+          "onPaper": false
         }
       },
-      "teacher": {
-        "button": "Oefen op papier"
-      }
+      "requests": [
+        "print",
+        "marking"
+      ]
     },
     {
       "id": "plus-en-min-tot-100",
@@ -561,17 +569,20 @@
           "label": "Aantal vragen",
           "min": 5,
           "max": 30,
-          "default": 10
+          "default": 10,
+          "onPaper": false
         },
         "voorlezen": {
           "type": "boolean",
           "label": "Vragen voorlezen",
-          "default": false
+          "default": false,
+          "onPaper": false
         }
       },
-      "teacher": {
-        "button": "Oefen op papier"
-      }
+      "requests": [
+        "print",
+        "marking"
+      ]
     },
     {
       "id": "tafels-tot-100",
