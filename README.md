@@ -23,7 +23,7 @@ levert de leerstof, de uitleg bij fouten en het uiterlijk: een rustige kaart ove
 
 In de tafel van 4 staat de 4 achteraan: `1 × 4`, `2 × 4`, `3 × 4`.
 
-Een vaardigheid is beheerst na drie juiste antwoorden op rij, met minstens acht verschillende sommen juist. Opende de leerling *Toon splitsing*, dan telt het antwoord daar niet voor mee.
+Een vaardigheid is beheerst als de leerling acht verschillende sommen kan. Een fout haalt die som er weer af. Opende de leerling *Toon splitsing*, dan telt het antwoord daar niet voor mee.
 
 Op het digibord (modus `classroom`) staat de som nog groter. De leerkracht toont het antwoord met *Toon antwoord* en gaat
 met *Volgende* naar de volgende som. Een getoond antwoord telt niet als antwoord van de klas.
