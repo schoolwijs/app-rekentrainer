@@ -23,7 +23,8 @@ Voeg een rij toe voor elke nieuwe term.
 | fouttype | `errorType` | Een soort fout die een app meldt. Resultaten toont de fouttypes die het vaakst voorkomen. |
 | leerbewijs | `evidence` | Wat een app meldt over de antwoorden van een leerling |
 | mijlpaal | `milestone` | Een prestatie die een app één keer beloont |
-| voorkeuren | `preferences` | Hoe een leerling graag oefent, zoals met grotere letters |
+| voorkeuren | `preferences` | Hoe een leerling graag leest en oefent, zoals met grotere letters. |
+| gids | `guide` | Wie een leerling zegt wat te doen, of een tip of uitleg geeft. Achter de knop bovenaan antwoordt de gids op vragen over de pagina. Nu is dat de uil. Een app toont de gids met `<sw-guide>`. |
 | taak | `assignment` | Een app met instellingen en een einddatum, voor een klas of een deel van de leerlingen. Een leerkracht geeft een taak. Elke leerling maakt de taak één keer. |
 | keuze | `choice` | Wat een leerkracht in de app zelf koos bij het geven van een taak |
 | speler | `Player` | De pagina van het portaal rond een app die draait |
@@ -34,7 +35,7 @@ Voeg een rij toe voor elke nieuwe term.
 | leerling | `learner` | |
 | leerkracht | `teacher` | |
 | gast | `guest` | Speelt zonder account |
-| verzoek | `request` | Een vraag aan een app of aan de modules. Aan een app vraagt Schoolwijs groepen op maat, een PDF om af te drukken, om ingevulde bladen na te kijken, of wat de klas oefent. De app start daarvoor in de modus `teacher`, en antwoordt met `sw.reply` of met een PDF (ADR 0030). Het platform of een module vraagt iets aan alle modules, zoals XP voor een antwoord. Daarop komt geen, één of meer antwoorden (ADR 0033). |
+| request | `request` | Een vraag aan een app of aan de modules. Aan een app vraagt Schoolwijs groepen op maat, een PDF om af te drukken, om ingevulde bladen na te kijken, of wat de klas oefent. De app start daarvoor in de modus `teacher`, en antwoordt met `sw.reply` of met een PDF (ADR 0030). Het platform of een module vraagt iets aan alle modules, zoals XP voor een antwoord. Daarop komt geen, één of meer antwoorden (ADR 0033). |
 | op papier | `paper` | De pagina waar iemand een app iets laat afdrukken, met de knop **Op papier** op de pagina van de app. Een leerkracht en een bezoeker kunnen dat. De filter met dezelfde naam vindt de apps die het kunnen (ADR 0041). |
 | drilkaartjes | `cards` | Kaartjes om uit te knippen, met de vraag op de voorkant en het antwoord op de achterkant. Een van de twee soorten op de pagina Op papier (ADR 0041). |
 | invulblad | `worksheet` | Een blad om in te vullen, met de oplossingen erbij. Iedereen krijgt hetzelfde, op de pagina Op papier of bij een taak op papier (ADR 0041). |
@@ -55,7 +56,7 @@ Voeg een rij toe voor elke nieuwe term.
 | vraag | `question` | De tekst die de leerling iets vraagt, boven de bediening (`ui.question`). |
 | niveau | `level` | Een stap in moeilijkheid binnen een vaardigheid, van 1 tot `levels`. Na drie juiste antwoorden op rij ga je één niveau omhoog, na twee fouten op rij één niveau omlaag. |
 | reeks | `series` | De vragen die een leerling in één keer beantwoordt (`startSeries`). De instelling `aantal` bepaalt hoeveel. |
-| tip | `hint` | De hulp na een eerste fout antwoord |
+| tip | `hint` | De hulp bij een vraag: na een eerste fout antwoord, of vóór het antwoord als de leerling erom vraagt (`hintBefore`) |
 | tweede kans | `swSecondChance` | Na een eerste fout antwoord blijft de vraag staan, met de tip. De leerling antwoordt opnieuw. |
 | uitleg | `explanation` | De tekst die zegt waarom een antwoord juist of fout is |
 | voorbeeld | `example` | Een uitgewerkt voorbeeld vóór de vragen (`EXERCISE.example`, `showExample`) |
