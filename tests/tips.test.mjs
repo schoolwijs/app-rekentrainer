@@ -8,7 +8,7 @@ const same = (id, tips) => assert.deepEqual(Object.fromEntries(Object.keys(tips)
 
 test('a table (tafel) begins from a table that the learner knows', () => {
   same('tafeltrainer', {
-    '7x1': 'Dat is één keer 7.', '7x2': 'Dat is 7 + 7.', '7x3': '2 × 7 = 14. Doe er nog 7 bij.', '7x4': '2 × 7 = 14. Neem dat twee keer.', '7x5': '10 × 7 = 70. Neem de helft.',
+    '7x1': 'Er is maar één groepje van 7.', '7x2': 'Dat is 7 + 7.', '7x3': '2 × 7 = 14. Doe er nog 7 bij.', '7x4': '2 × 7 = 14. Neem dat twee keer.', '7x5': '10 × 7 = 70. Neem de helft.',
     '7x6': '5 × 7 = 35. Doe er nog 7 bij.', '7x7': '5 × 7 = 35. Doe er nog 2 × 7 bij.', '7x8': '10 × 7 = 70. Doe er 2 × 7 af.', '7x9': '10 × 7 = 70. Doe er 7 af.', '7x10': 'Zet een nul achter 7.',
   });
 });

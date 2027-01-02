@@ -962,7 +962,7 @@ function explainMistake(a, b, response, error) {
 function tableTip({ a, b }) {
   const known = (n) => `${n} × ${b} = ${n * b}`;
   return {
-    1: `Dat is één keer ${b}.`, 2: `Dat is ${b} + ${b}.`, 3: `${known(2)}. Doe er nog ${b} bij.`, 4: `${known(2)}. Neem dat twee keer.`, 5: `${known(10)}. Neem de helft.`,
+    1: `Er is maar één groepje van ${b}.`, 2: `Dat is ${b} + ${b}.`, 3: `${known(2)}. Doe er nog ${b} bij.`, 4: `${known(2)}. Neem dat twee keer.`, 5: `${known(10)}. Neem de helft.`,
     6: `${known(5)}. Doe er nog ${b} bij.`, 7: `${known(5)}. Doe er nog 2 × ${b} bij.`, 8: `${known(10)}. Doe er 2 × ${b} af.`, 9: `${known(10)}. Doe er ${b} af.`, 10: `Zet een nul achter ${b}.`,
   }[a];
 }
