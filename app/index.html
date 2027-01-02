@@ -220,6 +220,7 @@ body { line-height: 1.45; }
 .draggable.is-chosen { outline-color: var(--app-chosen); } /* the ring of a chosen card (the rule of part 2 has the Schoolwijs gold) */
 /* After a tap on a card, the places where it can go light up (ui.drag sets is-target), in the gold of the chosen card: a border color and a shadow, so
    nothing changes size. Not in green, the color of a correct answer, and not with a background. */
+/* old-safari: only the border then shows the target. */
 :is(.sort .bin, .sort .source-bin, .fill-slot, .fill-tray, .answer .slot, .answer .source-bin).is-target { border-color: var(--app-chosen); box-shadow: 0 0 0 .2rem color-mix(in srgb, var(--app-chosen) 40%, transparent); }
 .feedback.is-good .title { color: #24693f; } /* --good on --good-soft just misses 4.5:1 */
 .feedback .level, #end .score { color: var(--app-accent); }
@@ -356,7 +357,14 @@ html:not([data-sw-keyboard]) :focus-visible:not(.is-chosen) { outline: none; }
 }
 /* the feedback slot catches no click: Check under it stays usable */
 .feedback-slot { pointer-events: none; }
-.feedback-slot > .feedback { pointer-events: auto; }
+.feedback-slot > :is(.feedback, .is-early) { pointer-events: auto; }
+/* the tip that a learner (leerling) can ask before the answer: in the space that is kept for the feedback, under Check */
+.feedback-slot > .is-early { min-height: max(46px, 3em); padding-top: .75em; padding-bottom: .75em; }
+.check-row + .feedback-slot > .is-early { margin-top: calc(var(--check-height) + var(--panel-gap)); }
+@media (min-width: 800px) { /* gestapeld: the slot is next to the controls, or next to Check when the panel has no controls */
+  #practice[data-layout='gestapeld'] .feedback-slot > .is-early { margin-top: 0; }
+  #practice[data-layout='gestapeld'][data-panel='narrow'] .feedback-slot > .is-early { align-self: center; margin-left: 45%; }
+}
 /* gestapeld: a window around the whole practice area, with --app-window (and --app-window-space) in block 2b */
 #practice:where([data-layout='gestapeld']) { background: var(--app-window); padding: var(--app-window-space); border-radius: var(--app-corner); }
 
@@ -417,7 +425,7 @@ main.app:where([data-layout='podium']) #start .picture { background: var(--app-s
 /* connect: tap left and then right, or drag a line */
 .connect { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(2.5rem, .5fr) minmax(0, 1fr); width: 100%; align-content: center; }
 .connect .column { display: flex; flex-direction: column; justify-content: safe center; gap: .55rem; }
-.connect .node { position: relative; display: flex; align-items: center; justify-content: center; text-align: center; min-height: 2.9rem; padding: .4rem .8rem; border: 2px solid var(--app-border); border-radius: min(14px, var(--app-corner)); background: var(--app-card); font: 700 1.1rem/1.2 var(--app-font); color: var(--app-ink); cursor: pointer; touch-action: none; user-select: none; }
+.connect .node { position: relative; display: flex; align-items: center; justify-content: center; text-align: center; min-height: 2.9rem; padding: .4rem .8rem; border: 2px solid var(--app-border); border-radius: min(14px, var(--app-corner)); background: var(--app-card); font: 700 1.1rem/1.2 var(--app-font); color: var(--app-ink); cursor: pointer; touch-action: none; -webkit-user-select: none; user-select: none; }
 /* the dot only in a column of ui.connect, not in a loose .node (for example in an example) */
 .connect .column > .node::after { content: ''; position: absolute; top: 50%; width: .9rem; height: .9rem; margin-top: -.45rem; border-radius: 50%; background: var(--app-card); border: 3px solid var(--app-accent); }
 .connect .left > .node::after { right: -.6rem; }
@@ -425,12 +433,15 @@ main.app:where([data-layout='podium']) #start .picture { background: var(--app-s
 .connect .node.is-chosen { outline: 3px solid var(--app-chosen); outline-offset: 2px; }
 .connect .node.is-connected { border-color: #5b6f86; background: #eef2f7; }
 /* after a first tap, the items of the other column light up as places to tap. A border color, a background and a shadow: no size changes. */
+/* old-safari: only the border then shows the target. */
 .connect .node.is-target { border-color: var(--app-chosen); box-shadow: 0 0 0 .2rem color-mix(in srgb, var(--app-chosen) 40%, transparent); }
 /* The same number of items on both sides: each row is a row of the grid of .connect, and the columns are subgrids of it. So row 1 on the left is as
-   high as row 1 on the right. With another number of items, the columns stay flex columns. */
+   high as row 1 on the right. With another number of items, or in an old Safari, the columns stay flex columns. */
+@supports (grid-template-rows: subgrid) {
 .connect.is-aligned { grid-template-rows: repeat(var(--rows), auto); row-gap: .55rem; }
 .connect.is-aligned > .column { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: subgrid; grid-row: 1 / span var(--rows); row-gap: normal; justify-content: normal; }
 .connect.is-aligned > div[aria-hidden] { grid-row: 1 / span var(--rows); }
+}
 .connect .column > .node.is-connected::after { background: #5b6f86; border-color: #5b6f86; }
 .connect svg.lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
 .connect svg.lines line { stroke: #5b6f86; stroke-width: 4; stroke-linecap: round; } /* neutral: green and red only after Check */
@@ -518,7 +529,7 @@ main.app:where([data-layout='podium']) #start .picture { background: var(--app-s
 .sw-advance-layer { position: fixed; inset: 0; z-index: 60; }
 .choices-grid .sw-tile.mark-good .key { background: var(--good); color: #fff; }
 .choices-grid .sw-tile.mark-wrong .key { background: var(--wrong); color: #fff; }
-.hint-box { margin: 0; padding: .5rem .85rem; border-radius: min(var(--sw-radius-sm), var(--app-corner)); background: var(--sw-lavender); color: var(--app-accent); }
+.hint-box { --sw-guide-size: 2.3em; display: block; max-width: none; min-height: auto; margin: 0; padding: .5rem .85rem; border-radius: min(var(--sw-radius-sm), var(--app-corner)); background: var(--sw-lavender); color: var(--app-accent); }
 
 /* read aloud and listen */
 .read-aloud { flex: none; display: inline-grid; place-items: center; width: 2.4rem; height: 2.4rem; margin-right: .4rem; vertical-align: middle; border: 2px solid var(--app-border); border-radius: 50%; background: var(--app-card); color: var(--app-accent); cursor: pointer; }
@@ -562,7 +573,7 @@ html[data-sw-reading='dyslexia'] :is(.question, .feedback, .feedback-reserve, .e
   #practice[data-reserve='off']:is([data-phase='tip'], [data-phase='feedback']) .panel .question-sub { display: none; }
   #start .sw-tile { min-height: 2.75rem; padding: .3rem .8rem; font-size: 1rem; }
   #start .picture { max-height: 22vh; }
-  .hint-box { padding: .35rem .65rem; line-height: 1.3; }
+  .hint-box { --sw-guide-size: 1.9em; padding: .35rem .65rem; line-height: 1.3; }
   .sort.is-rows .bins { grid-template-columns: minmax(0, 1fr); gap: .4rem; }
   .sort.is-rows .bin { flex-direction: row; align-items: center; padding: .3rem .45rem; }
   .sort.is-rows .bin-title { flex: 0 0 auto; min-width: 4.5rem; max-width: 40%; text-align: left; }
@@ -676,10 +687,9 @@ main.app:has(.tt-mode-groot) { --app-accent: var(--sw-deep); }
 .tt-big-expr { margin: 0; font: 800 min(3.9rem, 13cqw)/1.05 var(--app-font-header); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .tt-big-rule { width: 100%; max-width: 15rem; height: 2px; border-radius: 999px; background: var(--app-border); }
 .tt-big-result { margin: 0; font: 800 min(2.9rem, 10.5cqw)/1.1 var(--app-font-header); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.tt-step-box { width: 100%; display: flex; flex-direction: column; align-items: center; gap: .35rem; min-height: 2.75rem; }
-.tt-step-toggle { appearance: none; min-height: 2.75rem; padding: .45rem 1rem; border: 1.5px dashed var(--app-border); border-radius: 999px; background: transparent; color: var(--app-muted); font: 700 .88rem/1.2 var(--app-font); cursor: pointer; }
-.tt-step-toggle:hover { border-color: var(--app-accent); color: var(--app-accent); }
-.tt-step-hint { margin: 0; padding: .4rem .85rem; border-radius: 12px; background: var(--app-soft); color: var(--app-ink); font: 600 .92rem/1.35 var(--app-font); font-variant-numeric: tabular-nums; text-align: center; }
+/* Only on the digibord. */
+.tt-step-box { min-height: 3.1rem; }
+.tt-step-hint { margin: 0; padding: .6rem 1.2rem; border-radius: 12px; background: var(--app-soft); color: var(--app-ink); font: 600 1.35rem/1.35 var(--app-font); font-variant-numeric: tabular-nums; text-align: center; }
 #practice:has(.tt-mode-groot) .tt-key { border-radius: 14px; font-size: 1.9rem; }
 #practice:has(.tt-mode-groot) .tt-answer-input { font-size: 2.1rem; letter-spacing: .04em; }
 
@@ -698,12 +708,19 @@ main.app:has(.tt-mode-groot) { --app-accent: var(--sw-deep); }
 .tt-key-erase { color: var(--app-muted); }
 .tt-big { width: 100%; min-height: 3.7rem; font-size: 1.2rem; }
 /* The feedback comes over the keypad, centered in the place of the keypad. The keypad stays, but invisible: so the card and the sum do not move. */
-#panel { position: relative; }
+#practice > #panel { position: relative; overflow: visible; }
 #panel > .feedback-slot { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
 #panel > .feedback-slot > * { align-self: center; }
 #panel > .feedback-slot > .feedback-reserve { display: none; }
 #panel > .feedback-slot > .feedback { flex: 1; }
 #practice:is([data-phase='juist'], [data-phase='feedback']) #panel .answer { visibility: hidden; }
+/* The tip (tip) before the answer is under the sum, because the keypad fills the panel. */
+#panel > .feedback-slot > .is-early { position: absolute; bottom: calc(100% + .25rem); left: 50%; width: max-content; max-width: 100%; margin: 0; transform: translateX(-50%); font-variant-numeric: tabular-nums; }
+#practice:not([data-phase='vraag']) .is-early { display: none; }
+@media (max-width: 799px) { /* the sum is above the keypad, and keeps room for the tip */
+  html:not(.is-classroom) #practice[data-layout='eigen']:not([data-phase='voorbeeld']) > .stage { padding-bottom: 3.5rem; }
+  .tt-strategy-tag { display: none; } /* the sum and the tip need its place */
+}
 
 /* feedback: a card in the panel, centered, with a wide button */
 #panel .feedback { align-items: center; max-width: 32rem; margin: 0 auto; padding: 1rem; text-align: center; font-size: 1.15rem; }
@@ -726,7 +743,15 @@ main.app:has(.tt-mode-groot) { --app-accent: var(--sw-deep); }
   #practice[data-layout='eigen'] { grid-template-columns: minmax(0, 1fr) minmax(0, 25rem); grid-template-rows: auto minmax(0, 1fr); }
   #practice[data-layout='eigen']:has(.tt-mode-groot) { grid-template-columns: minmax(0, 1.3fr) minmax(0, 22.5rem); }
   #practice[data-layout='eigen'] > .stage { align-self: stretch; }
+  /* the tip is in the column of the sum */
+  #practice[data-layout='eigen'] { position: relative; }
+  html:not(.is-classroom) #practice[data-phase='vraag'] > #panel { position: static; }
+  html:not(.is-classroom) #panel > .feedback-slot > .is-early { top: calc(50% + 4rem); right: 27.75rem; bottom: auto; left: 1.25rem; width: fit-content; max-width: none; margin: 0 auto; transform: none; }
+  html:not(.is-classroom) #practice:has(.tt-mode-groot) .feedback-slot > .is-early { top: calc(50% + 6.75rem); right: 25.25rem; }
 }
+/* While the tip waits, only its button shows. The place is as wide as the button, so the button is in the middle.
+   Without the guide (gids) of Schoolwijs there is no button, and the tip is open. */
+html #panel > .feedback-slot > .is-early[waits]:defined { width: 7em; height: 0; padding: 0; white-space: nowrap; }
 
 /* the digibord: the sum over the full width, the buttons under it */
 .is-classroom #panel .feedback { background: none; padding: 0; }
@@ -738,8 +763,7 @@ main.app:has(.tt-mode-groot) { --app-accent: var(--sw-deep); }
 .is-classroom .tt-big-expr { font-size: min(7rem, 12cqw); }
 .is-classroom .tt-big-result { font-size: min(5.4rem, 10cqw); }
 /* The place of the worked-out sum is there from the start: so nothing moves when the teacher shows the answer. */
-.is-classroom .tt-step-box { min-height: 3.1rem; }
-.is-classroom .tt-step-hint { font-size: 1.35rem; padding: .6rem 1.2rem; }
+.is-classroom .is-early { font-size: 1.25rem; }
 .is-classroom #panel { display: flex; flex-direction: column; align-items: center; justify-content: center; }
 .is-classroom #panel :is(.tt-big, .feedback .next) { width: auto; min-width: 15rem; min-height: 4rem; font-size: 1.4rem; align-self: center; }
 /* Next (Volgende) comes in the place of the button that shows the answer (Toon antwoord), with the same height. */
@@ -762,8 +786,6 @@ main.app:has(.tt-mode-groot) { --app-accent: var(--sw-deep); }
   .tt-equation-card { padding: .85rem 1.25rem; gap: .35rem; }
   .tt-big-expr { font-size: min(3.4rem, 12cqw); }
   .tt-big-result { font-size: min(2.55rem, 10cqw); }
-  .tt-step-box { min-height: 2.75rem; gap: .25rem; }
-  .tt-step-hint { font-size: .85rem; padding: .3rem .65rem; }
   .tt-key { min-height: 3.35rem; font-size: 1.8rem; }
   #practice:has(.tt-mode-groot) .tt-key { font-size: 1.7rem; }
   .tt-big, #panel .feedback .next { min-height: 3.05rem; }
@@ -940,6 +962,16 @@ function explainMistake(a, b, response, error) {
   }
 }
 
+// The tip that a learner (leerling) can ask before the answer: how to begin, and never the answer itself. From a table that they know
+// (× 2, × 5, × 10), the next one is one step away.
+function tableTip({ a, b }) {
+  const known = (n) => `${n} × ${b} = ${n * b}`;
+  return {
+    1: `Er is maar één groepje van ${b}.`, 2: `Dat is ${b} + ${b}.`, 3: `${known(2)}. Doe er nog ${b} bij.`, 4: `${known(2)}. Neem dat twee keer.`, 5: `${known(10)}. Neem de helft.`,
+    6: `${known(5)}. Doe er nog ${b} bij.`, 7: `${known(5)}. Doe er nog 2 × ${b} bij.`, 8: `${known(10)}. Doe er 2 × ${b} af.`, 9: `${known(10)}. Doe er ${b} af.`, 10: `Zet een nul achter ${b}.`,
+  }[a];
+}
+
 const tablesLabel = (skills, prefix = ['Tafel van', 'Tafels van'], toSkill = skillOf) => {
   const tables = TABLES.filter((t) => skills.includes(toSkill(t)));
   return tables.length === 1 ? `${prefix[0]} ${tables[0]}` : `${prefix[1]} ${tables.slice(0, -1).join(', ')} en ${tables.at(-1)}`;
@@ -956,6 +988,8 @@ function classifyDivisionError(dividend, divisor, response) {
   if (hasSwappedDigits(expected, response)) return { type: 'omgewisseld' };
   return { type: 'andere' };
 }
+
+const divisionTip = ({ a, b }) => `Hoeveel keer ${b} is ${a}? ${a > 5 * b ? `5 × ${b} is al ${5 * b}` : `Denk aan de tafel van ${b}`}.`;
 
 function explainDivisionMistake(dividend, divisor, response, error) {
   const expected = dividend / divisor;
@@ -1114,6 +1148,18 @@ function splitHint(item) {
   return '';
 }
 
+/** The first step of splitHint, for a learner who asks for a tip (tip) before the answer. */
+function plusMinTip(item) {
+  const { a, op, b, skill } = item, sign = signOf(op), split = splitSum(item);
+  const begin = (n, more = '') => `Begin met ${n} ${sign} ${b}.${more}`;
+  if (split) return `Splits ${b} in ${split.parts[0]} en ${split.parts[1]}. Begin met ${a} ${sign} ${split.parts[0]}.`;
+  if (skill === 'tientallen') return `Denk aan ${a / 10} ${sign} ${b / 10}.`;
+  if (skill === 'tot-100-brug-e') return begin(10);
+  if (skill === 'tot-100-zonder-brug') return begin(b < 10 ? a % 10 : a - (a % 10));
+  if (skill === 'tot-20-zonder-brug' && a > 10 && b < 10) return begin(a === 20 ? 10 : a % 10, ' Daarna komt er 10 bij.');
+  return op === '+' ? `Begin bij ${Math.max(a, b)} en tel er ${Math.min(a, b)} bij.` : `Begin bij ${a} en tel er ${b} af.`;
+}
+
 // What was wrong, in one or two sentences.
 function plusMinMistake(item, response, error) {
   const { a, b, op } = item, sign = signOf(op);
@@ -1232,9 +1278,9 @@ function plusMinEndText(s, labels) {
 // The progress of the series. The engine gives it through EXERCISE.header.progress, just before it calls show().
 let seriesProgress = [1, 10];
 
-// The sum (its id) whose answer the teacher (leerkracht) showed, and the sum where the learner (leerling) opened the first step.
-let shownId = null, helpedId = null;
-const rightAnswer = (item) => ({ correct: true, title: 'Helemaal goed!', explanation: '', read: true, shown: item.id === shownId, helped: item.id === helpedId });
+// The sum (its id) whose answer the teacher (leerkracht) showed.
+let shownId = null;
+const rightAnswer = (item) => ({ correct: true, title: 'Helemaal goed!', explanation: '', read: true, shown: item.id === shownId });
 
 const sumHtml = (a, op, b) => `<p class="tt-sum" aria-hidden="true"><span>${a}</span> <span class="tt-op">${op}</span> <span>${b}</span> <span class="tt-op">=</span> <span class="tt-unknown">?</span></p>`;
 
@@ -1267,7 +1313,7 @@ function showProgress(practice) {
 function showSum(item, { stage, panel, ui, answer, classroom, settings }, { opSymbol, pillText }) {
   // The progress sits over the whole card, so it is a child of #practice, not of the stage.
   const practice = stage.parentElement;
-  shownId = helpedId = null;
+  shownId = null;
   showProgress(practice);
   const pill = document.getElementById('progress');
   pill.replaceChildren(pillText(settings)); pill.hidden = false;
@@ -1300,16 +1346,8 @@ const afterSumAnswer = (item, response, verdict, { stage, panel, ui, correct, cl
   if (unknown) { unknown.textContent = item.correct; unknown.classList.add(correct ? 'tt-right' : 'tt-shown'); }
   const bar = stage.parentElement.querySelector('.tt-bar');
   if (bar) bar.style.width = `${(seriesProgress[0] / seriesProgress[1]) * 100}%`;
-  const bigStage = stage.querySelector('.tt-big-stage');
-  if (bigStage) {
-    const toggle = bigStage.querySelector('.tt-step-toggle');
-    const hint = bigStage.querySelector('.tt-step-hint');
-    if (toggle) toggle.hidden = true;
-    if (classroom && hint && item.strategy) {
-      hint.textContent = item.strategy.full;
-      hint.hidden = false;
-    }
-  }
+  const worked = stage.querySelector('.tt-step-hint'); // only on the digibord
+  if (worked) { worked.textContent = item.strategy.full; worked.hidden = false; }
 };
 
 const parseResponse = (response) => {
@@ -1471,6 +1509,7 @@ const VARIANT_TAFELTRAINER = {
   show(item, env) {
     showSum(item, env, { opSymbol: '×', pillText: (s) => tablesLabel(s.skills) });
   },
+  hintBefore: tableTip,
   assess(item, response) {
     const { a, b } = item, given = parseResponse(response);
     if (given === a * b) return rightAnswer(item);
@@ -1536,6 +1575,7 @@ const VARIANT_DEELTAFELS = {
       pillText: (s) => tablesLabel(s.skills, ['Deeltafel van', 'Deeltafels van'], divSkillOf),
     });
   },
+  hintBefore: divisionTip,
   assess(item, response) {
     const { a, b } = item, expected = a / b, given = parseResponse(response);
     if (given === expected) return rightAnswer(item);
@@ -1603,6 +1643,7 @@ const VARIANT_PLUS_MIN_20 = {
       pillText: (s) => skillsPillLabel(s.skills, PM20_SKILLS, PM20_LABELS, s.bewerking),
     });
   },
+  hintBefore: plusMinTip,
   assess(item, response) {
     const expected = Number(item.correct), given = parseResponse(response);
     if (given === expected) return rightAnswer(item);
@@ -1651,6 +1692,7 @@ const VARIANT_PLUS_MIN_100 = {
       pillText: (s) => skillsPillLabel(s.skills, PM100_SKILLS, PM100_LABELS, s.bewerking),
     });
   },
+  hintBefore: plusMinTip,
   assess(item, response) {
     const expected = Number(item.correct), given = parseResponse(response);
     if (given === expected) return rightAnswer(item);
@@ -1822,7 +1864,7 @@ function explainBigMulMistake(item, response, error) {
 
 function showBigMul(item, { stage, panel, ui, answer, classroom, settings }) {
   const practice = stage.parentElement;
-  shownId = helpedId = null;
+  shownId = null;
   showProgress(practice);
   const pill = document.getElementById('progress');
   pill.replaceChildren(skillsPillLabel(settings.skills, BIGMUL_SKILLS, BIGMUL_LABELS)); pill.hidden = false;
@@ -1834,24 +1876,8 @@ function showBigMul(item, { stage, panel, ui, answer, classroom, settings }) {
     + `<div class="tt-big-rule"></div>`
     + `<p class="tt-big-result"><span class="tt-op">=</span> <span class="tt-unknown">?</span></p>`
     + `</div>`
-    + `<div class="tt-step-box">`
-    + (classroom ? '' : `<button type="button" class="tt-step-toggle" aria-expanded="false">Toon splitsing</button>`)
-    + `<p class="tt-step-hint" hidden>${item.strategy.hint}</p>`
-    + `</div>`
+    + (classroom ? '<div class="tt-step-box"><p class="tt-step-hint" hidden></p></div>' : '')
     + `</div>`;
-
-  const toggle = stage.querySelector('.tt-step-toggle');
-  const hint = stage.querySelector('.tt-step-hint');
-  if (toggle && hint) {
-    toggle.addEventListener('click', () => {
-      const open = hint.hidden;
-      hint.hidden = !open;
-      toggle.setAttribute('aria-expanded', String(open));
-      toggle.textContent = open ? 'Verberg splitsing' : 'Toon splitsing';
-      helpedId = item.id;
-      panel.querySelector('.tt-answer-input')?.focus({ preventScroll: true }); // the learner types on
-    });
-  }
 
   ui.question(panel, `Hoeveel is ${item.a} maal ${item.b}?`);
   if (classroom) {
@@ -1906,6 +1932,7 @@ const VARIANT_TAFELS_TOT_100 = {
     return { id, skill, a, b, correct: String(a * b), strategy: bigMulStrategy(a, b, skill) };
   },
   show: showBigMul,
+  hintBefore: (item) => item.strategy.hint,
   assess(item, response) {
     const expected = item.a * item.b, given = parseResponse(response);
     if (given === expected) return rightAnswer(item);
@@ -1929,7 +1956,7 @@ const VARIANT_TAFELS_TOT_100 = {
     }
     const top = Object.keys(count).sort((x, y) => count[y] - count[x]).slice(0, 2).map((k) => BIGMUL_LABELS[k] ?? k);
     const list = top.length === 1 ? top[0] : `${top[0]} en ${top[1]}`;
-    return `<p>Oefen vooral ${list}. Gebruik de splitsingshulp om de rekenstap sneller te zien.</p>`;
+    return `<p>Oefen vooral ${list}. Open bij een moeilijke som eerst de tip. Zo zie je de eerste stap.</p>`;
   },
   milestones: [
     { id: 'handig-rekenen-beheerst', check: (s) => Boolean(s.model['handige-factoren']?.mastered) },
@@ -1980,7 +2007,7 @@ const EXERCISE = {
      the skills that had too few get their turn, in the order of the learning path
    ============================================================================ */
 // The version of part 4 and TEMPLATE-COMPONENTS. An app takes it over with tools/upgrade_motor.mjs. Raise it when you change them.
-const SW_ENGINE_VERSION = 18;
+const SW_ENGINE_VERSION = 20;
 const LEVEL_UP = 3, LEVEL_DOWN = 2, MASTERED = 3, RETRY_AFTER = 3, MAX_RETRY = 2;
 // EXERCISE.retry = { max }: how often a wrong item comes back in the series (default 2).
 const retryMax = () => EXERCISE.retry?.max ?? MAX_RETRY;
@@ -2432,10 +2459,10 @@ if (window.SW_SPEECH) addEventListener('click', () => { if (swAudio.paused) { sw
 // Can the app say this text, or without a text: something in this language?
 const swCanSpeak = (language, text) => html.dataset.swSound !== 'false' && Boolean((text === undefined ? swSpeechFiles(language) : swSpeechFile(text, language)) || swVoice(language));
 const swReadAloud = (language, text) => swCanSpeak(language, text) && (ctx.preferences?.readAloud === true || settings().voorlezen === true);
-// Some browsers load the voices only after a moment: wait at most 1 s for them at the start.
+// Some browsers load the voices only after a moment: wait at most 1 s for them at the start. An old Safari has no events for them.
 async function swWaitForVoices() {
   if (!('speechSynthesis' in window) || speechSynthesis.getVoices().length) return;
-  await new Promise((done) => { speechSynthesis.addEventListener('voiceschanged', done, { once: true }); setTimeout(done, 1000); });
+  await new Promise((done) => { speechSynthesis.addEventListener?.('voiceschanged', done, { once: true }); setTimeout(done, 1000); });
 }
 const swPlain = (h) => { const d = document.createElement('div'); d.innerHTML = h; return d.textContent.replace(/\s+/g, ' ').trim(); };
 // A speech engine reads × and : as the letters "x" and "dubbele punt". A Dutch speaker says "maal" and "gedeeld door". So the engine
@@ -2531,6 +2558,7 @@ function swKeepRoom(w, answers, { cards: all, targets, tray, pairs, width = fals
     const rem = parseFloat(getComputedStyle(html).fontSize) || 16;
     const inRem = (el, side) => Math.ceil((parseFloat(getComputedStyle(el)[side]) || 0) / rem * 100) / 100;
     const copy = w.cloneNode(true);
+    // old-safari: the class also hides the copy, so nothing in it gets the focus.
     copy.classList.add('sw-measure'); copy.inert = true; copy.style.width = getComputedStyle(w).width;
     w.after(copy);
     const places = [...copy.querySelectorAll(targets)], home = copy.querySelector(tray);
@@ -3421,7 +3449,7 @@ async function swBuildWorksheetPdf(PDFLib, { title, subtitle = '', presetId = '2
 /* <<< PRINT-PDF */
 
 // ---------- Series ----------
-const state = { step: 0, shown: 0, retry: [], asked: new Map(), attempts: new Map(), firstTryCorrect: 0, points: 0, answered: 0, revealed: 0, correctStreak: 0, wrongIds: [], history: [], afterExample: null, current: null, shownAt: 0, awaiting: false, choice: null, repeat: [], repeatLater: [], repeated: null, hintFor: null, hint: null, phase: null, answers: 0 };
+const state = { step: 0, shown: 0, retry: [], asked: new Map(), attempts: new Map(), firstTryCorrect: 0, points: 0, answered: 0, revealed: 0, correctStreak: 0, wrongIds: [], history: [], afterExample: null, current: null, shownAt: 0, awaiting: false, choice: null, repeat: [], repeatLater: [], repeated: null, hintFor: null, hint: null, hintAsked: null, phase: null, answers: 0 };
 // Stream (stroom) and finality (finaliteit): the settings 'stroom' ('a' or 'b') and 'finaliteit' ('doorstroom', 'dubbel' or 'arbeidsmarkt') have
 // the option 'klas' ("Zoals de klas") in the manifest, as the first option and as the default. The engine turns that value into the value of the
 // class (sw.context.class), as llms.txt advises. The app never sees 'klas'. Without a value in the class (a guest, standalone, a mixed group, a
@@ -3483,7 +3511,7 @@ function swGivePdf(bytes, kind) {
   return sw.print.pdf({ bytes, filename: name.toLowerCase().endsWith('.pdf') ? name : `${name}.pdf` });
 }
 
-// ---------- Requests (verzoeken): what Schoolwijs asks the app to make ----------
+// ---------- Requests: what Schoolwijs asks the app to make ----------
 // Nobody sees the app then. So it draws nothing, and waits for no click and no requestAnimationFrame: a hidden frame gets none.
 
 /** Each learner (leerling) with their scores for each item (opgave), or [null] when the whole class gets the same. */
@@ -3730,10 +3758,19 @@ function showQuestion(item, hint = null, previous = hint ? state.previousRespons
   measureOverflow(!hint && previous == null); // the same question again (the second chance) keeps the letter size
 }
 
-// A hint box under the question, or under its explanation. reserve: an invisible box that only keeps the space. into: the
-// element that holds that invisible box (the .feedback-slot), instead of the place under the question.
+// A hint (tip) from the guide (gids). With read aloud on it has a speaker, unless the app put a button of its own in the hint.
+function swGuideSays(start, hint) {
+  const t = document.createElement('sw-guide'); t.className = 'hint-box'; t.innerHTML = `<strong>${start}</strong> ${hint}`;
+  const spoken = t.textContent;
+  if (!t.querySelector('button') && swReadAloud(SW_START_LANGUAGE, spoken)) t.prepend(swSpeaker(spoken, 'Lees de tip voor'));
+  return t;
+}
+// A hint box under the question, or under its explanation. Schoolwijs draws the guide (gids) in it (<sw-guide>).
+// reserve: an invisible box that only keeps the space. into: the element that holds that invisible box (the .feedback-slot),
+// instead of the place under the question.
 function swHintBox(hint, reserve = false, into = null) {
-  const t = document.createElement('p'); t.className = 'hint-box'; t.innerHTML = `<strong>Nog niet. Tip:</strong> ${hint}`;
+  const t = swGuideSays('Nog niet. Tip:', hint);
+  // old-safari: the class also hides the box.
   if (reserve) { t.classList.add('is-reserve'); t.setAttribute('aria-hidden', 'true'); t.inert = true; }
   if (into) { t.classList.add('is-shared'); into.append(t); return; }
   const panel = $('panel'), anchor = panel.querySelector('.question-sub') ?? panel.querySelector('.question');
@@ -3776,7 +3813,19 @@ function swReserveSpace(item, hint) {
     const right = EXERCISE.assess(item, EXERCISE.correctAnswer(item)), l = right.read ?? EXERCISE.afterCorrect;
     if (classroom || l === true || l === 'read' || (l === 'first' && (skillModel(item.skill).explainedCorrect?.[swLevelOf(item)] ?? 0) < SW_FIRST)) slot.append(swFeedbackBox(right, true, state.reserved.messages, false, true));
   } catch { /* the answer itself reports an error of the app */ }
+  if (!hint) swHintBefore(item, slot);
   panel.append(slot);
+}
+// EXERCISE.hintBefore(item): a tip (tip) that the learner (leerling) can ask before the answer. The button and the tip are in the
+// space of the feedback, so nothing moves. Without Schoolwijs there is no button, and the tip shows at once.
+function swHintBefore(item, slot) {
+  let text = null;
+  try { text = EXERCISE.hintBefore?.(item) ?? null; } catch (e) { registerError(e.message); }
+  if (!text) return;
+  const t = swGuideSays('Tip:', text); t.classList.add('is-early');
+  t.toggleAttribute('waits', state.hintAsked !== item);
+  t.addEventListener('open', () => { state.hintAsked = item; });
+  slot.append(t);
 }
 
 // The response and the correct answer go as text to Schoolwijs: the overview of the teacher shows them. An object
@@ -3808,6 +3857,9 @@ async function handleAnswer(item, response, el) {
   try { assessment = EXERCISE.assess(item, response); correct = assessment.correct ?? assessment.score === 1; } catch (e) { return swAssessFailed(item, e); }
   const withHint = state.hintFor === item.id; // second chance, with hint
   state.hintFor = null;
+  const helped = state.hintAsked === item;
+  state.hintAsked = null;
+  $('panel').querySelector('.is-early')?.removeAttribute('waits');
   const exploring = Boolean(state.explore); // the teacher explores: nothing to Schoolwijs, the model stays
   let attempt = exploring ? 1 : state.attempts.get(item.id) ?? 0, messages = [];
   const shown = assessment.shown === true; // the teacher (leerkracht) showed the answer: nobody answered
@@ -3820,7 +3872,7 @@ async function handleAnswer(item, response, el) {
       if (attempt <= retryMax()) state.retry.push({ item, dueAt: state.step + RETRY_AFTER });
     }
     if (shown) state.revealed++;
-    else { state.answered++; messages = updateModel(item, correct, attempt === 1, assessment.helped); }
+    else { state.answered++; messages = updateModel(item, correct, attempt === 1, helped); }
   }
   // First alone, then a hint, then the explanation: at a first wrong attempt, the app shows a hint (if it has one).
   let hint = null;
@@ -3842,7 +3894,7 @@ async function handleAnswer(item, response, el) {
     if (advance) swAdvance(messages.length ? SW_WAIT_MESSAGE : SW_WAIT_CORRECT);
   }
   if (exploring) return;
-  if (!shown) reportAnswer({ item: item.id, skills: [item.skill], correct: correct, score: assessment.score, response: response, expected: EXERCISE.correctAnswer(item), errorType: correct ? undefined : (assessment.errorType ?? 'andere'), hints: withHint || assessment.helped ? 1 : undefined, ms: time });
+  if (!shown) reportAnswer({ item: item.id, skills: [item.skill], correct: correct, score: assessment.score, response: response, expected: EXERCISE.correctAnswer(item), errorType: correct ? undefined : (assessment.errorType ?? 'andere'), hints: withHint || helped ? 1 : undefined, ms: time });
   sw.progress(state.step - (state.hintFor ? 1 : 0), questionCount()); // at the hint, the question is not finished
   for (const m of EXERCISE.milestones ?? []) if (m.check(stats())) reportMilestone(m.id);
   save();
@@ -3924,6 +3976,7 @@ function swFeedbackBox(assessment, correct, messages, short, reserve = false) {
   if (short) return f;
   const b = document.createElement('button'); b.className = 'sw-button next'; b.type = 'button';
   b.textContent = state.shown >= questionCount() ? 'Afronden' : 'Volgende';
+  // old-safari: .feedback-reserve also hides the box, so its button gets no focus.
   if (reserve) { f.setAttribute('aria-hidden', 'true'); f.inert = true; } else b.addEventListener('click', nextStep);
   f.append(b); // right under the text of the feedback, not far away at the bottom right
   return f;
@@ -4129,6 +4182,9 @@ async function swExplore(o) {
   state.explore.item = item;
   showQuestion(item);
   if (screen === 'juist') await swAnswer(item, EXERCISE.correctAnswer(item));
+  // Without a hint after a mistake, the teacher sees the hint before the answer.
+  const early = $('panel').querySelector('.is-early');
+  if (screen === 'tip' && early && !$('panel').querySelector('.hint-box.is-reserve')) return early.removeAttribute('waits');
   if (screen === 'tip' || screen === 'uitleg') {
     await swAnswer(item, EXERCISE.wrongAnswer(item));
     if (screen === 'uitleg' && state.phase === 'tip') await swAnswer(item, EXERCISE.wrongAnswer(item));
