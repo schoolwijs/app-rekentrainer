@@ -356,7 +356,14 @@ html:not([data-sw-keyboard]) :focus-visible:not(.is-chosen) { outline: none; }
 }
 /* the feedback slot catches no click: Check under it stays usable */
 .feedback-slot { pointer-events: none; }
-.feedback-slot > .feedback { pointer-events: auto; }
+.feedback-slot > :is(.feedback, .is-early) { pointer-events: auto; }
+/* the tip that a learner (leerling) can ask before the answer: in the space that is kept for the feedback, under Check */
+.feedback-slot > .is-early { min-height: max(46px, 3em); padding-top: .75em; padding-bottom: .75em; }
+.check-row + .feedback-slot > .is-early { margin-top: calc(var(--check-height) + var(--panel-gap)); }
+@media (min-width: 800px) { /* gestapeld: the slot is next to the controls, or next to Check when the panel has no controls */
+  #practice[data-layout='gestapeld'] .feedback-slot > .is-early { margin-top: 0; }
+  #practice[data-layout='gestapeld'][data-panel='narrow'] .feedback-slot > .is-early { align-self: center; margin-left: 45%; }
+}
 /* gestapeld: a window around the whole practice area, with --app-window (and --app-window-space) in block 2b */
 #practice:where([data-layout='gestapeld']) { background: var(--app-window); padding: var(--app-window-space); border-radius: var(--app-corner); }
 
@@ -518,7 +525,7 @@ main.app:where([data-layout='podium']) #start .picture { background: var(--app-s
 .sw-advance-layer { position: fixed; inset: 0; z-index: 60; }
 .choices-grid .sw-tile.mark-good .key { background: var(--good); color: #fff; }
 .choices-grid .sw-tile.mark-wrong .key { background: var(--wrong); color: #fff; }
-.hint-box { margin: 0; padding: .5rem .85rem; border-radius: min(var(--sw-radius-sm), var(--app-corner)); background: var(--sw-lavender); color: var(--app-accent); }
+.hint-box { --sw-guide-size: 2.3em; display: block; max-width: none; min-height: 0; margin: 0; padding: .5rem .85rem; border-radius: min(var(--sw-radius-sm), var(--app-corner)); background: var(--sw-lavender); color: var(--app-accent); }
 
 /* read aloud and listen */
 .read-aloud { flex: none; display: inline-grid; place-items: center; width: 2.4rem; height: 2.4rem; margin-right: .4rem; vertical-align: middle; border: 2px solid var(--app-border); border-radius: 50%; background: var(--app-card); color: var(--app-accent); cursor: pointer; }
@@ -562,7 +569,7 @@ html[data-sw-reading='dyslexia'] :is(.question, .feedback, .feedback-reserve, .e
   #practice[data-reserve='off']:is([data-phase='tip'], [data-phase='feedback']) .panel .question-sub { display: none; }
   #start .sw-tile { min-height: 2.75rem; padding: .3rem .8rem; font-size: 1rem; }
   #start .picture { max-height: 22vh; }
-  .hint-box { padding: .35rem .65rem; line-height: 1.3; }
+  .hint-box { --sw-guide-size: 1.9em; padding: .35rem .65rem; line-height: 1.3; }
   .sort.is-rows .bins { grid-template-columns: minmax(0, 1fr); gap: .4rem; }
   .sort.is-rows .bin { flex-direction: row; align-items: center; padding: .3rem .45rem; }
   .sort.is-rows .bin-title { flex: 0 0 auto; min-width: 4.5rem; max-width: 40%; text-align: left; }
@@ -1980,7 +1987,7 @@ const EXERCISE = {
      the skills that had too few get their turn, in the order of the learning path
    ============================================================================ */
 // The version of part 4 and TEMPLATE-COMPONENTS. An app takes it over with tools/upgrade_motor.mjs. Raise it when you change them.
-const SW_ENGINE_VERSION = 18;
+const SW_ENGINE_VERSION = 19;
 const LEVEL_UP = 3, LEVEL_DOWN = 2, MASTERED = 3, RETRY_AFTER = 3, MAX_RETRY = 2;
 // EXERCISE.retry = { max }: how often a wrong item comes back in the series (default 2).
 const retryMax = () => EXERCISE.retry?.max ?? MAX_RETRY;
@@ -3421,7 +3428,7 @@ async function swBuildWorksheetPdf(PDFLib, { title, subtitle = '', presetId = '2
 /* <<< PRINT-PDF */
 
 // ---------- Series ----------
-const state = { step: 0, shown: 0, retry: [], asked: new Map(), attempts: new Map(), firstTryCorrect: 0, points: 0, answered: 0, revealed: 0, correctStreak: 0, wrongIds: [], history: [], afterExample: null, current: null, shownAt: 0, awaiting: false, choice: null, repeat: [], repeatLater: [], repeated: null, hintFor: null, hint: null, phase: null, answers: 0 };
+const state = { step: 0, shown: 0, retry: [], asked: new Map(), attempts: new Map(), firstTryCorrect: 0, points: 0, answered: 0, revealed: 0, correctStreak: 0, wrongIds: [], history: [], afterExample: null, current: null, shownAt: 0, awaiting: false, choice: null, repeat: [], repeatLater: [], repeated: null, hintFor: null, hint: null, hintAsked: null, phase: null, answers: 0 };
 // Stream (stroom) and finality (finaliteit): the settings 'stroom' ('a' or 'b') and 'finaliteit' ('doorstroom', 'dubbel' or 'arbeidsmarkt') have
 // the option 'klas' ("Zoals de klas") in the manifest, as the first option and as the default. The engine turns that value into the value of the
 // class (sw.context.class), as llms.txt advises. The app never sees 'klas'. Without a value in the class (a guest, standalone, a mixed group, a
@@ -3483,7 +3490,7 @@ function swGivePdf(bytes, kind) {
   return sw.print.pdf({ bytes, filename: name.toLowerCase().endsWith('.pdf') ? name : `${name}.pdf` });
 }
 
-// ---------- Requests (verzoeken): what Schoolwijs asks the app to make ----------
+// ---------- Requests: what Schoolwijs asks the app to make ----------
 // Nobody sees the app then. So it draws nothing, and waits for no click and no requestAnimationFrame: a hidden frame gets none.
 
 /** Each learner (leerling) with their scores for each item (opgave), or [null] when the whole class gets the same. */
@@ -3730,10 +3737,11 @@ function showQuestion(item, hint = null, previous = hint ? state.previousRespons
   measureOverflow(!hint && previous == null); // the same question again (the second chance) keeps the letter size
 }
 
-// A hint box under the question, or under its explanation. reserve: an invisible box that only keeps the space. into: the
-// element that holds that invisible box (the .feedback-slot), instead of the place under the question.
+// A hint box under the question, or under its explanation. Schoolwijs draws the guide (gids) in it (<sw-guide>).
+// reserve: an invisible box that only keeps the space. into: the element that holds that invisible box (the .feedback-slot),
+// instead of the place under the question.
 function swHintBox(hint, reserve = false, into = null) {
-  const t = document.createElement('p'); t.className = 'hint-box'; t.innerHTML = `<strong>Nog niet. Tip:</strong> ${hint}`;
+  const t = document.createElement('sw-guide'); t.className = 'hint-box'; t.innerHTML = `<strong>Nog niet. Tip:</strong> ${hint}`;
   if (reserve) { t.classList.add('is-reserve'); t.setAttribute('aria-hidden', 'true'); t.inert = true; }
   if (into) { t.classList.add('is-shared'); into.append(t); return; }
   const panel = $('panel'), anchor = panel.querySelector('.question-sub') ?? panel.querySelector('.question');
@@ -3776,7 +3784,21 @@ function swReserveSpace(item, hint) {
     const right = EXERCISE.assess(item, EXERCISE.correctAnswer(item)), l = right.read ?? EXERCISE.afterCorrect;
     if (classroom || l === true || l === 'read' || (l === 'first' && (skillModel(item.skill).explainedCorrect?.[swLevelOf(item)] ?? 0) < SW_FIRST)) slot.append(swFeedbackBox(right, true, state.reserved.messages, false, true));
   } catch { /* the answer itself reports an error of the app */ }
+  if (!hint) swHintBefore(item, slot);
   panel.append(slot);
+}
+// EXERCISE.hintBefore(item): a tip (tip) that the learner (leerling) can ask before the answer. The button and the tip are in the
+// space of the feedback, so nothing moves. Without Schoolwijs there is no button, and the tip shows at once.
+function swHintBefore(item, slot) {
+  let text = null;
+  try { text = EXERCISE.hintBefore?.(item) ?? null; } catch (e) { registerError(e.message); }
+  if (!text) return;
+  const t = document.createElement('sw-guide'); t.className = 'hint-box is-early'; t.innerHTML = `<strong>Tip:</strong> ${text}`;
+  const spoken = t.textContent;
+  if (swReadAloud(SW_START_LANGUAGE, spoken)) t.prepend(swSpeaker(spoken, 'Lees de tip voor'));
+  t.toggleAttribute('waits', state.hintAsked !== item);
+  t.addEventListener('open', () => { state.hintAsked = item; });
+  slot.append(t);
 }
 
 // The response and the correct answer go as text to Schoolwijs: the overview of the teacher shows them. An object
@@ -3808,6 +3830,9 @@ async function handleAnswer(item, response, el) {
   try { assessment = EXERCISE.assess(item, response); correct = assessment.correct ?? assessment.score === 1; } catch (e) { return swAssessFailed(item, e); }
   const withHint = state.hintFor === item.id; // second chance, with hint
   state.hintFor = null;
+  const helped = Boolean(assessment.helped) || state.hintAsked === item; // help in the app, or a tip before the answer
+  state.hintAsked = null;
+  $('panel').querySelector('.is-early')?.removeAttribute('waits');
   const exploring = Boolean(state.explore); // the teacher explores: nothing to Schoolwijs, the model stays
   let attempt = exploring ? 1 : state.attempts.get(item.id) ?? 0, messages = [];
   const shown = assessment.shown === true; // the teacher (leerkracht) showed the answer: nobody answered
@@ -3820,7 +3845,7 @@ async function handleAnswer(item, response, el) {
       if (attempt <= retryMax()) state.retry.push({ item, dueAt: state.step + RETRY_AFTER });
     }
     if (shown) state.revealed++;
-    else { state.answered++; messages = updateModel(item, correct, attempt === 1, assessment.helped); }
+    else { state.answered++; messages = updateModel(item, correct, attempt === 1, helped); }
   }
   // First alone, then a hint, then the explanation: at a first wrong attempt, the app shows a hint (if it has one).
   let hint = null;
@@ -3842,7 +3867,7 @@ async function handleAnswer(item, response, el) {
     if (advance) swAdvance(messages.length ? SW_WAIT_MESSAGE : SW_WAIT_CORRECT);
   }
   if (exploring) return;
-  if (!shown) reportAnswer({ item: item.id, skills: [item.skill], correct: correct, score: assessment.score, response: response, expected: EXERCISE.correctAnswer(item), errorType: correct ? undefined : (assessment.errorType ?? 'andere'), hints: withHint || assessment.helped ? 1 : undefined, ms: time });
+  if (!shown) reportAnswer({ item: item.id, skills: [item.skill], correct: correct, score: assessment.score, response: response, expected: EXERCISE.correctAnswer(item), errorType: correct ? undefined : (assessment.errorType ?? 'andere'), hints: withHint || helped ? 1 : undefined, ms: time });
   sw.progress(state.step - (state.hintFor ? 1 : 0), questionCount()); // at the hint, the question is not finished
   for (const m of EXERCISE.milestones ?? []) if (m.check(stats())) reportMilestone(m.id);
   save();
