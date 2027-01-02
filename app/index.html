@@ -749,8 +749,9 @@ main.app:has(.tt-mode-groot) { --app-accent: var(--sw-deep); }
   html:not(.is-classroom) #panel > .feedback-slot > .is-early { top: calc(50% + 4rem); right: 27.75rem; bottom: auto; left: 1.25rem; width: fit-content; max-width: none; margin: 0 auto; transform: none; }
   html:not(.is-classroom) #practice:has(.tt-mode-groot) .feedback-slot > .is-early { top: calc(50% + 6.75rem); right: 25.25rem; }
 }
-/* While the tip waits, only its button shows. The place is as wide as the button, so the button is in the middle. */
-html #panel > .feedback-slot > .is-early[waits] { width: 7em; height: 0; padding: 0; white-space: nowrap; }
+/* While the tip waits, only its button shows. The place is as wide as the button, so the button is in the middle.
+   Without the guide (gids) of Schoolwijs there is no button, and the tip is open. */
+html #panel > .feedback-slot > .is-early[waits]:defined { width: 7em; height: 0; padding: 0; white-space: nowrap; }
 
 /* the digibord: the sum over the full width, the buttons under it */
 .is-classroom #panel .feedback { background: none; padding: 0; }
