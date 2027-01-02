@@ -683,8 +683,9 @@ main.app:has(.tt-mode-groot) { --app-accent: var(--sw-deep); }
 .tt-big-expr { margin: 0; font: 800 min(3.9rem, 13cqw)/1.05 var(--app-font-header); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .tt-big-rule { width: 100%; max-width: 15rem; height: 2px; border-radius: 999px; background: var(--app-border); }
 .tt-big-result { margin: 0; font: 800 min(2.9rem, 10.5cqw)/1.1 var(--app-font-header); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.tt-step-box { width: 100%; display: flex; flex-direction: column; align-items: center; gap: .35rem; min-height: 2.75rem; }
-.tt-step-hint { margin: 0; padding: .4rem .85rem; border-radius: 12px; background: var(--app-soft); color: var(--app-ink); font: 600 .92rem/1.35 var(--app-font); font-variant-numeric: tabular-nums; text-align: center; }
+/* Only on the digibord. */
+.tt-step-box { min-height: 3.1rem; }
+.tt-step-hint { margin: 0; padding: .6rem 1.2rem; border-radius: 12px; background: var(--app-soft); color: var(--app-ink); font: 600 1.35rem/1.35 var(--app-font); font-variant-numeric: tabular-nums; text-align: center; }
 #practice:has(.tt-mode-groot) .tt-key { border-radius: 14px; font-size: 1.9rem; }
 #practice:has(.tt-mode-groot) .tt-answer-input { font-size: 2.1rem; letter-spacing: .04em; }
 
@@ -710,10 +711,11 @@ main.app:has(.tt-mode-groot) { --app-accent: var(--sw-deep); }
 #panel > .feedback-slot > .feedback { flex: 1; }
 #practice:is([data-phase='juist'], [data-phase='feedback']) #panel .answer { visibility: hidden; }
 /* The tip (tip) before the answer is under the sum, because the keypad fills the panel. */
-#panel > .feedback-slot > .is-early { position: absolute; bottom: calc(100% + .5rem); left: 50%; width: max-content; max-width: 100%; margin: 0; transform: translateX(-50%); font-variant-numeric: tabular-nums; }
+#panel > .feedback-slot > .is-early { position: absolute; bottom: calc(100% + .25rem); left: 50%; width: max-content; max-width: 100%; margin: 0; transform: translateX(-50%); font-variant-numeric: tabular-nums; }
 #practice:not([data-phase='vraag']) .is-early { display: none; }
 @media (max-width: 799px) { /* the sum is above the keypad, and keeps room for the tip */
   html:not(.is-classroom) #practice[data-layout='eigen']:not([data-phase='voorbeeld']) > .stage { padding-bottom: 3.5rem; }
+  .tt-strategy-tag { display: none; } /* the sum and the tip need its place */
 }
 
 /* feedback: a card in the panel, centered, with a wide button */
@@ -743,6 +745,8 @@ main.app:has(.tt-mode-groot) { --app-accent: var(--sw-deep); }
   html:not(.is-classroom) #panel > .feedback-slot > .is-early { top: calc(50% + 4rem); right: 27.75rem; bottom: auto; left: 1.25rem; width: fit-content; max-width: none; margin: 0 auto; transform: none; }
   html:not(.is-classroom) #practice:has(.tt-mode-groot) .feedback-slot > .is-early { top: calc(50% + 6.75rem); right: 25.25rem; }
 }
+/* While the tip waits, only its button shows. The place is as wide as the button, so the button is in the middle. */
+html #panel > .feedback-slot > .is-early[waits] { width: 7em; height: 0; padding: 0; white-space: nowrap; }
 
 /* the digibord: the sum over the full width, the buttons under it */
 .is-classroom #panel .feedback { background: none; padding: 0; }
@@ -754,8 +758,6 @@ main.app:has(.tt-mode-groot) { --app-accent: var(--sw-deep); }
 .is-classroom .tt-big-expr { font-size: min(7rem, 12cqw); }
 .is-classroom .tt-big-result { font-size: min(5.4rem, 10cqw); }
 /* The place of the worked-out sum is there from the start: so nothing moves when the teacher shows the answer. */
-.is-classroom .tt-step-box { min-height: 3.1rem; }
-.is-classroom .tt-step-hint { font-size: 1.35rem; padding: .6rem 1.2rem; }
 .is-classroom .is-early { font-size: 1.25rem; }
 .is-classroom #panel { display: flex; flex-direction: column; align-items: center; justify-content: center; }
 .is-classroom #panel :is(.tt-big, .feedback .next) { width: auto; min-width: 15rem; min-height: 4rem; font-size: 1.4rem; align-self: center; }
@@ -779,8 +781,6 @@ main.app:has(.tt-mode-groot) { --app-accent: var(--sw-deep); }
   .tt-equation-card { padding: .85rem 1.25rem; gap: .35rem; }
   .tt-big-expr { font-size: min(3.4rem, 12cqw); }
   .tt-big-result { font-size: min(2.55rem, 10cqw); }
-  .tt-step-box { min-height: 2.75rem; gap: .25rem; }
-  .tt-step-hint { font-size: .85rem; padding: .3rem .65rem; }
   .tt-key { min-height: 3.35rem; font-size: 1.8rem; }
   #practice:has(.tt-mode-groot) .tt-key { font-size: 1.7rem; }
   .tt-big, #panel .feedback .next { min-height: 3.05rem; }
