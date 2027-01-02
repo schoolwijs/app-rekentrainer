@@ -588,7 +588,7 @@
       "id": "tafels-tot-100",
       "title": "Tafels tot 100",
       "summary": "Oefen grote vermenigvuldigingen tot 100 × 100 (zoals 99 × 53) met slimme rekenstrategieën en een eigen lay-out.",
-      "description": "Hoofdrekenen en handig vermenigvuldigen met tweecijferige getallen tot 100 × 100, afgestemd op de 2de en 3de graad secundair onderwijs. Oefen vier reeksen: handige factoren (zoals 99 × 53 of 25 × 48), kwadraten en verschil van kwadraten (zoals 48 × 52), producten tot 50 × 50 en grote producten tot 100 × 100. De app biedt een strakke lay-out op maat met een splitsingshulp op aanvraag en legt bij elke fout de kortste strategie uit via distributiviteit of merkwaardige producten.",
+      "description": "Hoofdrekenen en handig vermenigvuldigen met tweecijferige getallen tot 100 × 100, afgestemd op de 2de en 3de graad secundair onderwijs. Oefen vier reeksen: handige factoren (zoals 99 × 53 of 25 × 48), kwadraten en verschil van kwadraten (zoals 48 × 52), producten tot 50 × 50 en grote producten tot 100 × 100. De app biedt een strakke lay-out op maat, geeft een tip als de leerling erom vraagt, en legt bij elke fout de kortste strategie uit via distributiviteit of merkwaardige producten.",
       "cover": "cover-tafels-100.svg",
       "grades": [
         "s3",
